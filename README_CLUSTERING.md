@@ -54,3 +54,12 @@ style_cluster_profiles.csv
 style_cluster_metric_profiles.csv
 style_cluster_diagnostics.csv
 ```
+
+## Archetype names
+
+The current English names use Football Manager-inspired roles and duties. They
+are descriptive scouting labels, not exact tactical assignments or quality
+ratings. Some combinations (for example Playmaking Full-Back and Deep-Lying
+Forward — Playmaker) are custom labels. The CSV/JSON label files are authoritative;
+profile and enriched datasets also carry the current names. Renaming does not
+change cluster membership, distances, confidence or coordinates.

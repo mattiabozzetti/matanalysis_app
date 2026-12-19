@@ -45,3 +45,16 @@ gk_style_cluster_diagnostics.csv
 ```
 
 Poi nominiamo i cluster in stile Football Manager.
+
+## Current style labels
+
+- GK_C01: Ball-Playing Goalkeeper
+- GK_C02: Traditional Goalkeeper
+- GK_C03: Sweeper Distributor
+- GK_C04: Commanding Goalkeeper
+- GK_C05: Conservative Goalkeeper
+
+These describe distribution, sweeping and area activity rather than keeper
+quality. GK_C03 has only moderately elevated sweeping activity. Cross activity
+also depends on exposure to crosses. Handling-percentage patterns require a
+coverage/scale audit before drawing handling-quality conclusions.

@@ -2,92 +2,92 @@
   {
     "role_bucket":"CB",
     "style_cluster_id":"CB_C01",
-    "style_cluster_name":"Reserved Centre-Back",
-    "style_cluster_short_label":"Reserved CB",
+    "style_cluster_name":"Central Defender — Defend",
+    "style_cluster_short_label":"CD · Defend",
     "description":"Lower involvement across passing, defensive actions and recoveries relative to other centre-backs."
   },
   {
     "role_bucket":"CB",
     "style_cluster_id":"CB_C02",
-    "style_cluster_name":"Progressive Centre-Back",
-    "style_cluster_short_label":"Progressive CB",
+    "style_cluster_name":"Ball-Playing Defender",
+    "style_cluster_short_label":"Ball-Playing CB",
     "description":"High passing volume, progressive passes and passes into the final third, with comparatively fewer defensive actions."
   },
   {
     "role_bucket":"CB",
     "style_cluster_id":"CB_C03",
-    "style_cluster_name":"Short-Passing Centre-Back",
-    "style_cluster_short_label":"Short-Passing CB",
+    "style_cluster_name":"Central Defender — Support",
+    "style_cluster_short_label":"CD · Support",
     "description":"Short circulation with recoveries and defensive involvement; fewer long or progressive passes."
   },
   {
     "role_bucket":"CB",
     "style_cluster_id":"CB_C04",
-    "style_cluster_name":"Interception Centre-Back",
-    "style_cluster_short_label":"Interception CB",
+    "style_cluster_name":"No-Nonsense Centre-Back",
+    "style_cluster_short_label":"No-Nonsense CB",
     "description":"Frequent interceptions, tackles and defensive challenges with comparatively limited passing involvement."
   },
   {
     "role_bucket":"CB",
     "style_cluster_id":"CB_C05",
-    "style_cluster_name":"All-Action Centre-Back",
-    "style_cluster_short_label":"All-Action CB",
+    "style_cluster_name":"Central Defender — Stopper",
+    "style_cluster_short_label":"CD · Stopper",
     "description":"Very active in interceptions, defensive challenges, tackles and recoveries, with some progressive passing."
   },
   {
     "role_bucket":"FB",
     "style_cluster_id":"FB_C01",
-    "style_cluster_name":"Reserved Full-Back",
-    "style_cluster_short_label":"Reserved FB",
+    "style_cluster_name":"Full-Back — Defend",
+    "style_cluster_short_label":"FB · Defend",
     "description":"Lower attacking involvement, particularly crosses and touches in the final third, with moderate defensive activity."
   },
   {
     "role_bucket":"FB",
     "style_cluster_id":"FB_C02",
-    "style_cluster_name":"Progressive Full-Back",
-    "style_cluster_short_label":"Progressive FB",
+    "style_cluster_name":"Playmaking Full-Back",
+    "style_cluster_short_label":"Playmaking FB",
     "description":"Moves play forward through passing, with fewer dribbles and carries into the final third."
   },
   {
     "role_bucket":"FB",
     "style_cluster_id":"FB_C03",
-    "style_cluster_name":"Crossing Wing-Back",
-    "style_cluster_short_label":"Crossing WB",
+    "style_cluster_name":"Complete Wing-Back — Attack",
+    "style_cluster_short_label":"CWB · Attack",
     "description":"More crosses and attacking-third involvement, with fewer defensive actions and recoveries."
   },
   {
     "role_bucket":"FB",
     "style_cluster_id":"FB_C04",
-    "style_cluster_name":"Ball-Carrying Full-Back",
-    "style_cluster_short_label":"Ball-Carrying FB",
+    "style_cluster_name":"Wing-Back — Support",
+    "style_cluster_short_label":"WB · Support",
     "description":"Frequent dribbles and carries into the final third alongside high defensive challenge and tackle activity."
   },
   {
     "role_bucket":"FB",
     "style_cluster_id":"FB_C05",
-    "style_cluster_name":"All-Action Wing-Back",
-    "style_cluster_short_label":"All-Action WB",
+    "style_cluster_name":"Complete Wing-Back — Support",
+    "style_cluster_short_label":"CWB · Support",
     "description":"High involvement in final-third entries by passing and carrying, combined with frequent defensive challenges."
   },
   {
     "role_bucket":"MF",
     "style_cluster_id":"MF_C01",
-    "style_cluster_name":"Reserved Central Midfielder",
-    "style_cluster_short_label":"Reserved CM",
+    "style_cluster_name":"Central Midfielder — Defend",
+    "style_cluster_short_label":"CM · Defend",
     "description":"Lower involvement in passing, receiving and attacking progression; recoveries are close to the role median."
   },
   {
     "role_bucket":"MF",
     "style_cluster_id":"MF_C02",
-    "style_cluster_name":"Creative Central Midfielder",
-    "style_cluster_short_label":"Creative CM",
+    "style_cluster_name":"Central Midfielder — Support",
+    "style_cluster_short_label":"CM · Support",
     "description":"Creates chances through key passes and passes for shots, with comparatively fewer defensive actions."
   },
   {
     "role_bucket":"MF",
     "style_cluster_id":"MF_C03",
-    "style_cluster_name":"Deep-Lying Distributor",
-    "style_cluster_short_label":"Deep Distributor",
+    "style_cluster_name":"Deep-Lying Playmaker",
+    "style_cluster_short_label":"Deep-Lying PM",
     "description":"High passing volume, central receptions and progressive distribution with less defensive activity."
   },
   {
@@ -100,71 +100,71 @@
   {
     "role_bucket":"MF",
     "style_cluster_id":"MF_C05",
-    "style_cluster_name":"All-Action Progressor",
-    "style_cluster_short_label":"All-Action MF",
+    "style_cluster_name":"Box-to-Box Midfielder",
+    "style_cluster_short_label":"Box-to-Box",
     "description":"Progresses into the final third by pass and carry while contributing interceptions and defensive challenges."
   },
   {
     "role_bucket":"MF",
     "style_cluster_id":"MF_C06",
     "style_cluster_name":"Advanced Playmaker",
-    "style_cluster_short_label":"Advanced Playmaker",
+    "style_cluster_short_label":"Advanced PM",
     "description":"Very high chance creation, key passes and final-third receptions, with relatively little defensive activity."
   },
   {
     "role_bucket":"AM",
     "style_cluster_id":"AM_C01",
-    "style_cluster_name":"Advanced Attacking Midfielder",
-    "style_cluster_short_label":"Advanced AM",
+    "style_cluster_name":"Attacking Midfielder — Attack",
+    "style_cluster_short_label":"AM · Attack",
     "description":"Relatively more oriented toward shots and actions in the box than passing and progressive circulation."
   },
   {
     "role_bucket":"AM",
     "style_cluster_id":"AM_C02",
-    "style_cluster_name":"Linking Attacking Midfielder",
-    "style_cluster_short_label":"Linking AM",
+    "style_cluster_name":"Attacking Midfielder — Support",
+    "style_cluster_short_label":"AM · Support",
     "description":"More involved in passing and progression than in shooting, dribbling or receiving in the box."
   },
   {
     "role_bucket":"AM",
     "style_cluster_id":"AM_C03",
-    "style_cluster_name":"Creative Attacking Midfielder",
-    "style_cluster_short_label":"Creative AM",
+    "style_cluster_name":"Advanced Playmaker",
+    "style_cluster_short_label":"Advanced PM",
     "description":"Combines chance creation, progressive passing and passes forward to the final third."
   },
   {
     "role_bucket":"AM",
     "style_cluster_id":"AM_C04",
-    "style_cluster_name":"Dribbling Attacking Midfielder",
-    "style_cluster_short_label":"Dribbling AM",
+    "style_cluster_name":"Trequartista",
+    "style_cluster_short_label":"Trequartista",
     "description":"High dribbling volume, especially in the final third, with more actions in the box."
   },
   {
     "role_bucket":"AM",
     "style_cluster_id":"AM_C05",
-    "style_cluster_name":"Box-Arriving Attacking Midfielder",
-    "style_cluster_short_label":"Box-Arriving AM",
+    "style_cluster_name":"Shadow Striker",
+    "style_cluster_short_label":"Shadow Striker",
     "description":"Frequent receptions and actions in the opposition box, with high final-third involvement."
   },
   {
     "role_bucket":"W",
     "style_cluster_id":"W_C01",
-    "style_cluster_name":"Goal-Threat Winger",
-    "style_cluster_short_label":"Goal-Threat Winger",
+    "style_cluster_name":"Wide Forward",
+    "style_cluster_short_label":"Wide Forward",
     "description":"More shots, especially from inside the box, with relatively less passing progression and defensive activity."
   },
   {
     "role_bucket":"W",
     "style_cluster_id":"W_C02",
-    "style_cluster_name":"Supporting Wide Midfielder",
-    "style_cluster_short_label":"Supporting Wide MF",
+    "style_cluster_name":"Wide Midfielder — Support",
+    "style_cluster_short_label":"Wide MF · Support",
     "description":"More recoveries and defensive involvement relative to attacking-box activity and shooting."
   },
   {
     "role_bucket":"W",
     "style_cluster_id":"W_C03",
-    "style_cluster_name":"Two-Way Dribbler",
-    "style_cluster_short_label":"Two-Way Dribbler",
+    "style_cluster_name":"Winger — Support",
+    "style_cluster_short_label":"Winger · Support",
     "description":"Combines dribbling and carrying with defensive challenges; less focused on shooting."
   },
   {
@@ -177,50 +177,50 @@
   {
     "role_bucket":"W",
     "style_cluster_id":"W_C05",
-    "style_cluster_name":"Direct Ball-Carrying Winger",
-    "style_cluster_short_label":"Direct Winger",
+    "style_cluster_name":"Winger — Attack",
+    "style_cluster_short_label":"Winger · Attack",
     "description":"Frequent carries and dribbles into the final third, with some shooting involvement."
   },
   {
     "role_bucket":"W",
     "style_cluster_id":"W_C06",
-    "style_cluster_name":"Creative Wide Attacker",
+    "style_cluster_name":"Creative Winger",
     "style_cluster_short_label":"Creative Winger",
     "description":"Very high final-third involvement, passes into the box and passes leading to shots."
   },
   {
     "role_bucket":"FW",
     "style_cluster_id":"FW_C01",
-    "style_cluster_name":"Penalty-Box Forward",
-    "style_cluster_short_label":"Box Forward",
+    "style_cluster_name":"Poacher",
+    "style_cluster_short_label":"Poacher",
     "description":"Relatively oriented toward shots, expected goals and aerial challenges, with less involvement in build-up."
   },
   {
     "role_bucket":"FW",
     "style_cluster_id":"FW_C02",
-    "style_cluster_name":"Linking Forward",
-    "style_cluster_short_label":"Linking Forward",
+    "style_cluster_name":"Deep-Lying Forward — Support",
+    "style_cluster_short_label":"DLF · Support",
     "description":"More passing, receptions and dribbling, with fewer aerial challenges and box shots."
   },
   {
     "role_bucket":"FW",
     "style_cluster_id":"FW_C03",
-    "style_cluster_name":"Duel-Focused Forward",
-    "style_cluster_short_label":"Duel Forward",
+    "style_cluster_name":"Target Forward",
+    "style_cluster_short_label":"Target Forward",
     "description":"Frequent attacking and aerial challenges, with more ball losses and comparatively fewer shots."
   },
   {
     "role_bucket":"FW",
     "style_cluster_id":"FW_C04",
-    "style_cluster_name":"High-Volume Box Forward",
-    "style_cluster_short_label":"High-Volume Forward",
+    "style_cluster_name":"Advanced Forward",
+    "style_cluster_short_label":"Advanced Forward",
     "description":"High volume of shots, expected goals and receptions in the opposition box."
   },
   {
     "role_bucket":"FW",
     "style_cluster_id":"FW_C05",
-    "style_cluster_name":"Deep-Linking Forward",
-    "style_cluster_short_label":"Deep-Linking Forward",
+    "style_cluster_name":"Deep-Lying Forward — Playmaker",
+    "style_cluster_short_label":"DLF · Playmaker",
     "description":"Very active in receiving and passing outside the box, including passes for shots, with fewer box attempts."
   }
 ]
