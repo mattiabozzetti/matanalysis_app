@@ -276,6 +276,10 @@ with st.sidebar:
 
     show_only = st.selectbox("Show leagues", ["All leagues", "Custom selection"], index=0)
 
+season_rows = df[df["Season"].astype(str).eq(str(season))]
+if "Passes" in season_rows and season_rows["Passes"].isna().any():
+    st.warning("Per alcune squadre le statistiche per partita non sono disponibili: i confronti basati sui volumi sono incompleti.")
+
 league = aggregate_league_profiles(df, season=season, mode=mode, aggregation=aggregation, min_teams=min_teams)
 
 if league.empty:

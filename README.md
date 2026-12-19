@@ -84,3 +84,11 @@ data/processed/players_enriched.csv.gz
 ## GitHub / Streamlit Cloud note
 
 This version commits only the processed dataset, not the raw Excel files. This is better for GitHub and Streamlit Cloud. Use a private repository if the processed data are not meant to be public.
+
+## Aggiornamento dataset dicembre 2026
+
+Gli export per competizione in `Dataset da aggiornare/{Players,Goalkeepers,Teams p90}` sono stati importati con `scripts/update_midseason.py`, usando il contenuto dei file per distinguere giocatori e portieri. Le stagioni sono assegnate per paese: 2026 per i campionati a calendario e 2026-2027 per quelli a cavallo d'anno; gli export cileni marcati 2025 rimangono nel 2025. Lo script sostituisce le competizioni e stagioni presenti negli export e conserva le altre stagioni.
+
+I cluster sono stati ricalcolati sullo storico aggiornato con `python scripts/02_build_style_clusters.py --fixed-k` e `python scripts/03_build_gk_style_clusters.py --fixed-k`: soglia minima rispettivamente 600 e 900 minuti. Gli identificativi sono nuovi e le etichette descrittive sono provvisorie; non confrontarli direttamente con i vecchi cluster.
+
+Gli export `Teams p90` includono le statistiche squadra per 90 minuti e il possesso anche per Finlandia e Libia. Per integrarli nei dati già elaborati eseguire `python scripts/update_teams_per90.py`; le assegnazioni ai cluster non cambiano. I nuovi export giocatori e portieri non contengono più xA e alcune altre metriche: questi valori restano mancanti e le analisi che li richiedono sono parziali. I totali squadra non vengono dedotti dai valori per 90 minuti.

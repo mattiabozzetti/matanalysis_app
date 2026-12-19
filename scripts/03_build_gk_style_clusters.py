@@ -31,7 +31,7 @@ def add_gk_derived_columns(df: pd.DataFrame) -> pd.DataFrame:
     out = df.copy()
 
     # Numeric conversion on all non-identity columns.
-    protected = {"Season", "Player", "Team", "Nationality"}
+    protected = {"Season", "Player", "Team", "Nationality", "League", "Nation", "Team_key", "Season_key", "Season_fallback_key", "_team_merge_direct", "_team_merge_fallback", "GK role"}
     for col in out.columns:
         if col not in protected:
             out[col] = pd.to_numeric(out[col], errors="coerce")

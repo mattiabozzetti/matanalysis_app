@@ -1,142 +1,226 @@
 [
   {
-    "role_bucket": "CB",
-    "style_cluster_id": "CB_C01",
-    "style_cluster_name": "No-Nonsense Centre-Back",
-    "style_cluster_short_label": "No-Nonsense CB",
-    "description": "Aerial/long-passing centre-back with a lower-event defensive profile and more direct circulation."
+    "role_bucket":"CB",
+    "style_cluster_id":"CB_C01",
+    "style_cluster_name":"Cluster CB_C01",
+    "style_cluster_short_label":"CB_C01",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
   },
   {
-    "role_bucket": "CB",
-    "style_cluster_id": "CB_C02",
-    "style_cluster_name": "Stopper Centre-Back",
-    "style_cluster_short_label": "Stopper CB",
-    "description": "Aggressive front-foot defender: interceptions, defensive challenges, tackles and recoveries."
+    "role_bucket":"CB",
+    "style_cluster_id":"CB_C02",
+    "style_cluster_name":"Cluster CB_C02",
+    "style_cluster_short_label":"CB_C02",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
   },
   {
-    "role_bucket": "CB",
-    "style_cluster_id": "CB_C03",
-    "style_cluster_name": "Ball-Playing Centre-Back",
-    "style_cluster_short_label": "Ball-Playing CB",
-    "description": "Build-up centre-back with high passing volume, progressive passes and final-third progression."
+    "role_bucket":"CB",
+    "style_cluster_id":"CB_C03",
+    "style_cluster_name":"Cluster CB_C03",
+    "style_cluster_short_label":"CB_C03",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
   },
   {
-    "role_bucket": "FB",
-    "style_cluster_id": "FB_C01",
-    "style_cluster_name": "Direct Wing-Back",
-    "style_cluster_short_label": "Direct WB",
-    "description": "Wide runner with dribbles, crosses, final-third receptions and carries; more direct and risk-taking."
+    "role_bucket":"CB",
+    "style_cluster_id":"CB_C04",
+    "style_cluster_name":"Cluster CB_C04",
+    "style_cluster_short_label":"CB_C04",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
   },
   {
-    "role_bucket": "FB",
-    "style_cluster_id": "FB_C02",
-    "style_cluster_name": "Deep Progressor Full-Back",
-    "style_cluster_short_label": "Deep Progressor FB",
-    "description": "Full-back who advances play mainly through passing: progressive passes and passes into the final third."
+    "role_bucket":"CB",
+    "style_cluster_id":"CB_C05",
+    "style_cluster_name":"Cluster CB_C05",
+    "style_cluster_short_label":"CB_C05",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
   },
   {
-    "role_bucket": "FB",
-    "style_cluster_id": "FB_C03",
-    "style_cluster_name": "Complete Full-Back",
-    "style_cluster_short_label": "Complete FB",
-    "description": "Two-way full-back/wing-back with final-third entries, carries, tackles and defensive challenges."
+    "role_bucket":"FB",
+    "style_cluster_id":"FB_C01",
+    "style_cluster_name":"Cluster FB_C01",
+    "style_cluster_short_label":"FB_C01",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
   },
   {
-    "role_bucket": "MF",
-    "style_cluster_id": "MF_C01",
-    "style_cluster_name": "Ball-Winning Midfielder",
-    "style_cluster_short_label": "Ball-Winning MF",
-    "description": "Defensive midfielder profile with ball recoveries, interceptions and defensive challenges."
+    "role_bucket":"FB",
+    "style_cluster_id":"FB_C02",
+    "style_cluster_name":"Cluster FB_C02",
+    "style_cluster_short_label":"FB_C02",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
   },
   {
-    "role_bucket": "MF",
-    "style_cluster_id": "MF_C02",
-    "style_cluster_name": "Deep-Lying Playmaker",
-    "style_cluster_short_label": "Deep-Lying Playmaker",
-    "description": "High-volume controller with passes, progressive passes and central receptions."
+    "role_bucket":"FB",
+    "style_cluster_id":"FB_C03",
+    "style_cluster_name":"Cluster FB_C03",
+    "style_cluster_short_label":"FB_C03",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
   },
   {
-    "role_bucket": "MF",
-    "style_cluster_id": "MF_C03",
-    "style_cluster_name": "Box-to-Box Midfielder",
-    "style_cluster_short_label": "Box-to-Box MF",
-    "description": "Transitional midfielder combining defensive activity, carries and final-third entries."
+    "role_bucket":"FB",
+    "style_cluster_id":"FB_C04",
+    "style_cluster_name":"Cluster FB_C04",
+    "style_cluster_short_label":"FB_C04",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
   },
   {
-    "role_bucket": "MF",
-    "style_cluster_id": "MF_C04",
-    "style_cluster_name": "Advanced Playmaker",
-    "style_cluster_short_label": "Advanced Playmaker",
-    "description": "Creative midfielder with chances created, key passes, passes for shot and final-third receptions."
+    "role_bucket":"FB",
+    "style_cluster_id":"FB_C05",
+    "style_cluster_name":"Cluster FB_C05",
+    "style_cluster_short_label":"FB_C05",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
   },
   {
-    "role_bucket": "MF",
-    "style_cluster_id": "MF_C05",
-    "style_cluster_name": "Roaming Playmaker",
-    "style_cluster_short_label": "Roaming Playmaker",
-    "description": "Mobile connector/progressor receiving centrally and advancing play into the final third."
+    "role_bucket":"MF",
+    "style_cluster_id":"MF_C01",
+    "style_cluster_name":"Cluster MF_C01",
+    "style_cluster_short_label":"MF_C01",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
   },
   {
-    "role_bucket": "AM",
-    "style_cluster_id": "AM_C01",
-    "style_cluster_name": "Linking Attacking Midfielder",
-    "style_cluster_short_label": "Linking AM",
-    "description": "Associative attacking midfielder: progression and passing more than penalty-box occupation."
+    "role_bucket":"MF",
+    "style_cluster_id":"MF_C02",
+    "style_cluster_name":"Cluster MF_C02",
+    "style_cluster_short_label":"MF_C02",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
   },
   {
-    "role_bucket": "AM",
-    "style_cluster_id": "AM_C02",
-    "style_cluster_name": "Classic No.10",
-    "style_cluster_short_label": "Classic No.10",
-    "description": "Creative No.10 profile with xA, key passes, passes for shot and chance creation."
+    "role_bucket":"MF",
+    "style_cluster_id":"MF_C03",
+    "style_cluster_name":"Cluster MF_C03",
+    "style_cluster_short_label":"MF_C03",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
   },
   {
-    "role_bucket": "AM",
-    "style_cluster_id": "AM_C03",
-    "style_cluster_name": "Shadow Striker",
-    "style_cluster_short_label": "Shadow Striker",
-    "description": "Box-attacking attacking midfielder with shots, box receptions and final-third dribbling."
+    "role_bucket":"MF",
+    "style_cluster_id":"MF_C04",
+    "style_cluster_name":"Cluster MF_C04",
+    "style_cluster_short_label":"MF_C04",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
   },
   {
-    "role_bucket": "W",
-    "style_cluster_id": "W_C01",
-    "style_cluster_name": "Inside Runner",
-    "style_cluster_short_label": "Inside Runner",
-    "description": "Off-ball/box-oriented wide player with shots, box presence and defensive contribution."
+    "role_bucket":"MF",
+    "style_cluster_id":"MF_C05",
+    "style_cluster_name":"Cluster MF_C05",
+    "style_cluster_short_label":"MF_C05",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
   },
   {
-    "role_bucket": "W",
-    "style_cluster_id": "W_C02",
-    "style_cluster_name": "Direct Winger",
-    "style_cluster_short_label": "Direct Winger",
-    "description": "1v1 winger with carries, dribbles, final-third entries and penalty-area activity."
+    "role_bucket":"MF",
+    "style_cluster_id":"MF_C06",
+    "style_cluster_name":"Cluster MF_C06",
+    "style_cluster_short_label":"MF_C06",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
   },
   {
-    "role_bucket": "W",
-    "style_cluster_id": "W_C03",
-    "style_cluster_name": "Wide Playmaker",
-    "style_cluster_short_label": "Wide Playmaker",
-    "description": "Creative wide player with progressive passes, passes into the box, key passes and final-third delivery."
+    "role_bucket":"AM",
+    "style_cluster_id":"AM_C01",
+    "style_cluster_name":"Cluster AM_C01",
+    "style_cluster_short_label":"AM_C01",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
   },
   {
-    "role_bucket": "FW",
-    "style_cluster_id": "FW_C01",
-    "style_cluster_name": "Poacher",
-    "style_cluster_short_label": "Poacher",
-    "description": "Penalty-box forward with shots, xG, box receptions and attacking-area presence."
+    "role_bucket":"AM",
+    "style_cluster_id":"AM_C02",
+    "style_cluster_name":"Cluster AM_C02",
+    "style_cluster_short_label":"AM_C02",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
   },
   {
-    "role_bucket": "FW",
-    "style_cluster_id": "FW_C02",
-    "style_cluster_name": "Target Forward",
-    "style_cluster_short_label": "Target Forward",
-    "description": "Physical duel forward with attacking challenges, aerial volume, box activity and hold-up demands."
+    "role_bucket":"AM",
+    "style_cluster_id":"AM_C03",
+    "style_cluster_name":"Cluster AM_C03",
+    "style_cluster_short_label":"AM_C03",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
   },
   {
-    "role_bucket": "FW",
-    "style_cluster_id": "FW_C03",
-    "style_cluster_name": "Deep-Lying Forward",
-    "style_cluster_short_label": "Deep-Lying Forward",
-    "description": "Associative forward with open-play receptions, passing, key passes and link-up involvement."
+    "role_bucket":"AM",
+    "style_cluster_id":"AM_C04",
+    "style_cluster_name":"Cluster AM_C04",
+    "style_cluster_short_label":"AM_C04",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
+  },
+  {
+    "role_bucket":"AM",
+    "style_cluster_id":"AM_C05",
+    "style_cluster_name":"Cluster AM_C05",
+    "style_cluster_short_label":"AM_C05",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
+  },
+  {
+    "role_bucket":"W",
+    "style_cluster_id":"W_C01",
+    "style_cluster_name":"Cluster W_C01",
+    "style_cluster_short_label":"W_C01",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
+  },
+  {
+    "role_bucket":"W",
+    "style_cluster_id":"W_C02",
+    "style_cluster_name":"Cluster W_C02",
+    "style_cluster_short_label":"W_C02",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
+  },
+  {
+    "role_bucket":"W",
+    "style_cluster_id":"W_C03",
+    "style_cluster_name":"Cluster W_C03",
+    "style_cluster_short_label":"W_C03",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
+  },
+  {
+    "role_bucket":"W",
+    "style_cluster_id":"W_C04",
+    "style_cluster_name":"Cluster W_C04",
+    "style_cluster_short_label":"W_C04",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
+  },
+  {
+    "role_bucket":"W",
+    "style_cluster_id":"W_C05",
+    "style_cluster_name":"Cluster W_C05",
+    "style_cluster_short_label":"W_C05",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
+  },
+  {
+    "role_bucket":"W",
+    "style_cluster_id":"W_C06",
+    "style_cluster_name":"Cluster W_C06",
+    "style_cluster_short_label":"W_C06",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
+  },
+  {
+    "role_bucket":"FW",
+    "style_cluster_id":"FW_C01",
+    "style_cluster_name":"Cluster FW_C01",
+    "style_cluster_short_label":"FW_C01",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
+  },
+  {
+    "role_bucket":"FW",
+    "style_cluster_id":"FW_C02",
+    "style_cluster_name":"Cluster FW_C02",
+    "style_cluster_short_label":"FW_C02",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
+  },
+  {
+    "role_bucket":"FW",
+    "style_cluster_id":"FW_C03",
+    "style_cluster_name":"Cluster FW_C03",
+    "style_cluster_short_label":"FW_C03",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
+  },
+  {
+    "role_bucket":"FW",
+    "style_cluster_id":"FW_C04",
+    "style_cluster_name":"Cluster FW_C04",
+    "style_cluster_short_label":"FW_C04",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
+  },
+  {
+    "role_bucket":"FW",
+    "style_cluster_id":"FW_C05",
+    "style_cluster_name":"Cluster FW_C05",
+    "style_cluster_short_label":"FW_C05",
+    "description":"Profilo da interpretare dopo il ricalcolo dei cluster."
   }
 ]

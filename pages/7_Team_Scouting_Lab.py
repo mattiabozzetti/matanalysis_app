@@ -272,6 +272,10 @@ with st.sidebar:
 
     mode = st.selectbox("Metric value", ["Raw", "Possession-adjusted"], index=0)
 
+selected_rows = df[df["Season"].astype(str).eq(str(season)) & df["Competition"].eq(competition)]
+if "Passes" in selected_rows and selected_rows["Passes"].isna().any():
+    st.warning("Le statistiche di volume per partita non sono disponibili per tutte le squadre: alcuni confronti sono incompleti.")
+
 team_df = build_team_profiles(df, season=season, competition=competition, mode=mode)
 
 if team_df.empty:

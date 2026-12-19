@@ -25,7 +25,7 @@ def load_gk_enriched() -> pd.DataFrame:
         df = pd.read_csv(GK_PROCESSED, compression="gzip", low_memory=False)
     df = _coerce_numeric(df)
     df = _apply_gk_cluster_labels(df)
-    return df[df["team_context_available"].fillna(True).astype(bool)].reset_index(drop=True)
+    return df.reset_index(drop=True)
 
 
 def _coerce_numeric(df: pd.DataFrame) -> pd.DataFrame:

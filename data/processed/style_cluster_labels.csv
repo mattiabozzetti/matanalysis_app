@@ -1,21 +1,33 @@
 role_bucket,style_cluster_id,style_cluster_name,style_cluster_short_label,description
-CB,CB_C01,No-Nonsense Centre-Back,No-Nonsense CB,Aerial/long-passing centre-back with a lower-event defensive profile and more direct circulation.
-CB,CB_C02,Stopper Centre-Back,Stopper CB,"Aggressive front-foot defender: interceptions, defensive challenges, tackles and recoveries."
-CB,CB_C03,Ball-Playing Centre-Back,Ball-Playing CB,"Build-up centre-back with high passing volume, progressive passes and final-third progression."
-FB,FB_C01,Direct Wing-Back,Direct WB,"Wide runner with dribbles, crosses, final-third receptions and carries; more direct and risk-taking."
-FB,FB_C02,Deep Progressor Full-Back,Deep Progressor FB,Full-back who advances play mainly through passing: progressive passes and passes into the final third.
-FB,FB_C03,Complete Full-Back,Complete FB,"Two-way full-back/wing-back with final-third entries, carries, tackles and defensive challenges."
-MF,MF_C01,Ball-Winning Midfielder,Ball-Winning MF,"Defensive midfielder profile with ball recoveries, interceptions and defensive challenges."
-MF,MF_C02,Deep-Lying Playmaker,Deep-Lying Playmaker,"High-volume controller with passes, progressive passes and central receptions."
-MF,MF_C03,Box-to-Box Midfielder,Box-to-Box MF,"Transitional midfielder combining defensive activity, carries and final-third entries."
-MF,MF_C04,Advanced Playmaker,Advanced Playmaker,"Creative midfielder with chances created, key passes, passes for shot and final-third receptions."
-MF,MF_C05,Roaming Playmaker,Roaming Playmaker,Mobile connector/progressor receiving centrally and advancing play into the final third.
-AM,AM_C01,Linking Attacking Midfielder,Linking AM,Associative attacking midfielder: progression and passing more than penalty-box occupation.
-AM,AM_C02,Classic No.10,Classic No.10,"Creative No.10 profile with xA, key passes, passes for shot and chance creation."
-AM,AM_C03,Shadow Striker,Shadow Striker,"Box-attacking attacking midfielder with shots, box receptions and final-third dribbling."
-W,W_C01,Inside Runner,Inside Runner,"Off-ball/box-oriented wide player with shots, box presence and defensive contribution."
-W,W_C02,Direct Winger,Direct Winger,"1v1 winger with carries, dribbles, final-third entries and penalty-area activity."
-W,W_C03,Wide Playmaker,Wide Playmaker,"Creative wide player with progressive passes, passes into the box, key passes and final-third delivery."
-FW,FW_C01,Poacher,Poacher,"Penalty-box forward with shots, xG, box receptions and attacking-area presence."
-FW,FW_C02,Target Forward,Target Forward,"Physical duel forward with attacking challenges, aerial volume, box activity and hold-up demands."
-FW,FW_C03,Deep-Lying Forward,Deep-Lying Forward,"Associative forward with open-play receptions, passing, key passes and link-up involvement."
+CB,CB_C01,Cluster CB_C01,CB_C01,Profilo da interpretare dopo il ricalcolo dei cluster.
+CB,CB_C02,Cluster CB_C02,CB_C02,Profilo da interpretare dopo il ricalcolo dei cluster.
+CB,CB_C03,Cluster CB_C03,CB_C03,Profilo da interpretare dopo il ricalcolo dei cluster.
+CB,CB_C04,Cluster CB_C04,CB_C04,Profilo da interpretare dopo il ricalcolo dei cluster.
+CB,CB_C05,Cluster CB_C05,CB_C05,Profilo da interpretare dopo il ricalcolo dei cluster.
+FB,FB_C01,Cluster FB_C01,FB_C01,Profilo da interpretare dopo il ricalcolo dei cluster.
+FB,FB_C02,Cluster FB_C02,FB_C02,Profilo da interpretare dopo il ricalcolo dei cluster.
+FB,FB_C03,Cluster FB_C03,FB_C03,Profilo da interpretare dopo il ricalcolo dei cluster.
+FB,FB_C04,Cluster FB_C04,FB_C04,Profilo da interpretare dopo il ricalcolo dei cluster.
+FB,FB_C05,Cluster FB_C05,FB_C05,Profilo da interpretare dopo il ricalcolo dei cluster.
+MF,MF_C01,Cluster MF_C01,MF_C01,Profilo da interpretare dopo il ricalcolo dei cluster.
+MF,MF_C02,Cluster MF_C02,MF_C02,Profilo da interpretare dopo il ricalcolo dei cluster.
+MF,MF_C03,Cluster MF_C03,MF_C03,Profilo da interpretare dopo il ricalcolo dei cluster.
+MF,MF_C04,Cluster MF_C04,MF_C04,Profilo da interpretare dopo il ricalcolo dei cluster.
+MF,MF_C05,Cluster MF_C05,MF_C05,Profilo da interpretare dopo il ricalcolo dei cluster.
+MF,MF_C06,Cluster MF_C06,MF_C06,Profilo da interpretare dopo il ricalcolo dei cluster.
+AM,AM_C01,Cluster AM_C01,AM_C01,Profilo da interpretare dopo il ricalcolo dei cluster.
+AM,AM_C02,Cluster AM_C02,AM_C02,Profilo da interpretare dopo il ricalcolo dei cluster.
+AM,AM_C03,Cluster AM_C03,AM_C03,Profilo da interpretare dopo il ricalcolo dei cluster.
+AM,AM_C04,Cluster AM_C04,AM_C04,Profilo da interpretare dopo il ricalcolo dei cluster.
+AM,AM_C05,Cluster AM_C05,AM_C05,Profilo da interpretare dopo il ricalcolo dei cluster.
+W,W_C01,Cluster W_C01,W_C01,Profilo da interpretare dopo il ricalcolo dei cluster.
+W,W_C02,Cluster W_C02,W_C02,Profilo da interpretare dopo il ricalcolo dei cluster.
+W,W_C03,Cluster W_C03,W_C03,Profilo da interpretare dopo il ricalcolo dei cluster.
+W,W_C04,Cluster W_C04,W_C04,Profilo da interpretare dopo il ricalcolo dei cluster.
+W,W_C05,Cluster W_C05,W_C05,Profilo da interpretare dopo il ricalcolo dei cluster.
+W,W_C06,Cluster W_C06,W_C06,Profilo da interpretare dopo il ricalcolo dei cluster.
+FW,FW_C01,Cluster FW_C01,FW_C01,Profilo da interpretare dopo il ricalcolo dei cluster.
+FW,FW_C02,Cluster FW_C02,FW_C02,Profilo da interpretare dopo il ricalcolo dei cluster.
+FW,FW_C03,Cluster FW_C03,FW_C03,Profilo da interpretare dopo il ricalcolo dei cluster.
+FW,FW_C04,Cluster FW_C04,FW_C04,Profilo da interpretare dopo il ricalcolo dei cluster.
+FW,FW_C05,Cluster FW_C05,FW_C05,Profilo da interpretare dopo il ricalcolo dei cluster.

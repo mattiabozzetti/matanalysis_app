@@ -352,7 +352,6 @@ def main() -> None:
 
     players = load_or_build_players(args)
     players = add_role_bucket(players)
-    players = players.loc[players["Role bucket"].isin(STYLE_CLUSTER_METRICS.keys())].copy()
 
     if "Minutes played" not in players.columns:
         raise ValueError("Missing required column: Minutes played")
