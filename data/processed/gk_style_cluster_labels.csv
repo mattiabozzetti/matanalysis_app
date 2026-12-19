@@ -1,6 +1,6 @@
 role_bucket,style_cluster_id,style_cluster_name,style_cluster_short_label,description
-GK,GK_C01,Cluster GK_C01,GK_C01,Profilo da interpretare dopo il ricalcolo dei cluster.
-GK,GK_C02,Cluster GK_C02,GK_C02,Profilo da interpretare dopo il ricalcolo dei cluster.
-GK,GK_C03,Cluster GK_C03,GK_C03,Profilo da interpretare dopo il ricalcolo dei cluster.
-GK,GK_C04,Cluster GK_C04,GK_C04,Profilo da interpretare dopo il ricalcolo dei cluster.
-GK,GK_C05,Cluster GK_C05,GK_C05,Profilo da interpretare dopo il ricalcolo dei cluster.
+GK,GK_C01,Build-Up Goalkeeper,Build-Up GK,"More open-play and medium passing, and a higher share of short-to-medium goal kicks."
+GK,GK_C02,Direct Distribution Goalkeeper,Direct GK,"More goal kicks and set-piece passing, with a higher share of long distribution."
+GK,GK_C03,High-Workload Goalkeeper,High-Workload GK,"Faces a higher volume of shots and expected goals, with more overall defensive workload."
+GK,GK_C04,Cross-Active Goalkeeper,Cross-Active GK,"High cross and interception activity in a higher-cross environment, with less open-play passing."
+GK,GK_C05,Low-Workload Area Goalkeeper,Low-Workload GK,"Fewer shots faced, with above-median successful cross and pass interceptions in the available data."
