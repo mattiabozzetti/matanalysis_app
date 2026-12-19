@@ -1,33 +1,33 @@
 role_bucket,style_cluster_id,style_cluster_name,style_cluster_short_label,description
-CB,CB_C01,Central Defender — Defend,CD · Defend,"Lower involvement across passing, defensive actions and recoveries relative to other centre-backs."
+CB,CB_C01,Conservative Centre-Back,Conservative CB,"Lower involvement across passing, defensive actions and recoveries relative to other centre-backs."
 CB,CB_C02,Ball-Playing Defender,Ball-Playing CB,"High passing volume, progressive passes and passes into the final third, with comparatively fewer defensive actions."
-CB,CB_C03,Central Defender — Support,CD · Support,Short circulation with recoveries and defensive involvement; fewer long or progressive passes.
+CB,CB_C03,Short-Passing Centre-Back,Short-Passing CB,Short circulation with recoveries and defensive involvement; fewer long or progressive passes.
 CB,CB_C04,No-Nonsense Centre-Back,No-Nonsense CB,"Frequent interceptions, tackles and defensive challenges with comparatively limited passing involvement."
-CB,CB_C05,Central Defender — Stopper,CD · Stopper,"Very active in interceptions, defensive challenges, tackles and recoveries, with some progressive passing."
-FB,FB_C01,Full-Back — Defend,FB · Defend,"Lower attacking involvement, particularly crosses and touches in the final third, with moderate defensive activity."
+CB,CB_C05,Aggressive Stopper,Stopper,"Very active in interceptions, defensive challenges, tackles and recoveries, with some progressive passing."
+FB,FB_C01,Conservative Full-Back,Conservative FB,"Lower attacking involvement, particularly crosses and touches in the final third, with moderate defensive activity."
 FB,FB_C02,Playmaking Full-Back,Playmaking FB,"Moves play forward through passing, with fewer dribbles and carries into the final third."
-FB,FB_C03,Complete Wing-Back — Attack,CWB · Attack,"More crosses and attacking-third involvement, with fewer defensive actions and recoveries."
-FB,FB_C04,Wing-Back — Support,WB · Support,Frequent dribbles and carries into the final third alongside high defensive challenge and tackle activity.
-FB,FB_C05,Complete Wing-Back — Support,CWB · Support,"High involvement in final-third entries by passing and carrying, combined with frequent defensive challenges."
-MF,MF_C01,Central Midfielder — Defend,CM · Defend,"Lower involvement in passing, receiving and attacking progression; recoveries are close to the role median."
-MF,MF_C02,Central Midfielder — Support,CM · Support,"Creates chances through key passes and passes for shots, with comparatively fewer defensive actions."
+FB,FB_C03,Crossing Wing-Back,Crossing WB,"More crosses and attacking-third involvement, with fewer defensive actions and recoveries."
+FB,FB_C04,Ball-Carrying Wing-Back,Carrying WB,Frequent dribbles and carries into the final third alongside high defensive challenge and tackle activity.
+FB,FB_C05,Two-Way Wing-Back,Two-Way WB,"High involvement in final-third entries by passing and carrying, combined with frequent defensive challenges."
+MF,MF_C01,Holding Midfielder,Holding MF,"Limited attacking progression and passing involvement, with recoveries near the role median. Holding describes the restrained statistical profile; positioning and screening are not directly measured."
+MF,MF_C02,Creative Central Midfielder,Creative CM,"Creates chances through key passes and passes for shots, with comparatively fewer defensive actions."
 MF,MF_C03,Deep-Lying Playmaker,Deep-Lying PM,"High passing volume, central receptions and progressive distribution with less defensive activity."
 MF,MF_C04,Ball-Winning Midfielder,Ball-Winner,"Frequent interceptions and defensive challenges, with fewer chances created and less final-third involvement."
 MF,MF_C05,Box-to-Box Midfielder,Box-to-Box,Progresses into the final third by pass and carry while contributing interceptions and defensive challenges.
 MF,MF_C06,Advanced Playmaker,Advanced PM,"Very high chance creation, key passes and final-third receptions, with relatively little defensive activity."
-AM,AM_C01,Attacking Midfielder — Attack,AM · Attack,Relatively more oriented toward shots and actions in the box than passing and progressive circulation.
-AM,AM_C02,Attacking Midfielder — Support,AM · Support,"More involved in passing and progression than in shooting, dribbling or receiving in the box."
+AM,AM_C01,Goal-Threat Attacking Midfielder,Goal-Threat AM,Relatively more oriented toward shots and actions in the box than passing and progressive circulation.
+AM,AM_C02,Linking Playmaker,Linking PM,"More involved in passing and progression than in shooting, dribbling or receiving in the box."
 AM,AM_C03,Advanced Playmaker,Advanced PM,"Combines chance creation, progressive passing and passes forward to the final third."
 AM,AM_C04,Trequartista,Trequartista,"High dribbling volume, especially in the final third, with more actions in the box."
 AM,AM_C05,Shadow Striker,Shadow Striker,"Frequent receptions and actions in the opposition box, with high final-third involvement."
 W,W_C01,Wide Forward,Wide Forward,"More shots, especially from inside the box, with relatively less passing progression and defensive activity."
-W,W_C02,Wide Midfielder — Support,Wide MF · Support,More recoveries and defensive involvement relative to attacking-box activity and shooting.
-W,W_C03,Winger — Support,Winger · Support,Combines dribbling and carrying with defensive challenges; less focused on shooting.
+W,W_C02,Defensive Wide Midfielder,Defensive Wide MF,More recoveries and defensive involvement relative to attacking-box activity and shooting.
+W,W_C03,Two-Way Winger,Two-Way Winger,Combines dribbling and carrying with defensive challenges; less focused on shooting.
 W,W_C04,Wide Playmaker,Wide Playmaker,"Progresses and creates through passing, including passes into the box, with fewer box actions and dribbles."
-W,W_C05,Winger — Attack,Winger · Attack,"Frequent carries and dribbles into the final third, with some shooting involvement."
+W,W_C05,Ball-Carrying Winger,Carrying Winger,"Frequent carries and dribbles into the final third, with some shooting involvement."
 W,W_C06,Creative Winger,Creative Winger,"Very high final-third involvement, passes into the box and passes leading to shots."
 FW,FW_C01,Poacher,Poacher,"Relatively oriented toward shots, expected goals and aerial challenges, with less involvement in build-up."
-FW,FW_C02,Deep-Lying Forward — Support,DLF · Support,"More passing, receptions and dribbling, with fewer aerial challenges and box shots."
+FW,FW_C02,Link-Up Forward,Link-Up Forward,"More passing, receptions and dribbling, with fewer aerial challenges and box shots."
 FW,FW_C03,Target Forward,Target Forward,"Frequent attacking and aerial challenges, with more ball losses and comparatively fewer shots."
 FW,FW_C04,Advanced Forward,Advanced Forward,"High volume of shots, expected goals and receptions in the opposition box."
-FW,FW_C05,Deep-Lying Forward — Playmaker,DLF · Playmaker,"Very active in receiving and passing outside the box, including passes for shots, with fewer box attempts."
+FW,FW_C05,Creative Deep-Lying Forward,Creative DLF,"Very active in receiving and passing outside the box, including passes for shots, with fewer box attempts."
