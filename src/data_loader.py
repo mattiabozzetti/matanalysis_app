@@ -92,6 +92,7 @@ def _coerce_numeric(df: pd.DataFrame) -> pd.DataFrame:
         "Nation",
         "Team_key",
         "Season_key",
+        "style_cluster_id",
         "Season_fallback_key",
         "_team_merge_direct",
         "_team_merge_fallback",
@@ -150,7 +151,11 @@ def _apply_cluster_labels(df: pd.DataFrame) -> pd.DataFrame:
                 out[base_col] = out[base_col].where(out[base_col].notna(), out[label_col])
 
     if CLUSTER_LABELS.exists():
-        labels = pd.read_csv(CLUSTER_LABELS)
+        # A chunk with no assigned clusters is inferred as float64 by pandas.
+        # Nullable strings preserve missing IDs across all seasons.
+        out["style_cluster_id"] = out["style_cluster_id"].astype("string")
+        labels = pd.read_csv(CLUSTER_LABELS, dtype={"style_cluster_id": "string"})
+        labels = labels.dropna(subset=["style_cluster_id"])
         keep = [c for c in ["style_cluster_id", "style_cluster_name", "style_cluster_short_label", "description"] if c in labels.columns]
         labels = labels[keep].drop_duplicates("style_cluster_id")
         if "description" in labels.columns:
