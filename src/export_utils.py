@@ -42,9 +42,10 @@ def render_export_png_button(filename_stem: str = "scouting_page") -> None:
           const doc = w.document;
           const root = doc.documentElement;
           const body = doc.body;
-          const app = doc.querySelector(".stApp") || doc.querySelector("[data-testid='stAppViewContainer']") || body;
+          const appView = doc.querySelector("[data-testid='stAppViewContainer']") || doc.querySelector(".stApp") || body;
+          const app = doc.querySelector("[data-testid='stMain']") || doc.querySelector("section.main") || appView;
           const oldText = btn.innerText;
-          const scrollHost = doc.querySelector("[data-testid='stMain']") || doc.querySelector("[data-testid='stAppViewContainer']") || w;
+          const scrollHost = app;
           const oldScroll = scrollHost === w ? (w.scrollY || root.scrollTop || body.scrollTop || 0) : scrollHost.scrollTop;
           btn.innerText = "Preparing PDF...";
 
@@ -63,10 +64,12 @@ def render_export_png_button(filename_stem: str = "scouting_page") -> None:
             await sleep(250);
 
             const fullWidth = Math.max(app.scrollWidth, app.clientWidth);
-            const fullHeight = Math.max(app.scrollHeight, app.clientHeight, doc.querySelector("[data-testid='stMain']")?.scrollHeight || 0);
+            const fullHeight = Math.max(app.scrollHeight, app.clientHeight);
 
             const canvas = await html2canvas(app, {{
               backgroundColor: "#070A18",
+              x: 0,
+              y: 0,
               useCORS: true,
               allowTaint: true,
               scale: 2,
