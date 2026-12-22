@@ -4,223 +4,223 @@
     "style_cluster_id":"CB_C01",
     "style_cluster_name":"Conservative Centre-Back",
     "style_cluster_short_label":"Conservative CB",
-    "description":"Lower involvement across passing, defensive actions and recoveries relative to other centre-backs."
+    "description":"Relative to the role reference: no strongly elevated metric; lower Ball recoveries, Passes, Progressive passes. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"CB",
     "style_cluster_id":"CB_C02",
     "style_cluster_name":"Ball-Playing Defender",
     "style_cluster_short_label":"Ball-Playing CB",
-    "description":"High passing volume, progressive passes and passes into the final third, with comparatively fewer defensive actions."
+    "description":"Relative to the role reference: higher Passes forward to the final third, Progressive passes, Long passes; lower Defensive challenges. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"CB",
     "style_cluster_id":"CB_C03",
     "style_cluster_name":"Short-Passing Centre-Back",
     "style_cluster_short_label":"Short-Passing CB",
-    "description":"Short circulation with recoveries and defensive involvement; fewer long or progressive passes."
+    "description":"Relative to the role reference: higher Short passes, Passes; lower Long passes. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"CB",
     "style_cluster_id":"CB_C04",
     "style_cluster_name":"No-Nonsense Centre-Back",
     "style_cluster_short_label":"No-Nonsense CB",
-    "description":"Frequent interceptions, tackles and defensive challenges with comparatively limited passing involvement."
+    "description":"Relative to the role reference: higher Interceptions, Defensive challenges, Tackles; lower Progressive passes, Passes forward to the final third, Passes. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"CB",
     "style_cluster_id":"CB_C05",
     "style_cluster_name":"Aggressive Stopper",
     "style_cluster_short_label":"Stopper",
-    "description":"Very active in interceptions, defensive challenges, tackles and recoveries, with some progressive passing."
+    "description":"Relative to the role reference: higher Interceptions, Defensive challenges, Tackles. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"FB",
     "style_cluster_id":"FB_C01",
     "style_cluster_name":"Conservative Full-Back",
     "style_cluster_short_label":"Conservative FB",
-    "description":"Lower attacking involvement, particularly crosses and touches in the final third, with moderate defensive activity."
+    "description":"Relative to the role reference: no strongly elevated metric; lower Crosses, Lost balls, Passes into the penalty box. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"FB",
     "style_cluster_id":"FB_C02",
     "style_cluster_name":"Playmaking Full-Back",
     "style_cluster_short_label":"Playmaking FB",
-    "description":"Moves play forward through passing, with fewer dribbles and carries into the final third."
+    "description":"Relative to the role reference: higher Passes forward to the final third, Progressive passes, Lost balls; lower Final third entries through carry, Tackles, Defensive challenges. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"FB",
     "style_cluster_id":"FB_C03",
     "style_cluster_name":"Crossing Wing-Back",
     "style_cluster_short_label":"Crossing WB",
-    "description":"More crosses and attacking-third involvement, with fewer defensive actions and recoveries."
+    "description":"Relative to the role reference: higher Dribbles; lower Ball recoveries, Progressive passes, Passes. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"FB",
     "style_cluster_id":"FB_C04",
     "style_cluster_name":"Ball-Carrying Wing-Back",
     "style_cluster_short_label":"Carrying WB",
-    "description":"Frequent dribbles and carries into the final third alongside high defensive challenge and tackle activity."
+    "description":"Relative to the role reference: higher Final third entries, Final third entries through pass, Final third entries through carry. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"FB",
     "style_cluster_id":"FB_C05",
     "style_cluster_name":"Two-Way Wing-Back",
     "style_cluster_short_label":"Two-Way WB",
-    "description":"High involvement in final-third entries by passing and carrying, combined with frequent defensive challenges."
+    "description":"Relative to the role reference: higher Tackles, Defensive challenges, Final third entries through carry; lower Passes forward to the final third, Progressive passes. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"MF",
     "style_cluster_id":"MF_C01",
     "style_cluster_name":"Holding Midfielder",
     "style_cluster_short_label":"Holding MF",
-    "description":"Limited attacking progression and passing involvement, with recoveries near the role median. Holding describes the restrained statistical profile; positioning and screening are not directly measured."
+    "description":"Relative to the role reference: no strongly elevated metric; lower Passes, Open passes received, Progressive passes. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"MF",
     "style_cluster_id":"MF_C02",
     "style_cluster_name":"Creative Central Midfielder",
     "style_cluster_short_label":"Creative CM",
-    "description":"Creates chances through key passes and passes for shots, with comparatively fewer defensive actions."
+    "description":"Relative to the role reference: higher Chances created, Key passes, Passes for a shot; lower Ball recoveries, Defensive challenges, Interceptions. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"MF",
     "style_cluster_id":"MF_C03",
     "style_cluster_name":"Deep-Lying Playmaker",
     "style_cluster_short_label":"Deep-Lying PM",
-    "description":"High passing volume, central receptions and progressive distribution with less defensive activity."
+    "description":"Relative to the role reference: higher Progressive passes, Passes, Open passes received in the central third; lower Defensive challenges, Final third entries through carry. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"MF",
     "style_cluster_id":"MF_C04",
     "style_cluster_name":"Ball-Winning Midfielder",
     "style_cluster_short_label":"Ball-Winner",
-    "description":"Frequent interceptions and defensive challenges, with fewer chances created and less final-third involvement."
+    "description":"Relative to the role reference: higher Interceptions, Defensive challenges, Final third entries; lower Chances created. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"MF",
     "style_cluster_id":"MF_C05",
-    "style_cluster_name":"Box-to-Box Midfielder",
-    "style_cluster_short_label":"Box-to-Box",
-    "description":"Progresses into the final third by pass and carry while contributing interceptions and defensive challenges."
+    "style_cluster_name":"Metronome Playmaker",
+    "style_cluster_short_label":"Metronome",
+    "description":"Relative to the role reference: higher Final third entries, Open passes received, Final third entries through pass; lower Ball recoveries. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"MF",
     "style_cluster_id":"MF_C06",
     "style_cluster_name":"Advanced Playmaker",
     "style_cluster_short_label":"Advanced PM",
-    "description":"Very high chance creation, key passes and final-third receptions, with relatively little defensive activity."
+    "description":"Relative to the role reference: higher Passes forward to the final third, Final third entries through pass, Progressive passes. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"AM",
     "style_cluster_id":"AM_C01",
     "style_cluster_name":"Goal-Threat Attacking Midfielder",
     "style_cluster_short_label":"Goal-Threat AM",
-    "description":"Relatively more oriented toward shots and actions in the box than passing and progressive circulation."
+    "description":"Relative to the role reference: no strongly elevated metric; lower Passes, Open passes received in the final third, Key passes. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"AM",
     "style_cluster_id":"AM_C02",
     "style_cluster_name":"Linking Playmaker",
     "style_cluster_short_label":"Linking PM",
-    "description":"More involved in passing and progression than in shooting, dribbling or receiving in the box."
+    "description":"Relative to the role reference: higher Passes forward to the final third, Progressive passes, Passes; lower Actions in opponent's box, Shots, Open passes received in the opponent's box. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"AM",
     "style_cluster_id":"AM_C03",
     "style_cluster_name":"Advanced Playmaker",
     "style_cluster_short_label":"Advanced PM",
-    "description":"Combines chance creation, progressive passing and passes forward to the final third."
+    "description":"Relative to the role reference: higher Passes forward to the final third, Progressive passes, Passes; lower Actions in opponent's box. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"AM",
     "style_cluster_id":"AM_C04",
     "style_cluster_name":"Trequartista",
     "style_cluster_short_label":"Trequartista",
-    "description":"High dribbling volume, especially in the final third, with more actions in the box."
+    "description":"Relative to the role reference: higher Dribbling in the final third, Dribbles, Actions in opponent's box; lower Passes forward to the final third, Passes, Progressive passes. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"AM",
     "style_cluster_id":"AM_C05",
     "style_cluster_name":"Shadow Striker",
     "style_cluster_short_label":"Shadow Striker",
-    "description":"Frequent receptions and actions in the opposition box, with high final-third involvement."
+    "description":"Relative to the role reference: higher Open passes received in the final third, xA, Passes for a shot. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"W",
     "style_cluster_id":"W_C01",
     "style_cluster_name":"Wide Forward",
     "style_cluster_short_label":"Wide Forward",
-    "description":"More shots, especially from inside the box, with relatively less passing progression and defensive activity."
+    "description":"Relative to the role reference: higher Shots from the penalty area, Shots, Actions in opponent's box; lower Passes into the penalty box, Open passes received, Final third entries. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"W",
     "style_cluster_id":"W_C02",
     "style_cluster_name":"Defensive Wide Midfielder",
     "style_cluster_short_label":"Defensive Wide MF",
-    "description":"More recoveries and defensive involvement relative to attacking-box activity and shooting."
+    "description":"Relative to the role reference: no strongly elevated metric; lower Open passes received in the final third, Open passes received, Actions in opponent's box. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"W",
     "style_cluster_id":"W_C03",
-    "style_cluster_name":"Two-Way Winger",
-    "style_cluster_short_label":"Two-Way Winger",
-    "description":"Combines dribbling and carrying with defensive challenges; less focused on shooting."
+    "style_cluster_name":"Attacking Winger",
+    "style_cluster_short_label":"Attacking Winger",
+    "description":"Relative to the role reference: higher Open passes received in the opponent's box, Final third entries through carry, Actions in opponent's box. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"W",
     "style_cluster_id":"W_C04",
-    "style_cluster_name":"Wide Playmaker",
-    "style_cluster_short_label":"Wide Playmaker",
-    "description":"Progresses and creates through passing, including passes into the box, with fewer box actions and dribbles."
+    "style_cluster_name":"Two-Way Wide Playmaker",
+    "style_cluster_short_label":"Two-Way Wide PM",
+    "description":"Relative to the role reference: higher Ball recoveries, Progressive passes, Defensive challenges; lower Shots from the penalty area, Actions in opponent's box, Shots. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"W",
     "style_cluster_id":"W_C05",
     "style_cluster_name":"Ball-Carrying Winger",
     "style_cluster_short_label":"Carrying Winger",
-    "description":"Frequent carries and dribbles into the final third, with some shooting involvement."
+    "description":"Relative to the role reference: higher Dribbles, Dribbling in the final third, Final third entries through carry. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"W",
     "style_cluster_id":"W_C06",
     "style_cluster_name":"Creative Winger",
     "style_cluster_short_label":"Creative Winger",
-    "description":"Very high final-third involvement, passes into the box and passes leading to shots."
+    "description":"Relative to the role reference: higher Passes into the penalty box, Final third entries, Key passes. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"FW",
     "style_cluster_id":"FW_C01",
     "style_cluster_name":"Poacher",
     "style_cluster_short_label":"Poacher",
-    "description":"Relatively oriented toward shots, expected goals and aerial challenges, with less involvement in build-up."
+    "description":"Relative to the role reference: no strongly elevated metric; lower Actions in opponent's box, Lost balls, Open passes received in the final third. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"FW",
     "style_cluster_id":"FW_C02",
     "style_cluster_name":"Link-Up Forward",
     "style_cluster_short_label":"Link-Up Forward",
-    "description":"More passing, receptions and dribbling, with fewer aerial challenges and box shots."
+    "description":"Relative to the role reference: higher Passes, Open passes received, Dribbles; lower Air challenges, Shots from the penalty area, Open passes received in the opponent's box. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"FW",
     "style_cluster_id":"FW_C03",
     "style_cluster_name":"Target Forward",
     "style_cluster_short_label":"Target Forward",
-    "description":"Frequent attacking and aerial challenges, with more ball losses and comparatively fewer shots."
+    "description":"Relative to the role reference: higher Attacking challenges, Air challenges, Lost balls. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"FW",
     "style_cluster_id":"FW_C04",
     "style_cluster_name":"Advanced Forward",
     "style_cluster_short_label":"Advanced Forward",
-    "description":"High volume of shots, expected goals and receptions in the opposition box."
+    "description":"Relative to the role reference: higher Shots from the penalty area, xG (expected goals), Shots; lower Defensive challenges, Lost balls. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"FW",
     "style_cluster_id":"FW_C05",
     "style_cluster_name":"Creative Deep-Lying Forward",
     "style_cluster_short_label":"Creative DLF",
-    "description":"Very active in receiving and passing outside the box, including passes for shots, with fewer box attempts."
+    "description":"Relative to the role reference: higher Open passes received in the final third, Open passes received, Key passes; lower Air challenges. Describes recorded activity, not player quality."
   }
 ]

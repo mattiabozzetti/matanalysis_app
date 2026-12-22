@@ -1,45 +1,45 @@
 metric,exists,coverage
-Shots faced,True,0.997168284789644
-Shots on target faced,True,0.997168284789644
-Opponent's close-range shots,True,0.997168284789644
-Opponent's mid-range shots,True,0.997168284789644
-Opponent's long-range shots,True,0.997168284789644
-Opponent's close-range shots on target,True,0.997168284789644
-Opponent's mid-range shots on target,True,0.997168284789644
-Opponent's long-range shots on target,True,0.997168284789644
-Opponent's shots xG,True,0.997168284789644
-xG per opponent's shot,True,0.997168284789644
-Caught shots,True,0.45105177993527507
-Parried shots to safety,True,0.45105177993527507
-Parried shots into danger,True,0.3276699029126214
-"Caught shots, %",True,0.997168284789644
-"Parried shots to safety, %",True,0.997168284789644
-"Parried shots into danger, %",True,0.997168284789644
-Opponent's crosses,True,0.997168284789644
-Cross and pass interception attempts,True,0.9951456310679612
-Successful cross and pass interception attempts,True,0.973705501618123
-Sweeping actions,True,0.9817961165048543
-Sweeping actions successful,True,0.9809870550161812
-Sweeping actions unsuccessful,True,0.25202265372168287
+Shots faced,True,0.997326203208556
+Shots on target faced,True,0.997326203208556
+Opponent's close-range shots,True,0.997326203208556
+Opponent's mid-range shots,True,0.997326203208556
+Opponent's long-range shots,True,0.997326203208556
+Opponent's close-range shots on target,True,0.997326203208556
+Opponent's mid-range shots on target,True,0.997326203208556
+Opponent's long-range shots on target,True,0.997326203208556
+Opponent's shots xG,True,0.997326203208556
+xG per opponent's shot,True,0.997326203208556
+Caught shots,True,0.466768525592055
+Parried shots to safety,True,0.4663865546218487
+Parried shots into danger,True,0.346829640947288
+"Caught shots, %",True,0.997326203208556
+"Parried shots to safety, %",True,0.997326203208556
+"Parried shots into danger, %",True,0.997326203208556
+Opponent's crosses,True,0.997326203208556
+Cross and pass interception attempts,True,0.9950343773873186
+Successful cross and pass interception attempts,True,0.9747899159663864
+Sweeping actions,True,0.9824293353705118
+Sweeping actions successful,True,0.9812834224598932
+Sweeping actions unsuccessful,True,0.2509549274255157
 Passes,True,1.0
 Open play passes,True,1.0
-Throws,True,0.47572815533980584
+Throws,True,0.4900687547746371
 Passes from set pieces,True,1.0
-Goal kicks,True,0.9983818770226537
+Goal kicks,True,0.998472116119175
 Long passes,True,1.0
 Progressive open passes,True,1.0
 Short passes,True,1.0
 Medium passes,True,1.0
-Goal kicks short (<15 m),True,0.9911003236245954
-Goal kicks medium (15-40 m),True,0.9959546925566343
-Goal kicks long (40+ m),True,0.9975728155339806
+Goal kicks short (<15 m),True,0.9915966386554622
+Goal kicks medium (15-40 m),True,0.9961802902979372
+Goal kicks long (40+ m),True,0.9977081741787625
 Long pass share,True,1.0
 Open play pass share,True,1.0
 Set-piece pass share,True,1.0
-Goal kick long share,True,0.9975728155339806
-Goal kick short-medium share,True,0.9983818770226537
-Throw share,True,0.47572815533980584
+Goal kick long share,True,0.9977081741787625
+Goal kick short-medium share,True,0.998472116119175
+Throw share,True,0.4900687547746371
 Actions,True,1.0
 Actions unsuccessful,True,1.0
-Mistakes leading to chances,True,0.35962783171521034
-Mistakes leading to goals,True,0.34627831715210355
+Mistakes leading to chances,True,0.3781512605042016
+Mistakes leading to goals,True,0.3647822765469824

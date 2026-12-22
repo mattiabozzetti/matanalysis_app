@@ -127,5 +127,167 @@
     "metric_profiles": "data/processed/style_cluster_metric_profiles.csv",
     "diagnostics": "data/processed/style_cluster_diagnostics.csv",
     "metric_coverage": "data/processed/style_cluster_metric_coverage.csv"
-  }
+  },
+  "label_alignment": [
+    {
+      "new_id": "CB_C01",
+      "preserved_id": "CB_C03",
+      "overlap_share": 0.6579181494661922
+    },
+    {
+      "new_id": "CB_C02",
+      "preserved_id": "CB_C01",
+      "overlap_share": 0.9078316462440064
+    },
+    {
+      "new_id": "CB_C03",
+      "preserved_id": "CB_C02",
+      "overlap_share": 0.9720083974807557
+    },
+    {
+      "new_id": "CB_C04",
+      "preserved_id": "CB_C04",
+      "overlap_share": 0.883638928067701
+    },
+    {
+      "new_id": "CB_C05",
+      "preserved_id": "CB_C05",
+      "overlap_share": 0.9919786096256684
+    },
+    {
+      "new_id": "MF_C01",
+      "preserved_id": "MF_C01",
+      "overlap_share": 0.8726565263530244
+    },
+    {
+      "new_id": "MF_C02",
+      "preserved_id": "MF_C03",
+      "overlap_share": 0.89171974522293
+    },
+    {
+      "new_id": "MF_C03",
+      "preserved_id": "MF_C04",
+      "overlap_share": 0.9399727148703957
+    },
+    {
+      "new_id": "MF_C04",
+      "preserved_id": "MF_C02",
+      "overlap_share": 0.9386446886446886
+    },
+    {
+      "new_id": "MF_C05",
+      "preserved_id": "MF_C06",
+      "overlap_share": 0.48497854077253216
+    },
+    {
+      "new_id": "MF_C06",
+      "preserved_id": "MF_C05",
+      "overlap_share": 0.6231578947368421
+    },
+    {
+      "new_id": "FB_C01",
+      "preserved_id": "FB_C01",
+      "overlap_share": 0.9093733816675298
+    },
+    {
+      "new_id": "FB_C02",
+      "preserved_id": "FB_C03",
+      "overlap_share": 0.7621592731159808
+    },
+    {
+      "new_id": "FB_C03",
+      "preserved_id": "FB_C02",
+      "overlap_share": 0.8003875968992248
+    },
+    {
+      "new_id": "FB_C04",
+      "preserved_id": "FB_C05",
+      "overlap_share": 0.48190205819730303
+    },
+    {
+      "new_id": "FB_C05",
+      "preserved_id": "FB_C04",
+      "overlap_share": 0.37841530054644806
+    },
+    {
+      "new_id": "AM_C01",
+      "preserved_id": "AM_C02",
+      "overlap_share": 0.7073170731707317
+    },
+    {
+      "new_id": "AM_C02",
+      "preserved_id": "AM_C01",
+      "overlap_share": 0.9985207100591716
+    },
+    {
+      "new_id": "AM_C03",
+      "preserved_id": "AM_C04",
+      "overlap_share": 0.6559714795008913
+    },
+    {
+      "new_id": "AM_C04",
+      "preserved_id": "AM_C03",
+      "overlap_share": 0.46637744034707157
+    },
+    {
+      "new_id": "AM_C05",
+      "preserved_id": "AM_C05",
+      "overlap_share": 0.5916030534351145
+    },
+    {
+      "new_id": "FW_C01",
+      "preserved_id": "FW_C01",
+      "overlap_share": 0.946578631452581
+    },
+    {
+      "new_id": "FW_C02",
+      "preserved_id": "FW_C03",
+      "overlap_share": 0.7850609756097561
+    },
+    {
+      "new_id": "FW_C03",
+      "preserved_id": "FW_C04",
+      "overlap_share": 0.9912875121006777
+    },
+    {
+      "new_id": "FW_C04",
+      "preserved_id": "FW_C02",
+      "overlap_share": 0.9168831168831169
+    },
+    {
+      "new_id": "FW_C05",
+      "preserved_id": "FW_C05",
+      "overlap_share": 0.7275
+    },
+    {
+      "new_id": "W_C01",
+      "preserved_id": "W_C02",
+      "overlap_share": 0.625
+    },
+    {
+      "new_id": "W_C02",
+      "preserved_id": "W_C01",
+      "overlap_share": 0.7420289855072464
+    },
+    {
+      "new_id": "W_C03",
+      "preserved_id": "W_C03",
+      "overlap_share": 0.2606689734717416
+    },
+    {
+      "new_id": "W_C04",
+      "preserved_id": "W_C04",
+      "overlap_share": 0.4762484774665043
+    },
+    {
+      "new_id": "W_C05",
+      "preserved_id": "W_C06",
+      "overlap_share": 0.5207547169811321
+    },
+    {
+      "new_id": "W_C06",
+      "preserved_id": "W_C05",
+      "overlap_share": 0.6192468619246861
+    }
+  ]
 }

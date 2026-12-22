@@ -92,3 +92,30 @@ Gli export per competizione in `Dataset da aggiornare/{Players,Goalkeepers,Teams
 I cluster sono stati ricalcolati sullo storico aggiornato con `python scripts/02_build_style_clusters.py --fixed-k` e `python scripts/03_build_gk_style_clusters.py --fixed-k`: soglia minima rispettivamente 600 e 900 minuti. Gli identificativi sono nuovi e i nomi descrivono i profili osservati nelle metriche disponibili; non confrontarli direttamente con i vecchi cluster. I nomi e le descrizioni sono in `data/processed/style_cluster_labels.csv` e `data/processed/gk_style_cluster_labels.csv`.
 
 Gli export `Teams p90` includono le statistiche squadra per 90 minuti e il possesso anche per Finlandia e Libia. Per integrarli nei dati già elaborati eseguire `python scripts/update_teams_per90.py`; le assegnazioni ai cluster non cambiano. I nuovi export giocatori e portieri non contengono più xA e alcune altre metriche: questi valori restano mancanti e le analisi che li richiedono sono parziali. I totali squadra non vengono dedotti dai valori per 90 minuti.
+
+## Importazione 22 dicembre 2026
+
+`scripts/update_december22.py` importa i 21 export del 22 dicembre in `data/raw`,
+con stagioni confermate: Romania 2024-2025; Azerbaijan e Ligue 3 2025-2026 e
+2026-2027; Uzbekistan 2025 e 2026. Gli export con meno minuti sono i più recenti.
+Il manifest in `data/processed/december22_import_manifest.json` documenta ogni file.
+L'importazione sostituisce esclusivamente le competizioni/stagioni ricevute,
+ricalcola i cluster e riallinea gli ID per sovrapposizione con lo storico.
+I nomi richiedono revisione dei nuovi profili dopo ogni ricalcolo: in questo
+aggiornamento MF_C05 diventa Metronome Playmaker, GK_C04 Long-Kicking Goalkeeper
+e GK_C05 Area Goalkeeper. Le assegnazioni storiche possono cambiare.
+La successiva correzione Romania.zip sostituisce gli export romeni iniziali e risolve le cinque squadre senza contesto. Nessuna metrica assente viene ricostruita usando stagioni diverse.
+
+
+## Correzione Romania
+
+Eseguire `python3 scripts/update_december22.py --romania-zip /percorso/Romania.zip`.
+Le cartelle `Romania 23-24`, `Romania 24-25` e `Romania 25-26` sono la fonte
+autorevole per le stagioni 2023-2024, 2024-2025 e 2025-2026. La stagione
+2026-2027 resta invariata nelle statistiche. I nove file sono conservati in
+`data/raw/romania_corrected`; il manifest è
+`data/processed/romania_corrected_import_manifest.json`.
+Il vecchio export giocatori attribuito al 2024-2025 era del 2025-2026.
+Gli export corretti consentono di collegare tutte le righe individuali alle
+squadre della medesima stagione. Il ricalcolo dei cluster può modificare anche
+le assegnazioni di giocatori delle altre competizioni.

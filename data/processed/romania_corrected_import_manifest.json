@@ -1,0 +1,56 @@
+[
+  {
+    "file": "romania_corrected/Romania 23-24/22.12.2026 - Romania. Superliga - Player statistics.xlsx",
+    "kind": "players",
+    "season": "2023-2024",
+    "rows": 404
+  },
+  {
+    "file": "romania_corrected/Romania 23-24/22.12.2026 - Romania. Superliga - Team statistics.xlsx",
+    "kind": "teams",
+    "season": "2023-2024",
+    "rows": 16
+  },
+  {
+    "file": "romania_corrected/Romania 23-24/22.12.2026 - Romania. Superliga - Player statistics-2.xlsx",
+    "kind": "gk",
+    "season": "2023-2024",
+    "rows": 25
+  },
+  {
+    "file": "romania_corrected/Romania 24-25/22.12.2026 - Romania. Superliga - Player statistics.xlsx",
+    "kind": "gk",
+    "season": "2024-2025",
+    "rows": 43
+  },
+  {
+    "file": "romania_corrected/Romania 24-25/22.12.2026 - Romania. Superliga - Team statistics.xlsx",
+    "kind": "teams",
+    "season": "2024-2025",
+    "rows": 16
+  },
+  {
+    "file": "romania_corrected/Romania 24-25/22.12.2026 - Romania. Superliga - Player statistics-2.xlsx",
+    "kind": "players",
+    "season": "2024-2025",
+    "rows": 490
+  },
+  {
+    "file": "romania_corrected/Romania 25-26/22.12.2026 - Romania. Superliga - Player statistics.xlsx",
+    "kind": "players",
+    "season": "2025-2026",
+    "rows": 524
+  },
+  {
+    "file": "romania_corrected/Romania 25-26/22.12.2026 - Romania. Superliga - Team statistics.xlsx",
+    "kind": "teams",
+    "season": "2025-2026",
+    "rows": 18
+  },
+  {
+    "file": "romania_corrected/Romania 25-26/22.12.2026 - Romania. Superliga - Player statistics-2.xlsx",
+    "kind": "gk",
+    "season": "2025-2026",
+    "rows": 45
+  }
+]

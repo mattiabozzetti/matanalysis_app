@@ -5,26 +5,26 @@ Long passes,True,1.0,CB
 Progressive passes,True,1.0,CB
 Passes forward to the final third,True,1.0,CB
 Passes into the final third,False,0.0,CB
-Carry,True,0.4306625577812018,CB
+Carry,True,0.4464895173086299,CB
 Defensive challenges,True,1.0,CB
-Tackles,True,0.9997431946584489,CB
+Tackles,True,0.999756216479766,CB
 Interceptions,True,1.0,CB
 Ball recoveries,True,1.0,CB
-Loose ball recoveries,True,0.4600667693888033,CB
+Loose ball recoveries,True,0.4751340809361287,CB
 Air challenges,True,1.0,CB
 Lost balls,True,1.0,CB
-Bad ball control,True,0.3333333333333333,CB
+Bad ball control,True,0.3512920526572404,CB
 Passes,True,1.0,FB
 Progressive passes,True,1.0,FB
 Passes forward to the final third,True,1.0,FB
-Final third entries,True,0.9997231450719822,FB
-Final third entries through pass,True,0.9991694352159468,FB
-Final third entries through carry,True,0.7127630121816169,FB
-Carry,True,0.45044296788482835,FB
-Crosses,True,0.9987541528239202,FB
+Final third entries,True,0.999737153371008,FB
+Final third entries through pass,True,0.999211460113024,FB
+Final third entries through carry,True,0.7204626100670259,FB
+Carry,True,0.4652385333158102,FB
+Crosses,True,0.998817190169536,FB
 Passes into the penalty box,True,1.0,FB
-Open passes received in the final third,True,0.5862403100775194,FB
-Dribbles,True,0.9986157253599114,FB
+Open passes received in the final third,True,0.5480352214482849,FB
+Dribbles,True,0.99868576685504,FB
 Defensive challenges,True,1.0,FB
 Tackles,True,1.0,FB
 Ball recoveries,True,1.0,FB
@@ -35,14 +35,14 @@ Progressive passes,True,1.0,MF
 Passes forward to the final third,True,1.0,MF
 Final third entries,True,1.0,MF
 Final third entries through pass,True,1.0,MF
-Final third entries through carry,True,0.7237315469544722,MF
-Carry,True,0.4467187693834512,MF
-Key passes,True,0.9444237687631808,MF
-Passes for a shot,True,0.965885125914899,MF
-Chances created,True,0.9558367448207419,MF
-Open passes received,True,0.5917379977670264,MF
-Open passes received in the central third,True,0.5917379977670264,MF
-Open passes received in the final third,True,0.5917379977670264,MF
+Final third entries through carry,True,0.7314749470712774,MF
+Carry,True,0.4615384615384615,MF
+Key passes,True,0.944718889673018,MF
+Passes for a shot,True,0.9664784756527875,MF
+Chances created,True,0.9554222535873912,MF
+Open passes received,True,0.5522230063514467,MF
+Open passes received in the central third,True,0.5522230063514467,MF
+Open passes received in the final third,True,0.5522230063514467,MF
 Interceptions,True,1.0,MF
 Ball recoveries,True,1.0,MF
 Defensive challenges,True,1.0,MF
@@ -51,35 +51,35 @@ Passes,True,1.0,AM
 Short passes,True,1.0,AM
 Progressive passes,True,1.0,AM
 Passes forward to the final third,True,1.0,AM
-Final third entries,True,0.9980506822612085,AM
-Key passes,True,0.9957115009746589,AM
-Passes for a shot,True,0.9953216374269006,AM
-Chances created,True,0.9976608187134502,AM
-xA,True,0.6253411306042885,AM
-Open passes received in the final third,True,0.6257309941520468,AM
-Open passes received in the opponent's box,True,0.624561403508772,AM
+Final third entries,True,0.9981350242446848,AM
+Key passes,True,0.9958970533383066,AM
+Passes for a shot,True,0.9955240581872437,AM
+Chances created,True,0.9977620290936218,AM
+xA,True,0.5915703095859753,AM
+Open passes received in the final third,True,0.5919433047370384,AM
+Open passes received in the opponent's box,True,0.5908243192838493,AM
 Actions in opponent's box,True,1.0,AM
-Carry,True,0.43937621832358675,AM
+Carry,True,0.4561730697500932,AM
 Dribbles,True,1.0,AM
-Dribbling in the final third,True,0.9984405458089669,AM
-Shots,True,0.9996101364522417,AM
+Dribbling in the final third,True,0.9985080193957478,AM
+Shots,True,0.999627004848937,AM
 Lost balls,True,1.0,AM
 Dribbles,True,1.0,W
-Dribbling in the final third,True,0.999194847020934,W
-Crosses,True,0.999194847020934,W
+Dribbling in the final third,True,0.9992356201031912,W
+Crosses,True,0.9992356201031912,W
 Passes into the penalty box,True,1.0,W
 Progressive passes,True,1.0,W
-Final third entries,True,0.9967793880837359,W
-Final third entries through carry,True,0.802133655394525,W
-Carry,True,0.5130837359098228,W
-Open passes received,True,0.5917874396135265,W
-Open passes received in the final third,True,0.5917874396135265,W
-Open passes received in the opponent's box,True,0.5913848631239935,W
-Actions in opponent's box,True,0.9997987117552335,W
+Final third entries,True,0.996751385438563,W
+Final third entries through carry,True,0.8064207911331932,W
+Carry,True,0.5243646092107778,W
+Open passes received,True,0.5545576151347219,W
+Open passes received in the final third,True,0.5545576151347219,W
+Open passes received in the opponent's box,True,0.5541754251863176,W
+Actions in opponent's box,True,0.9998089050257978,W
 Shots,True,1.0,W
-Shots from the penalty area,True,0.9979871175523349,W
-Key passes,True,0.9917471819645732,W
-Passes for a shot,True,0.9947665056360708,W
+Shots from the penalty area,True,0.9980890502579782,W
+Key passes,True,0.9917829161093064,W
+Passes for a shot,True,0.9950315306707432,W
 Defensive challenges,True,1.0,W
 Ball recoveries,True,1.0,W
 Lost balls,True,1.0,W
@@ -87,14 +87,14 @@ Shots,True,1.0,FW
 Shots from the penalty area,True,1.0,FW
 xG (expected goals),True,1.0,FW
 Actions in opponent's box,True,1.0,FW
-Open passes received,True,0.6095712861415753,FW
-Open passes received in the final third,True,0.6095712861415753,FW
-Open passes received in the opponent's box,True,0.6093718843469591,FW
+Open passes received,True,0.5692074326886614,FW
+Open passes received in the final third,True,0.5692074326886614,FW
+Open passes received in the opponent's box,True,0.5690178232840349,FW
 Air challenges,True,1.0,FW
 Attacking challenges,True,1.0,FW
 Defensive challenges,True,1.0,FW
-Dribbles,True,0.9998005982053838,FW
-Key passes,True,0.9800598205383848,FW
-Passes for a shot,True,0.9896311066799601,FW
+Dribbles,True,0.9998103905953736,FW
+Key passes,True,0.9806598407281,FW
+Passes for a shot,True,0.9897610921501706,FW
 Passes,True,1.0,FW
 Lost balls,True,1.0,FW

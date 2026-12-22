@@ -4,34 +4,34 @@
     "style_cluster_id":"GK_C01",
     "style_cluster_name":"Ball-Playing Goalkeeper",
     "style_cluster_short_label":"Ball-Playing GK",
-    "description":"Builds through open-play passing and short-to-medium distribution. Sweeping activity is close to the group median."
+    "description":"Relative to the role reference: higher Open play pass share, Medium passes, Goal kick short-medium share; lower Long pass share, Goal kick long share, Set-piece pass share. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"GK",
     "style_cluster_id":"GK_C02",
     "style_cluster_name":"Traditional Goalkeeper",
     "style_cluster_short_label":"Traditional GK",
-    "description":"Prefers long distribution and restarts, with less open-play passing and below-median sweeping activity."
+    "description":"Relative to the role reference: higher Goal kicks long (40+ m), Set-piece pass share, Goal kicks; lower xG per opponent's shot, Actions, Goal kick short-medium share. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"GK",
     "style_cluster_id":"GK_C03",
     "style_cluster_name":"Sweeper Distributor",
     "style_cluster_short_label":"Sweeper Distributor",
-    "description":"Combines high open-play and progressive passing with medium and long distribution. Sweeping activity is moderately above the median; high shot workload also characterises the group."
+    "description":"Relative to the role reference: higher Actions unsuccessful, Passes, Open play passes; lower Set-piece pass share, Goal kick short-medium share, Goal kicks short (<15 m). Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"GK",
     "style_cluster_id":"GK_C04",
     "style_cluster_name":"Commanding Goalkeeper",
     "style_cluster_short_label":"Commanding GK",
-    "description":"Frequent cross and pass interceptions in a high-cross environment, with limited build-up and more direct distribution. The name describes activity, not superior success rates."
+    "description":"Relative to the role reference: higher Opponent's crosses, Successful cross and pass interception attempts, Cross and pass interception attempts; lower Open play pass share, Actions unsuccessful, Open play passes. Describes recorded activity, not player quality."
   },
   {
     "role_bucket":"GK",
     "style_cluster_id":"GK_C05",
     "style_cluster_name":"Conservative Goalkeeper",
     "style_cluster_short_label":"Conservative GK",
-    "description":"Limited distribution volume with a preference for short passing and few long balls. Active on cross and pass interceptions, with relatively low shot workload."
+    "description":"Relative to the role reference: higher Successful cross and pass interception attempts, Opponent's crosses, Cross and pass interception attempts; lower Actions unsuccessful, Opponent's mid-range shots, Shots faced. Describes recorded activity, not player quality."
   }
 ]

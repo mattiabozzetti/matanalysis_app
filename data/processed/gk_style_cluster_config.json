@@ -59,5 +59,32 @@
     "metric_profiles": "data/processed/gk_style_cluster_metric_profiles.csv",
     "diagnostics": "data/processed/gk_style_cluster_diagnostics.csv",
     "metric_coverage": "data/processed/gk_style_cluster_metric_coverage.csv"
-  }
+  },
+  "label_alignment": [
+    {
+      "new_id": "GK_C01",
+      "preserved_id": "GK_C02",
+      "overlap_share": 0.5171339563862928
+    },
+    {
+      "new_id": "GK_C02",
+      "preserved_id": "GK_C01",
+      "overlap_share": 0.7164179104477612
+    },
+    {
+      "new_id": "GK_C03",
+      "preserved_id": "GK_C03",
+      "overlap_share": 0.5941176470588235
+    },
+    {
+      "new_id": "GK_C04",
+      "preserved_id": "GK_C05",
+      "overlap_share": 0.9822616407982262
+    },
+    {
+      "new_id": "GK_C05",
+      "preserved_id": "GK_C04",
+      "overlap_share": 0.050761421319796954
+    }
+  ]
 }

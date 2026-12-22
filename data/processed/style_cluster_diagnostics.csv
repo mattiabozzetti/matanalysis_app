@@ -1,7 +1,7 @@
 role_bucket,k,silhouette,note,selected_k,status,n_players,n_metrics
-CB,5,,fixed_k,5,clustered,7788,11
-FB,5,,fixed_k,5,clustered,7224,14
-MF,6,,fixed_k,6,clustered,8061,17
-AM,5,,fixed_k,5,clustered,2565,16
-W,6,,fixed_k,6,clustered,4968,18
-FW,5,,fixed_k,5,clustered,5015,15
+CB,5,,fixed_k,5,clustered,8204,11
+FB,5,,fixed_k,5,clustered,7609,13
+MF,6,,fixed_k,6,clustered,8502,17
+AM,5,,fixed_k,5,clustered,2681,16
+W,6,,fixed_k,6,clustered,5233,18
+FW,5,,fixed_k,5,clustered,5274,15
