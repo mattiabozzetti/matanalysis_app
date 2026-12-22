@@ -10,6 +10,7 @@ import streamlit as st
 
 from src.ui import inject_css, light_plotly_figure
 from src.archetype_notes import NOTES
+from src.cluster_data import cluster_players
 from src.competition_utils import is_big_five_mask
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,20 +23,6 @@ def _read_csv(path: Path) -> pd.DataFrame:
     if not path.exists():
         return pd.DataFrame()
     return pd.read_csv(path, low_memory=False)
-
-
-@st.cache_data(show_spinner="Carico archetipi...")
-def load_archetype_data() -> dict[str, pd.DataFrame]:
-    return {
-        "players": pd.read_csv(PROCESSED / "players_enriched_with_clusters.csv.gz", compression="gzip", low_memory=False) if (PROCESSED / "players_enriched_with_clusters.csv.gz").exists() else pd.DataFrame(),
-        "gk": pd.read_csv(PROCESSED / "gk_enriched_with_clusters.csv.gz", compression="gzip", low_memory=False) if (PROCESSED / "gk_enriched_with_clusters.csv.gz").exists() else pd.DataFrame(),
-        "profiles": _read_csv(PROCESSED / "style_cluster_profiles.csv"),
-        "metrics": _read_csv(PROCESSED / "style_cluster_metric_profiles.csv"),
-        "labels": _read_csv(PROCESSED / "style_cluster_labels.csv"),
-        "gk_profiles": _read_csv(PROCESSED / "gk_style_cluster_profiles.csv"),
-        "gk_metrics": _read_csv(PROCESSED / "gk_style_cluster_metric_profiles.csv"),
-        "gk_labels": _read_csv(PROCESSED / "gk_style_cluster_labels.csv"),
-    }
 
 
 def apply_cluster_labels(profile_df: pd.DataFrame, labels_df: pd.DataFrame) -> pd.DataFrame:
@@ -137,14 +124,16 @@ def style_map(players, selected, names):
     draw(fig)
 
 
-data = load_archetype_data()
 st.markdown('<div class="fm-title">Profili di gioco</div>', unsafe_allow_html=True)
 left, right = st.columns([1, 2])
 role = left.selectbox("Ruolo", list(ROLES), format_func=ROLES.get)
 prefix = "gk_" if role == "GK" else ""
-profiles = apply_cluster_labels(data[prefix+"profiles"], data[prefix+"labels"])
-metrics = data[prefix+"metrics"]
-players = data["gk" if prefix else "players"]
+profiles = apply_cluster_labels(
+    _read_csv(PROCESSED / f"{prefix}style_cluster_profiles.csv"),
+    _read_csv(PROCESSED / f"{prefix}style_cluster_labels.csv"),
+)
+metrics = _read_csv(PROCESSED / f"{prefix}style_cluster_metric_profiles.csv")
+players = cluster_players(role == "GK")
 if profiles.empty or metrics.empty or ID not in players:
     st.warning("Dati dei profili non disponibili.")
     st.stop()

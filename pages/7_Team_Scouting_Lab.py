@@ -8,8 +8,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from src.data_loader import load_players_enriched
-from src.gk_data_loader import load_gk_enriched
+from src.cluster_data import cluster_players
 
 from src.export_utils import render_export_png_button
 from src.team_scouting import (
@@ -379,14 +378,8 @@ def cluster_text(value, fallback="Unclustered"):
     return fallback if value in {"", "nan", "None"} else value
 
 def render_cluster_composition(selected_team: str, selected_season: str) -> None:
-    try:
-        outfield = load_players_enriched()
-    except Exception:
-        outfield = pd.DataFrame()
-    try:
-        gk = load_gk_enriched()
-    except Exception:
-        gk = pd.DataFrame()
+    outfield = cluster_players(False)
+    gk = cluster_players(True)
 
     frames = []
     if not outfield.empty:

@@ -12,7 +12,7 @@ GK_CLUSTERED = PROCESSED_DIR / "gk_enriched_with_clusters.csv.gz"
 GK_CLUSTER_LABELS = PROCESSED_DIR / "gk_style_cluster_labels.csv"
 
 
-@st.cache_data(show_spinner="Carico i dati portieri...")
+@st.cache_resource(show_spinner="Carico i dati portieri...")
 def load_gk_enriched() -> pd.DataFrame:
     if GK_CLUSTERED.exists():
         df = pd.read_csv(GK_CLUSTERED, compression="gzip", low_memory=False)

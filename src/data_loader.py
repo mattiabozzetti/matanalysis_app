@@ -18,7 +18,7 @@ PLAYERS_CLUSTERED = PROCESSED_DIR / "players_enriched_with_clusters.csv.gz"
 CLUSTER_LABELS = PROCESSED_DIR / "style_cluster_labels.csv"
 
 
-@st.cache_data(show_spinner="Carico i dati giocatori...")
+@st.cache_resource(show_spinner="Carico i dati giocatori...")
 def load_players_enriched() -> pd.DataFrame:
     """Load player data for the Streamlit app.
 
@@ -26,10 +26,12 @@ def load_players_enriched() -> pd.DataFrame:
     If it is missing locally, the function can still rebuild from raw Excel files
     when ``src.preprocessing`` and the raw files are available.
     """
-    if PLAYERS_CLUSTERED.exists():
-        df = pd.read_csv(PLAYERS_CLUSTERED, compression="gzip", low_memory=False)
-    elif PLAYERS_PROCESSED.exists():
-        df = pd.read_csv(PLAYERS_PROCESSED, compression="gzip", low_memory=False)
+    # Shared read-only frame: pages must copy their selection before editing it.
+    source = PLAYERS_CLUSTERED if PLAYERS_CLUSTERED.exists() else PLAYERS_PROCESSED
+    if source.exists():
+        # Bound CSV parser and preprocessing buffers to a single batch.
+        with pd.read_csv(source, chunksize=5000, low_memory=False, dtype={"Season": str}) as reader:
+            return pd.concat((_prepare_players(chunk) for chunk in reader), ignore_index=True)
     else:
         try:
             from .preprocessing import merge_players_with_team_context
@@ -49,6 +51,10 @@ def load_players_enriched() -> pd.DataFrame:
         teams = pd.read_excel(TEAMS_RAW, sheet_name="Main statistics")
         df = merge_players_with_team_context(players, teams)
 
+    return _prepare_players(df)
+
+
+def _prepare_players(df: pd.DataFrame) -> pd.DataFrame:
     df = _coerce_numeric(df)
     df = _add_derived_columns(df)
     df = _add_role_bucket(df)
@@ -58,7 +64,6 @@ def load_players_enriched() -> pd.DataFrame:
 
 def _coerce_numeric(df: pd.DataFrame) -> pd.DataFrame:
     """Safely infer numeric columns without pandas' deprecated errors='ignore'."""
-    df = df.copy()
     protected = {
         "Season",
         "Player",
@@ -79,6 +84,8 @@ def _coerce_numeric(df: pd.DataFrame) -> pd.DataFrame:
             continue
 
         original = df[col]
+        if pd.api.types.is_numeric_dtype(original):
+            continue
         converted = pd.to_numeric(original, errors="coerce")
 
         non_missing_original = original.notna().sum()
@@ -92,7 +99,6 @@ def _coerce_numeric(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _add_derived_columns(df: pd.DataFrame) -> pd.DataFrame:
-    df = df.copy()
     if "Goals" in df and "Assists" in df:
         df["Goals + Assists"] = pd.to_numeric(df["Goals"], errors="coerce") + pd.to_numeric(df["Assists"], errors="coerce")
     if "xG (expected goals)" in df and "xA" in df:
@@ -115,7 +121,7 @@ def _apply_cluster_labels(df: pd.DataFrame) -> pd.DataFrame:
     if "style_cluster_id" not in df.columns:
         return df
 
-    out = df.copy()
+    out = df
 
     for base_col in ["style_cluster_name", "style_cluster_short_label", "style_cluster_description"]:
         label_col = f"{base_col}_label"
