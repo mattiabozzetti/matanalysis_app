@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-import pandas as pd
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 # Tactical role taxonomy for scouting.
 # LDM/RDM are treated as FB because, in this source, they often encode wide
@@ -31,6 +34,8 @@ POSITION_TO_BUCKET: dict[str, str] = {
 
 
 def role_bucket_for_position(position: object) -> str:
+    import pandas as pd
+
     if pd.isna(position):
         return "Other"
     return POSITION_TO_BUCKET.get(str(position).strip(), "Other")
@@ -46,6 +51,8 @@ def add_role_bucket(df: pd.DataFrame, position_col: str = "Position") -> pd.Data
 
 
 def role_label(role_bucket: object) -> str:
+    import pandas as pd
+
     if pd.isna(role_bucket):
         return "UNKNOWN"
     return ROLE_LABELS.get(str(role_bucket), str(role_bucket).upper())

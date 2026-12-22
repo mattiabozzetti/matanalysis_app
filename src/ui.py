@@ -3,9 +3,12 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-import pandas as pd
-import plotly.graph_objects as go
+from typing import TYPE_CHECKING
+
 import streamlit as st
+
+if TYPE_CHECKING:
+    import plotly.graph_objects as go
 
 
 def inject_css() -> None:
@@ -43,6 +46,9 @@ def metric_row_html(label: str, value: str, pct: float) -> str:
 
 
 def radar_figure(labels: list[str], values: list[float], title: str) -> go.Figure:
+    import pandas as pd
+    import plotly.graph_objects as go
+
     clean_values = [0 if pd.isna(v) else float(v) for v in values]
     closed_labels = labels + [labels[0]]
     closed_values = clean_values + [clean_values[0]]

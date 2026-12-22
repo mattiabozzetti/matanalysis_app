@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import html
+from pathlib import Path
 from typing import Any
 
 import streamlit as st
@@ -10,6 +11,18 @@ from src.metric_catalog import CARD_GROUPS
 from src.gk_metric_catalog import GK_CARD_GROUPS
 
 st.set_page_config(page_title="Football Scouting Lab", page_icon="⚽", layout="wide")
+
+
+def log_home_memory(stage: str) -> None:
+    try:
+        status = Path("/proc/self/status").read_text().splitlines()
+    except OSError:
+        return
+    memory = " ".join(line.strip() for line in status if line.startswith(("VmRSS:", "VmHWM:")))
+    print(f"[home-v2] {stage} {memory}", flush=True)
+
+
+log_home_memory("start")
 inject_css()
 
 st.markdown(
@@ -243,3 +256,5 @@ st.markdown(
     '</div></div>',
     unsafe_allow_html=True,
 )
+
+log_home_memory("ready")

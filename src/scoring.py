@@ -120,18 +120,19 @@ def build_reference_df(
     custom_leagues: list[str] | None,
     min_minutes: int,
 ) -> pd.DataFrame:
-    ref = df[df["Season"].astype(str).eq(str(season))].copy()
-    ref = ref[ref["Role bucket"].eq(role_bucket)]
-    ref = ref[pd.to_numeric(ref["Minutes played"], errors="coerce").fillna(0) >= min_minutes]
-
+    mask = (
+        df["Season"].astype(str).eq(str(season))
+        & df["Role bucket"].eq(role_bucket)
+        & pd.to_numeric(df["Minutes played"], errors="coerce").fillna(0).ge(min_minutes)
+    )
     if reference_scope == "Player league" and player_league:
-        ref = ref[ref["League"].astype(str).eq(str(player_league))]
-    elif reference_scope == "Big Five":
-        ref = filter_big_five(ref)
+        mask &= df["League"].astype(str).eq(str(player_league))
     elif reference_scope == "Custom leagues" and custom_leagues:
-        ref = ref[ref["League"].isin(custom_leagues)]
-    elif reference_scope == "All leagues":
-        pass
+        mask &= df["League"].isin(custom_leagues)
+
+    ref = df.loc[mask]
+    if reference_scope == "Big Five":
+        ref = filter_big_five(ref)
     return ref
 
 
