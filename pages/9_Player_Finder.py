@@ -10,7 +10,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from src.competition_utils import filter_big_five
-from src.data_loader import available_seasons, load_players_enriched
+from src.data_loader import player_index, available_seasons, load_players_enriched
 from src.metric_catalog import ROLE_BUCKETS
 from src.ui import inject_css, light_plotly_figure, pct_color
 
@@ -644,7 +644,7 @@ def profile_warnings(row: pd.Series, role: str) -> str:
 # Data and sidebar
 # -------------------------------------------------------------------------
 
-df = load_players_enriched()
+df = player_index()
 
 st.markdown(
     """
@@ -664,7 +664,8 @@ with st.sidebar:
     st.markdown("### Finder setup")
     seasons = available_seasons(df)
     season = st.selectbox("Season", seasons, index=0)
-    season_df = df[df["Season"].astype(str).eq(str(season))].copy()
+    df = load_players_enriched(str(season))
+    season_df = df
 
     preset_name = st.selectbox("Profile template", list(PRESETS.keys()), index=0)
     preset = PRESETS[preset_name]

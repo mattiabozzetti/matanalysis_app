@@ -18,20 +18,37 @@ PLAYERS_CLUSTERED = PROCESSED_DIR / "players_enriched_with_clusters.csv.gz"
 CLUSTER_LABELS = PROCESSED_DIR / "style_cluster_labels.csv"
 
 
-@st.cache_resource(show_spinner="Carico i dati giocatori...")
-def load_players_enriched() -> pd.DataFrame:
-    """Load player data for the Streamlit app.
+def _source():
+    return PLAYERS_CLUSTERED if PLAYERS_CLUSTERED.exists() else PLAYERS_PROCESSED
 
-    In the deployed app we expect the lightweight processed file to exist.
-    If it is missing locally, the function can still rebuild from raw Excel files
-    when ``src.preprocessing`` and the raw files are available.
-    """
-    # Shared read-only frame: pages must copy their selection before editing it.
-    source = PLAYERS_CLUSTERED if PLAYERS_CLUSTERED.exists() else PLAYERS_PROCESSED
+
+@st.cache_resource(show_spinner=False)
+def player_index() -> pd.DataFrame:
+    """Shared read-only identification fields for cross-season navigation."""
+    fields = ["Season", "League", "Team", "Player", "Position"]
+    if not _source().exists():
+        return load_players_enriched()[fields]
+    index = pd.read_csv(_source(), usecols=fields, dtype={"Season": str})
+    return index.loc[index["Position"].ne("GK")]
+
+
+@st.cache_resource(max_entries=2, show_spinner="Carico i dati della stagione…")
+def load_players_enriched(season: str | None = None) -> pd.DataFrame:
+    """Shared read-only data. Keep CSV row IDs stable across seasons."""
+    source = _source()
     if source.exists():
-        # Bound CSV parser and preprocessing buffers to a single batch.
-        with pd.read_csv(source, chunksize=5000, low_memory=False, dtype={"Season": str}) as reader:
-            return pd.concat((_prepare_players(chunk) for chunk in reader), ignore_index=True)
+        parts = []
+        with pd.read_csv(source, chunksize=3000, dtype={"Season": str}) as reader:
+            for chunk in reader:
+                keep = chunk["Position"].ne("GK")
+                if season is not None:
+                    keep &= chunk["Season"].eq(season)
+                if keep.any():
+                    rows = chunk.loc[keep]
+                    prepared = _prepare_players(rows)
+                    prepared.index = rows.index
+                    parts.append(prepared)
+        return pd.concat(parts) if parts else pd.DataFrame()
     else:
         try:
             from .preprocessing import merge_players_with_team_context
@@ -51,7 +68,8 @@ def load_players_enriched() -> pd.DataFrame:
         teams = pd.read_excel(TEAMS_RAW, sheet_name="Main statistics")
         df = merge_players_with_team_context(players, teams)
 
-    return _prepare_players(df)
+    prepared = _prepare_players(df)
+    return prepared if season is None else prepared.loc[prepared["Season"].astype(str).eq(season)]
 
 
 def _prepare_players(df: pd.DataFrame) -> pd.DataFrame:

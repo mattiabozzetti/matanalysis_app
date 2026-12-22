@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from src.data_loader import available_leagues, available_seasons, load_players_enriched
+from src.data_loader import player_index, available_leagues, available_seasons, load_players_enriched
 from src.metric_catalog import BIG_FIVE_LEAGUES, CARD_GROUPS, RADAR_AXES, ROLE_BUCKETS
 from src.scoring import (
     all_group_scores,
@@ -31,14 +31,15 @@ with download:
 scope_labels = {"Player league": "Campionato del giocatore", "Big Five": "Big Five",
                 "All leagues": "Tutti i campionati", "Custom leagues": "Campionati personalizzati"}
 
-df = load_players_enriched()
+df = player_index()
 
 with st.sidebar:
     st.markdown("### Filtri")
     seasons = available_seasons(df)
     season = st.selectbox("Stagione", seasons, index=0)
 
-    season_df = df[df["Season"].astype(str).eq(str(season))].copy()
+    df = load_players_enriched(str(season))
+    season_df = df[["Player", "Team", "League", "Nation", "Position"]]
     player_league_filter = st.selectbox("Campionato", ["Tutti i campionati", *available_leagues(season_df)])
     pool = season_df.copy()
     if player_league_filter != "Tutti i campionati":

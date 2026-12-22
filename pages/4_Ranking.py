@@ -9,7 +9,7 @@ import pandas as pd
 import streamlit as st
 
 from src.competition_utils import filter_big_five
-from src.data_loader import available_leagues, available_seasons, load_players_enriched
+from src.data_loader import player_index, available_leagues, available_seasons, load_players_enriched
 from src.export_utils import render_export_png_button
 from src.gk_data_loader import available_gk_leagues, available_gk_seasons, load_gk_enriched
 from src.gk_metric_catalog import GK_CARD_GROUPS
@@ -175,12 +175,14 @@ with st.sidebar:
         df = load_gk_enriched()
         seasons = available_gk_seasons(df)
     else:
-        df = load_players_enriched()
+        df = player_index()
         seasons = available_seasons(df)
 
     season = st.selectbox("Season", seasons, index=0)
 
-    season_df = df[df["Season"].astype(str).eq(str(season))].copy()
+    if not is_gk:
+        df = load_players_enriched(str(season))
+    season_df = df.loc[df["Season"].astype(str).eq(str(season))] if is_gk else df
     scope = st.selectbox("Competition scope", ["Single league", "Big Five", "All leagues"], index=1)
 
     selected_league = None

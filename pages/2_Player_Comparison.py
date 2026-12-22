@@ -7,7 +7,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from src.data_loader import available_leagues, available_seasons, load_players_enriched
+from src.data_loader import player_index, available_leagues, available_seasons, load_players_enriched
 from src.gk_data_loader import available_gk_leagues, available_gk_seasons, load_gk_enriched
 from src.gk_metric_catalog import (
     BIG_FIVE_LEAGUES as GK_BIG_FIVE_LEAGUES,
@@ -53,7 +53,7 @@ if IS_GK:
     big_five = GK_BIG_FIVE_LEAGUES
     type_label = "GK"
 else:
-    df = load_players_enriched()
+    df = player_index()
     GROUPS = CARD_GROUPS
     RADAR = None
     big_five = BIG_FIVE_LEAGUES
@@ -126,7 +126,7 @@ def _player_selector(prefix: str, title: str, default_league: str | None = None)
     with c4:
         selected_label = st.selectbox("Player", options["_label"].tolist(), key=f"{prefix}_player", label_visibility="collapsed")
     idx = options.loc[options["_label"].eq(selected_label)].index[0]
-    return df.loc[idx]
+    return df.loc[idx] if IS_GK else load_players_enriched(str(season)).loc[idx]
 
 
 comparison_player = _player_selector("cmp", "COMPARISON PLAYER")
@@ -192,7 +192,7 @@ def _build_ref(player_row: pd.Series) -> pd.DataFrame:
             min_minutes=min_minutes,
         )
     return build_reference_df(
-        df,
+        load_players_enriched(str(player_row["Season"])),
         season=str(player_row.get("Season")),
         role_bucket=compare_role,
         reference_scope=reference_scope,
@@ -299,7 +299,7 @@ def comparison_metric_row(label: str, sel_value: str, sel_pct: float, cmp_value:
 def _metric_vp(player_row: pd.Series, ref: pd.DataFrame, metric: dict, mode: str):
     if IS_GK:
         return gk_metric_value_and_percentile(player_row, ref, metric, mode)
-    return metric_value_and_percentile(player_row, df, ref, metric, mode)
+    return metric_value_and_percentile(player_row, ref, ref, metric, mode)
 
 
 def _format_value(value: float, fmt: str) -> str:

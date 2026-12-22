@@ -8,7 +8,7 @@ import pandas as pd
 import streamlit as st
 
 from src.competition_utils import filter_big_five
-from src.data_loader import available_leagues, available_seasons, load_players_enriched
+from src.data_loader import player_index, available_leagues, available_seasons, load_players_enriched
 from src.export_utils import render_export_png_button
 from src.metric_catalog import ROLE_BUCKETS
 from src.scoring import build_reference_df
@@ -39,7 +39,7 @@ with export_left:
 with export_right:
     render_export_png_button("similarity_score")
 
-df = load_players_enriched()
+df = player_index()
 
 
 def fmt_intish(value, suffix=""):
@@ -88,7 +88,8 @@ with st.sidebar:
     seasons = available_seasons(df)
     season = st.selectbox("Season", seasons, index=0)
 
-    season_df = df[df["Season"].astype(str).eq(str(season))].copy()
+    df = load_players_enriched(str(season))
+    season_df = df[["Player", "Team", "League", "Nation", "Position"]]
     player_league_filter = st.selectbox("Player league filter", ["All leagues", *available_leagues(season_df)])
     player_pool = season_df.copy()
     if player_league_filter != "All leagues":
@@ -140,10 +141,20 @@ with st.sidebar:
         index=1,
     )
 
+    def eligible_season(label):
+        frame = df if label == season else load_players_enriched(label)
+        return frame.loc[frame["Role bucket"].eq(compare_role)]
+
+    candidates = (eligible_season(comparison_seasons[0]) if len(comparison_seasons) == 1
+                  else pd.concat([eligible_season(label) for label in comparison_seasons]))
     season_comp_options = competition_options(season_df)
     custom_labels: list[str] = []
     if reference_scope == "Custom competitions":
-        custom_labels = st.multiselect("Custom competitions", season_comp_options, default=season_comp_options[:3])
+        options = competition_options(candidates)
+        custom_labels = st.multiselect("Custom competitions", options, default=options[:3])
+        if not custom_labels:
+            st.info("Seleziona almeno un campionato.")
+            st.stop()
 
     target_default_label = competition_label(selected_player)
     target_index = season_comp_options.index(target_default_label) if target_default_label in season_comp_options else 0
@@ -200,7 +211,7 @@ with st.sidebar:
 selected_comp_label = competition_label(selected_player)
 
 candidate_pool_all_roles = scope_pool(
-    df,
+    candidates,
     comparison_seasons,
     reference_scope,
     selected_comp_label,
