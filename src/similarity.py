@@ -60,14 +60,35 @@ def _metric_percentile_series(
     return values.apply(lambda value: percentile_rank(value, ref_values, higher))
 
 
+def _metric_zscore_series(
+    df: pd.DataFrame,
+    reference_df: pd.DataFrame,
+    metric: str | dict[str, Any],
+    mode: str,
+) -> pd.Series:
+    """Standardize metric values against the chosen peer reference population."""
+    spec = infer_metric_spec(metric) if isinstance(metric, str) else metric
+    values = metric_series(df, spec, mode).astype(float)
+    ref_values = metric_series(reference_df, spec, mode).astype(float)
+    mean = ref_values.mean()
+    std = ref_values.std(ddof=0)
+    if pd.isna(std) or std == 0:
+        return pd.Series(0.0, index=values.index, dtype=float).where(values.notna())
+    zscores = (values - mean) / std
+    if not spec.get("higher_is_better", True):
+        zscores = -zscores
+    return zscores
+
+
 def build_feature_matrix(
     df: pd.DataFrame,
     reference_df: pd.DataFrame,
     role_bucket: str,
     profile: str,
     mode: str,
+    scale: str = "Percentile",
 ) -> tuple[pd.DataFrame, list[str]]:
-    """Build player x similarity-feature matrix in percentile units."""
+    """Build player x similarity-feature matrix in percentile or z-score units."""
     features = role_similarity_features(role_bucket, profile)
     matrix = pd.DataFrame(index=df.index)
 
@@ -77,7 +98,10 @@ def build_feature_matrix(
             key = metric if isinstance(metric, str) else metric.get("column") or metric.get("derived")
             if key not in df.columns and key not in reference_df.columns:
                 continue
-            metric_scores.append(_metric_percentile_series(df, reference_df, metric, mode))
+            if scale == "Z-score":
+                metric_scores.append(_metric_zscore_series(df, reference_df, metric, mode))
+            else:
+                metric_scores.append(_metric_percentile_series(df, reference_df, metric, mode))
 
         if metric_scores:
             metric_df = pd.concat(metric_scores, axis=1)
@@ -93,7 +117,7 @@ def weighted_similarity_scores(
     candidate_matrix: pd.DataFrame,
     weights: pd.Series | None = None,
 ) -> pd.Series:
-    """Similarity = 100 - weighted RMSE between percentile vectors."""
+    """Similarity = 100 - weighted RMSE between standardized feature vectors."""
     if candidate_matrix.empty:
         return pd.Series(dtype=float)
 
@@ -101,8 +125,8 @@ def weighted_similarity_scores(
     if len(common_cols) == 0:
         return pd.Series(np.nan, index=candidate_matrix.index)
 
-    selected = selected_vector[common_cols].astype(float).fillna(50.0)
-    candidates = candidate_matrix[common_cols].astype(float).fillna(50.0)
+    selected = selected_vector[common_cols].astype(float).fillna(0.0)
+    candidates = candidate_matrix[common_cols].astype(float).fillna(0.0)
 
     if weights is None:
         w = pd.Series(1.0, index=common_cols)
@@ -112,7 +136,9 @@ def weighted_similarity_scores(
     denom = float(w.sum()) if float(w.sum()) > 0 else 1.0
     diff_sq = (candidates.subtract(selected, axis=1) ** 2).multiply(w, axis=1)
     rmse = np.sqrt(diff_sq.sum(axis=1) / denom)
-    score = 100 - rmse
+    # Z-score RMSE is mapped to a readable 0–100 similarity scale using
+    # the standard normal spread; percentile distance is already on 0–100.
+    score = 100 - rmse * 25.0
     return score.clip(lower=0, upper=100)
 
 
@@ -166,8 +192,8 @@ def fit_index_scores(
     if len(common_cols) == 0:
         return pd.Series(np.nan, index=candidate_matrix.index)
 
-    candidates = candidate_matrix[common_cols].astype(float).fillna(50.0)
-    profile = league_profile[common_cols].astype(float).fillna(50.0)
+    candidates = candidate_matrix[common_cols].astype(float).fillna(0.0)
+    profile = league_profile[common_cols].astype(float).fillna(0.0)
 
     if weights is None:
         w = pd.Series(1.0, index=common_cols)

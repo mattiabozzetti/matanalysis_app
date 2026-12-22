@@ -254,6 +254,15 @@ with st.sidebar:
 
     profile = st.selectbox("Similarity profile", ["Balanced", "Playing Style", "Performance"], index=0)
     mode = st.selectbox("Metric value", ["Raw", "Possession-adjusted"], index=1)
+    scale = st.selectbox("Profile scale", ["Percentile", "Z-score"], index=0, help="Z-score calcolati sulla media e deviazione standard della popolazione di riferimento, come nell'articolo Café Tactiques.")
+    comparison_seasons = st.multiselect(
+        "Candidate seasons",
+        seasons,
+        default=[str(season)],
+        help="Seleziona più stagioni per confrontare campionati su anno solare e stagioni europee. Per esempio, includi 2026 e 2026-2027.",
+    )
+    if not comparison_seasons:
+        comparison_seasons = [str(season)]
 
     reference_scope = st.selectbox(
         "Candidate scope",
@@ -321,7 +330,7 @@ with st.sidebar:
 selected_comp_label = competition_label(selected_player)
 
 candidate_pool_all_roles = scope_pool(
-    df,
+    df[df["Season"].astype(str).isin(comparison_seasons)],
     str(season),
     reference_scope,
     selected_comp_label,
@@ -348,7 +357,7 @@ if candidate_pool.empty or len(reference_df) < 3:
     st.stop()
 
 combined = pd.concat([selected_player.to_frame().T, candidate_pool], axis=0)
-feature_matrix, feature_names = build_feature_matrix(combined, reference_df, compare_role, profile, mode)
+feature_matrix, feature_names = build_feature_matrix(combined, reference_df, compare_role, profile, mode, scale)
 
 if feature_matrix.empty or len(feature_names) == 0:
     st.warning("Nessuna feature di similarità disponibile per questo ruolo/profilo.")
@@ -366,7 +375,7 @@ target_reference = df[
     & (pd.to_numeric(df["Age"], errors="coerce").between(min_age, max_age, inclusive="both"))
 ].copy()
 target_reference_with_scope = target_reference.copy()
-target_matrix, _ = build_feature_matrix(target_reference_with_scope, reference_df, compare_role, profile, mode)
+target_matrix, _ = build_feature_matrix(target_reference_with_scope, reference_df, compare_role, profile, mode, scale)
 league_profile, weights, target_n = league_profile_and_weights(
     target_matrix,
     target_reference_with_scope,

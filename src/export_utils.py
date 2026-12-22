@@ -18,7 +18,7 @@ def render_export_png_button(filename_stem: str = "scouting_page") -> None:
             font-weight:800;
             font-size:14px;
             cursor:pointer;
-          ">⬇ Export PNG</button>
+          ">⬇ Export PDF</button>
         </div>
         <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
         <script>
@@ -45,7 +45,7 @@ def render_export_png_button(filename_stem: str = "scouting_page") -> None:
           const app = doc.querySelector(".stApp") || doc.querySelector("[data-testid='stAppViewContainer']") || body;
           const oldText = btn.innerText;
           const oldScroll = w.scrollY || root.scrollTop || body.scrollTop || 0;
-          btn.innerText = "Preparing PNG...";
+          btn.innerText = "Preparing PDF...";
 
           const hide = [
             "[data-testid='stToolbar']",
@@ -78,15 +78,58 @@ def render_export_png_button(filename_stem: str = "scouting_page") -> None:
               logging: false
             }});
 
+            const image = canvas.toDataURL("image/jpeg", 0.96);
+            const pdfWidth = 595.28;
+            const pdfHeight = 841.89;
+            const imageWidth = pdfWidth;
+            const imageHeight = canvas.height * imageWidth / canvas.width;
+            const pageCount = Math.ceil(imageHeight / pdfHeight);
+            const objects = [];
+            const enc = new TextEncoder();
+            const chunks = [];
+            let byteLength = 0;
+            const push = value => {{ const b = typeof value === "string" ? enc.encode(value) : value; chunks.push(b); byteLength += b.length; }};
+            const raw = atob(image.split(",")[1]);
+            const jpeg = new Uint8Array(raw.length);
+            for (let i = 0; i < raw.length; i++) jpeg[i] = raw.charCodeAt(i);
+            const pageIds = Array.from({{length: pageCount}}, (_, i) => 5 + i * 2);
+            const contentIds = pageIds.map(id => id + 1);
+            objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+            objects[2] = `<< /Type /Pages /Kids [${{pageIds.map(id => `${{id}} 0 R`).join(" ")}}] /Count ${{pageCount}} >>`;
+            objects[3] = `<< /Type /XObject /Subtype /Image /Width ${{canvas.width}} /Height ${{canvas.height}} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${{jpeg.length}} >>`;
+            objects[4] = null;
+            push("%PDF-1.4\\n");
+            const offsets = [0];
+            const writeObject = (id, body, streamBytes) => {{
+              offsets[id] = byteLength;
+              push(`${{id}} 0 obj\\n`);
+              if (streamBytes) {{ push(body + "\\nstream\\n"); push(streamBytes); push("\\nendstream\\nendobj\\n"); }}
+              else push(body + "\\nendobj\\n");
+            }};
+            writeObject(1, objects[1]);
+            writeObject(2, objects[2]);
+            writeObject(3, objects[3], jpeg);
+            for (let i = 0; i < pageCount; i++) {{
+              writeObject(pageIds[i], `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${{pdfWidth}} ${{pdfHeight}}] /Resources << /XObject << /Im0 3 0 R >> >> /Contents ${{contentIds[i]}} 0 R >>`);
+              const y = pdfHeight * i;
+              const content = `q\\n${{imageWidth}} 0 0 ${{imageHeight}} 0 ${{-y}} cm\\n/Im0 Do\\nQ`;
+              writeObject(contentIds[i], `<< /Length ${{enc.encode(content).length}} >>`, enc.encode(content));
+            }}
+            const xref = byteLength;
+            push(`xref\\n0 ${{offsets.length}}\\n0000000000 65535 f \\n`);
+            for (let id = 1; id < offsets.length; id++) push(`${{String(offsets[id]).padStart(10, "0")}} 00000 n \\n`);
+            push(`trailer\\n<< /Size ${{offsets.length}} /Root 1 0 R >>\\nstartxref\\n${{xref}}\\n%%EOF`);
+            const blob = new Blob(chunks, {{type: "application/pdf"}});
             const link = doc.createElement("a");
-            link.download = "{safe_name}.png";
-            link.href = canvas.toDataURL("image/png");
+            link.download = "{safe_name}.pdf";
+            link.href = URL.createObjectURL(blob);
             doc.body.appendChild(link);
             link.click();
             link.remove();
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
           }} catch (err) {{
             console.error(err);
-            alert("Export PNG non riuscito.");
+            alert("Export PDF non riuscito.");
           }} finally {{
             oldVis.forEach(([el, visibility]) => el.style.visibility = visibility);
             w.scrollTo(0, oldScroll);
