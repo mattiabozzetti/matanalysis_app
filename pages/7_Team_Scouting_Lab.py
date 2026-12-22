@@ -66,7 +66,7 @@ if team_df.empty:
     st.warning("Nessuna squadra disponibile con questi filtri.")
     st.stop()
 
-league_flag = str(team_df["Flag"].iloc[0])
+league_code = str(team_df["Sigla"].iloc[0])
 league_name = str(team_df["League"].iloc[0])
 nation = str(team_df["Nation"].iloc[0])
 n_teams = len(team_df)
@@ -268,7 +268,7 @@ st.markdown(
     f"""
 <div class="team-hero">
   <div class="team-kicker">Team Scouting Lab</div>
-  <div class="team-title">{html.escape(league_flag)} {html.escape(league_name)}</div>
+  <div class="team-title">{html.escape(league_code)} {html.escape(league_name)}</div>
   <div class="team-subtitle">
     Ranking delle squadre dentro il campionato selezionato: stile di gioco, performance attesa e performance effettiva.
     I punteggi sono percentili interni al campionato, quindi confrontano solo le squadre di questa lega/stagione.
@@ -313,7 +313,7 @@ st.markdown(
     f"""
 <div class="team-card">
   <div class="team-card-topline">
-    <span class="team-tag">{html.escape(league_flag)} {html.escape(league_name)}</span>
+    <span class="team-tag">{html.escape(league_code)} {html.escape(league_name)}</span>
     <span class="team-tag team-tag-alt">{html.escape(str(season))}</span>
   </div>
   <div class="team-card-name">{html.escape(safe(team_row.get("Team")))}</div>

@@ -14,20 +14,15 @@ from src.export_utils import render_export_png_button
 from src.gk_data_loader import available_gk_leagues, available_gk_seasons, load_gk_enriched
 from src.gk_metric_catalog import GK_CARD_GROUPS
 from src.gk_scoring import (
-    all_group_scores as all_gk_group_scores,
     format_metric_value as format_gk_metric_value,
     metric_series as gk_metric_series,
-    overall as gk_overall,
-    percentile_rank as gk_percentile_rank,
 )
 from src.metric_catalog import CARD_GROUPS, ROLE_BUCKETS
 from src.scoring import (
-    all_group_scores,
     format_metric_value,
     metric_series,
-    percentile_rank,
-    role_overall,
 )
+from src.ranking_distribution import distribution_figure, profile_scores
 from src.ui import inject_css, pct_color
 
 st.set_page_config(page_title="Ranking", page_icon="🏆", layout="wide")
@@ -141,7 +136,6 @@ def make_outfield_reference(pool_all_positions: pd.DataFrame, role_filter: str) 
 
 def rank_metric(
     pool: pd.DataFrame,
-    reference_df: pd.DataFrame,
     metric: dict[str, Any],
     mode: str,
     *,
@@ -149,10 +143,8 @@ def rank_metric(
     top_n: int = 25,
 ) -> pd.DataFrame:
     series_fn = gk_metric_series if is_gk else metric_series
-    pct_fn = gk_percentile_rank if is_gk else percentile_rank
 
     values = series_fn(pool, metric, mode)
-    ref_values = series_fn(reference_df, metric, mode)
     higher = metric_higher_is_better(metric)
 
     base_cols = ["Player", "Team", "League", "Season", "Age", "Nationality", "Minutes played"]
@@ -166,71 +158,10 @@ def rank_metric(
     if out.empty:
         return out
 
-    out["_pct"] = out["_value"].apply(lambda x: pct_fn(x, ref_values, higher))
+    # The ranking pool and percentile reference use the same filters.
+    pct = out["_value"].rank(method="max", pct=True) * 100
+    out["_pct"] = (pct if higher else 100 - pct) if len(out) >= 3 else np.nan
     out = out.sort_values("_value", ascending=not higher).head(top_n).reset_index(drop=True)
-    out.insert(0, "Rank", np.arange(1, len(out) + 1))
-    return out
-
-
-def rank_outfield_overall(pool: pd.DataFrame, reference_df: pd.DataFrame, role_filter: str, mode: str, top_n: int = 25) -> pd.DataFrame:
-    if role_filter == "All positions":
-        return pd.DataFrame()
-
-    records = []
-    for _, row in pool.iterrows():
-        scores = all_group_scores(row, reference_df, mode)
-        ov = role_overall(scores, role_filter)
-        if not pd.isna(ov) and not math.isnan(ov):
-            records.append(
-                {
-                    "Player": row.get("Player"),
-                    "Team": row.get("Team"),
-                    "League": row.get("League"),
-                    "Season": row.get("Season"),
-                    "Age": row.get("Age"),
-                    "Position": row.get("Position"),
-                    "Role bucket": row.get("Role bucket"),
-                    "Nationality": row.get("Nationality"),
-                    "Minutes played": row.get("Minutes played"),
-                    "_value": ov,
-                    "_pct": ov,
-                }
-            )
-
-    out = pd.DataFrame.from_records(records)
-    if out.empty:
-        return out
-    out = out.sort_values("_value", ascending=False).head(top_n).reset_index(drop=True)
-    out.insert(0, "Rank", np.arange(1, len(out) + 1))
-    return out
-
-
-def rank_gk_overall(pool: pd.DataFrame, reference_df: pd.DataFrame, mode: str, top_n: int = 25) -> pd.DataFrame:
-    records = []
-    for _, row in pool.iterrows():
-        scores = all_gk_group_scores(row, reference_df, mode)
-        ov = gk_overall(scores)
-        if not pd.isna(ov) and not math.isnan(ov):
-            records.append(
-                {
-                    "Player": row.get("Player"),
-                    "Team": row.get("Team"),
-                    "League": row.get("League"),
-                    "Season": row.get("Season"),
-                    "Age": row.get("Age"),
-                    "Position": "GK",
-                    "Role bucket": "GK",
-                    "Nationality": row.get("Nationality"),
-                    "Minutes played": row.get("Minutes played"),
-                    "_value": ov,
-                    "_pct": ov,
-                }
-            )
-
-    out = pd.DataFrame.from_records(records)
-    if out.empty:
-        return out
-    out = out.sort_values("_value", ascending=False).head(top_n).reset_index(drop=True)
     out.insert(0, "Rank", np.arange(1, len(out) + 1))
     return out
 
@@ -309,13 +240,7 @@ st.markdown(
     <div class="ranking-hero">
       <div class="ranking-title">{html.escape(metric_family)} Rankings</div>
       <div class="ranking-subtitle">{html.escape(scope_label)} · {html.escape(str(season))} · {html.escape(role_label)} · min {min_minutes} minutes · {html.escape(mode)}</div>
-      <div class="ranking-pill-row">
-        <span class="ranking-pill">{html.escape(dataset_type)}</span>
-        <span class="ranking-pill">{len(pool)} giocatori</span>
-        <span class="ranking-pill">Campione di riferimento: {len(reference_df)}</span>
-        <span class="ranking-pill">Primi 5</span>
-        <span class="ranking-pill">Apri per vedere i primi 25</span>
-      </div>
+      <div class="ranking-subtitle">{len(pool)} giocatori</div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -424,10 +349,38 @@ else:
 
 ranking_items: list[tuple[str, pd.DataFrame, str, str]] = []
 
-if is_gk and metric_family == "Overview":
-    ranking_items.append(("GK Overall", rank_gk_overall(pool, reference_df, mode), "overall", "#2185B2"))
-elif (not is_gk) and role_filter != "All positions" and metric_family == "Overview":
-    ranking_items.append(("Overall role fit", rank_outfield_overall(pool, reference_df, role_filter, mode), "overall", "#2185B2"))
+profiles = profile_scores(pool, role_filter, mode)
+if not profiles.empty:
+    st.markdown("### Distribuzione dei punteggi")
+    labels = pool["Player"].astype(str) + " · " + pool["Team"].astype(str)
+    player_col, group_col = st.columns([1, 2])
+    with player_col:
+        selected = st.selectbox("Giocatore in evidenza", labels.sort_values().index.tolist(),
+                                format_func=labels.get)
+    with group_col:
+        available = profiles.columns.tolist()
+        preferred = ["Overall", metric_family, "Passing Accuracy", "Duels", *available]
+        defaults = list(dict.fromkeys(n for n in preferred if n in available))[:3]
+        groups = st.multiselect("Punteggi da confrontare", available, default=defaults,
+                                max_selections=3)
+    if groups:
+        st.plotly_chart(distribution_figure(profiles[groups], labels, selected),
+                        use_container_width=True, theme=None, config={"displayModeBar": False})
+        st.caption("Ogni punto rappresenta un giocatore. La linea tratteggiata indica la media. "
+                   "Posizione e totale includono solo i giocatori con un punteggio disponibile.")
+        missing = profiles.loc[selected, groups].isna()
+        if missing.any():
+            st.caption("Punteggio non disponibile per " + ", ".join(missing[missing].index))
+    else:
+        st.caption("Scegli fino a tre punteggi per visualizzare il grafico.")
+    st.markdown("### Classifiche")
+
+if metric_family == "Overview" and "Overall" in profiles:
+    values = profiles["Overall"].dropna().nlargest(25)
+    table = pool.loc[values.index].copy()
+    table["_value"] = table["_pct"] = values
+    table["Rank"] = values.rank(method="min", ascending=False).astype(int)
+    ranking_items.append(("GK Overall" if is_gk else "Overall role fit", table, "overall", "#2185B2"))
 
 for metric in metrics_to_render:
     key = metric_key(metric)
@@ -436,7 +389,7 @@ for metric in metrics_to_render:
     ranking_items.append(
         (
             metric_label(metric),
-            rank_metric(pool, reference_df, metric, mode, is_gk=is_gk),
+            rank_metric(pool, metric, mode, is_gk=is_gk),
             metric_format(metric),
             "#2185B2",
         )

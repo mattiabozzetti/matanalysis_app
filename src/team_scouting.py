@@ -11,7 +11,7 @@ from .league_style import (
     METRIC_SPECS as LEAGUE_METRIC_SPECS,
     apply_possession_adjustment,
     enrich_team_features,
-    flag_for_nation,
+    nation_code,
     load_team_league_base,
     metric_series as league_metric_series,
 )
@@ -392,7 +392,7 @@ def build_team_profiles(
     data["Effective Performance percentile"] = data["Effective Performance"]
     data["Performance Gap percentile"] = _percentile(data["Performance Gap"], True)
 
-    data["Flag"] = data["Nation"].map(flag_for_nation)
+    data["Sigla"] = data["Nation"].map(nation_code)
     return data.sort_values("Team").reset_index(drop=True)
 
 

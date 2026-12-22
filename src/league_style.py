@@ -11,51 +11,59 @@ ROOT = Path(__file__).resolve().parents[1]
 PROCESSED_DIR = ROOT / "data" / "processed"
 TEAM_LEAGUE_BASE = PROCESSED_DIR / "team_league_base.csv.gz"
 
-FLAG_MAP = {
-    "Argentina": "🇦🇷",
-    "Australia": "🇦🇺",
-    "Austria": "🇦🇹",
-    "Belgium": "🇧🇪",
-    "Brasil": "🇧🇷",
-    "Brazil": "🇧🇷",
-    "Bulgaria": "🇧🇬",
-    "Chile": "🇨🇱",
-    "China": "🇨🇳",
-    "Colombia": "🇨🇴",
-    "Croatia": "🇭🇷",
-    "Czech Republic": "🇨🇿",
-    "Denmark": "🇩🇰",
-    "Egypt": "🇪🇬",
-    "England": "🏴\U000e0067\U000e0062\U000e0065\U000e006e\U000e0067\U000e007f",
-    "Finland": "🇫🇮",
-    "France": "🇫🇷",
-    "Germany": "🇩🇪",
-    "Greece": "🇬🇷",
-    "Iran": "🇮🇷",
-    "Israel": "🇮🇱",
-    "Italy": "🇮🇹",
-    "Japan": "🇯🇵",
-    "Mexico": "🇲🇽",
-    "Montenegro": "🇲🇪",
-    "Morocco": "🇲🇦",
-    "Netherlands": "🇳🇱",
-    "Portugal": "🇵🇹",
-    "Qatar": "🇶🇦",
-    "Romania": "🇷🇴",
-    "Russia": "🇷🇺",
-    "Saudi Arabia": "🇸🇦",
-    "Scotland": "🏴\U000e0067\U000e0062\U000e0073\U000e0063\U000e0074\U000e007f",
-    "Serbia": "🇷🇸",
-    "South Africa": "🇿🇦",
-    "South Korea": "🇰🇷",
-    "Spain": "🇪🇸",
-    "Sweden": "🇸🇪",
-    "Switzerland": "🇨🇭",
-    "Tunisia": "🇹🇳",
-    "Turkey": "🇹🇷",
-    "UAE": "🇦🇪",
-    "USA": "🇺🇸",
-    "Uruguay": "🇺🇾",
+NATION_CODES = {
+    "Argentina": "ARG",
+    "Australia": "AUS",
+    "Austria": "AUT",
+    "Azerbaijan": "AZE",
+    "Belgium": "BEL",
+    "Brasil": "BRA",
+    "Brazil": "BRA",
+    "Bulgaria": "BUL",
+    "Chile": "CHI",
+    "China": "CHN",
+    "Colombia": "COL",
+    "Croatia": "CRO",
+    "Czech Republic": "CZE",
+    "Denmark": "DEN",
+    "Egypt": "EGY",
+    "England": "ENG",
+    "Finland": "FIN",
+    "France": "FRA",
+    "Germany": "GER",
+    "Greece": "GRE",
+    "Iran": "IRN",
+    "Israel": "ISR",
+    "Italy": "ITA",
+    "Japan": "JPN",
+    "Libya": "LBY",
+    "Mexico": "MEX",
+    "Montenegro": "MNE",
+    "Morocco": "MAR",
+    "Netherlands": "NED",
+    "Norway": "NOR",
+    "Poland": "POL",
+    "Portugal": "POR",
+    "Qatar": "QAT",
+    "Romania": "ROU",
+    "Russia": "RUS",
+    "Saudi Arabia": "KSA",
+    "Scotland": "SCO",
+    "Serbia": "SRB",
+    "South Africa": "RSA",
+    "South Korea": "KOR",
+    "Spain": "ESP",
+    "Sweden": "SWE",
+    "Switzerland": "SUI",
+    "Tunisia": "TUN",
+    "Turkey": "TUR",
+    "UAE": "UAE",
+    "USA": "USA",
+    "Ukraine": "UKR",
+    "United Arab Emirates": "UAE",
+    "United States": "USA",
+    "Uruguay": "URU",
+    "Uzbekistan": "UZB",
 }
 
 BIG_FIVE = {
@@ -67,8 +75,8 @@ BIG_FIVE = {
 }
 
 
-def flag_for_nation(nation: str) -> str:
-    return FLAG_MAP.get(str(nation), "🏳️")
+def nation_code(nation: str) -> str:
+    return NATION_CODES.get(str(nation).strip(), "—")
 
 
 def _safe_div(num: pd.Series, den: pd.Series) -> pd.Series:
@@ -369,14 +377,14 @@ def aggregate_league_profiles(
         else:
             league[index_name] = np.nan
 
-    league["Flag"] = league["Nation"].map(flag_for_nation)
+    league["Sigla"] = league["Nation"].map(nation_code)
     league = league[league["Teams"] >= min_teams].copy()
     return league.sort_values(["League", "Nation"]).reset_index(drop=True)
 
 
 def league_display_columns() -> list[str]:
     return [
-        "Flag",
+        "Sigla",
         "Competition",
         "Teams",
         "Players",

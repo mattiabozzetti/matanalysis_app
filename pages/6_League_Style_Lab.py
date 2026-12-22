@@ -170,7 +170,7 @@ def render_ranking_panel(index_name: str, table: pd.DataFrame):
         parts.append('<div class="league-ranking-row">')
         parts.append(f'<div class="league-rank">{i}</div>')
         parts.append('<div>')
-        parts.append(f'<div class="league-name">{html.escape(row["Flag"] + " " + row["Competition"])}</div>')
+        parts.append(f'<div class="league-name">{html.escape(row["Sigla"] + " " + row["Competition"])}</div>')
         parts.append(f'<div class="league-meta">{int(row["Teams"])} teams · {safe(row["Reliability"])}</div>')
         parts.append('</div>')
         parts.append(f'<div class="league-value" style="color:{pct_color(row[index_name])};">{score_text(row[index_name])}</div>')
@@ -178,7 +178,7 @@ def render_ranking_panel(index_name: str, table: pd.DataFrame):
     parts.append('</div>')
     st.markdown("".join(parts), unsafe_allow_html=True)
     with st.expander(f"EXPAND · {index_name}"):
-        show = table.sort_values(index_name, ascending=False).head(20)[["Flag", "League", "Nation", "Teams", "Reliability", index_name]].copy()
+        show = table.sort_values(index_name, ascending=False).head(20)[["Sigla", "League", "Nation", "Teams", "Reliability", index_name]].copy()
         show[index_name] = show[index_name].round(1)
         st.markdown(_dark_table(show, {index_name}), unsafe_allow_html=True)
 
@@ -189,7 +189,7 @@ pills = []
 for idx in summary_indices[:6]:
     if idx in league.columns and league[idx].notna().any():
         r = league.sort_values(idx, ascending=False).iloc[0]
-        pills.append(f'<span class="league-pill">{html.escape(idx)}: {html.escape(r["Flag"] + " " + r["Competition"])}</span>')
+        pills.append(f'<span class="league-pill">{html.escape(idx)}: {html.escape(r["Sigla"] + " " + r["Competition"])}</span>')
 
 st.markdown(
     f"""
@@ -225,7 +225,7 @@ st.markdown('<div class="league-section-title">All Leagues Table</div>', unsafe_
 table_cols = [c for c in league_display_columns() if c in league.columns]
 table = league[table_cols].copy()
 for c in table.columns:
-    if c not in ["Flag", "Competition", "Reliability"]:
+    if c not in ["Sigla", "Competition", "Reliability"]:
         if pd.api.types.is_numeric_dtype(table[c]):
             table[c] = table[c].round(1)
 score_cols = set([c for c in table.columns if c in INDEX_DEFINITIONS])
@@ -245,7 +245,7 @@ st.markdown(
     f"""
 <div class="league-card">
   <div class="league-card-topline">
-    <span class="league-tag">{html.escape(league_row["Flag"])} {html.escape(safe(league_row["Nation"]))}</span>
+    <span class="league-tag">{html.escape(league_row["Sigla"])} {html.escape(safe(league_row["Nation"]))}</span>
     <span class="league-tag league-tag-alt">{html.escape(str(season))}</span>
   </div>
   <div class="league-card-name">{html.escape(safe(league_row["League"]))}</div>
@@ -300,7 +300,7 @@ import plotly.graph_objects as go
 
 plot_df = league.dropna(subset=[x_var, y_var]).copy()
 plot_df["hover_text"] = (
-    plot_df["Flag"].astype(str)
+    plot_df["Sigla"].astype(str)
     + " "
     + plot_df["Competition"].astype(str)
     + "<br>Teams: "
@@ -344,17 +344,17 @@ if not selected_df.empty:
             x=selected_df[x_var],
             y=selected_df[y_var],
             mode="markers+text",
-            text=selected_df["Flag"],
+            text=selected_df["Sigla"],
             textposition="middle center",
             customdata=selected_df["hover_text"],
             hovertemplate="%{customdata}<extra></extra>",
             marker=dict(
-                size=np.clip(selected_df["Teams"].astype(float) * 2.6, 26, 54),
-                color="#2185B2",
-                line=dict(color="#070A18", width=3.2),
+                size=np.clip(selected_df["Teams"].astype(float) * 2.6, 36, 54),
+                color="#EAF5FB",
+                line=dict(color="#2185B2", width=1.5),
                 opacity=1.0,
             ),
-            textfont=dict(color="#070A18", size=18),
+            textfont=dict(color="#070A18", size=11),
             name="Selected",
         )
     )
