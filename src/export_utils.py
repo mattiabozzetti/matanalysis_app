@@ -121,7 +121,8 @@ def render_export_png_button(filename_stem: str = "scouting_page") -> None:
               writeObject(pageIds[i], `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${{pdfWidth}} ${{pdfHeight}}] /Resources << /XObject << /Im0 ${{imageIds[i]}} 0 R >> >> /Contents ${{contentIds[i]}} 0 R >>`);
               writeObject(imageIds[i], `<< /Type /XObject /Subtype /Image /Width ${{canvas.width}} /Height ${{sliceHeight}} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${{jpeg.length}} >>`, jpeg);
               const pageImageHeight = sliceHeight * imageWidth / canvas.width;
-              const content = `q\\n${{imageWidth}} 0 0 ${{pageImageHeight}} 0 0 cm\\n/Im0 Do\\nQ`;
+              const pageYOffset = pdfHeight - pageImageHeight;
+              const content = `q\\n${{imageWidth}} 0 0 ${{pageImageHeight}} 0 ${{pageYOffset}} cm\\n/Im0 Do\\nQ`;
               writeObject(contentIds[i], `<< /Length ${{enc.encode(content).length}} >>`, enc.encode(content));
             }}
             const xref = byteLength;
