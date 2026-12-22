@@ -8,7 +8,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from src.ui import inject_css, pct_color
+from src.ui import inject_css, light_plotly_figure, pct_color
 from src.competition_utils import is_big_five_mask
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -305,6 +305,6 @@ if not player_df.empty and {"style_cluster_x", "style_cluster_y"}.issubset(playe
         xaxis=dict(title="Style component 1", gridcolor="rgba(255,255,255,0.10)", zerolinecolor="rgba(255,255,255,0.12)"),
         yaxis=dict(title="Style component 2", gridcolor="rgba(255,255,255,0.10)", zerolinecolor="rgba(255,255,255,0.12)"),
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(light_plotly_figure(fig), use_container_width=True)
 else:
     st.info("Coordinate cluster non disponibili.")

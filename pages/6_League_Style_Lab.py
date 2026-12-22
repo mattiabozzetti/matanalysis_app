@@ -21,7 +21,7 @@ from src.league_style import (
     load_team_league_base,
     scatter_variable_options,
 )
-from src.ui import inject_css, pct_color
+from src.ui import inject_css, light_plotly_figure, pct_color
 
 st.set_page_config(page_title="League Style Lab", page_icon="🌍", layout="wide")
 inject_css()
@@ -588,4 +588,4 @@ fig.update_layout(
         zerolinecolor="rgba(255,255,255,0.12)",
     ),
 )
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(light_plotly_figure(fig), use_container_width=True)

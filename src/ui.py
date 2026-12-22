@@ -801,6 +801,70 @@ def inject_css() -> None:
             color: #5FFFE0 !important;
         }
 
+        /* Global scouting-report theme: white canvas, fine dividers, restrained blue accents. */
+        :root {
+            --bg: #FFFFFF; --panel: #FFFFFF; --panel2: #F7FAFC;
+            --cyan: #278DB8; --green: #278DB8; --muted: #718096; --text: #263746;
+        }
+        html, body, .stApp, [data-testid="stAppViewContainer"],
+        [data-testid="stMain"], [data-testid="stMainBlockContainer"] {
+            background: #FFFFFF !important; color: #263746 !important;
+        }
+        .stApp {background-image: none !important;}
+        header[data-testid="stHeader"], .stApp > header {
+            background: #FFFFFF !important; border-bottom: 1px solid #E5EBEF !important; box-shadow: none !important;
+        }
+        [data-testid="stToolbar"], [data-testid="stToolbar"] * {color: #526575 !important; fill: #526575 !important;}
+        section[data-testid="stSidebar"] {background: #FFFFFF !important; border-right: 1px solid #E1E8ED !important;}
+        .block-container {max-width: 1540px; padding-top: 1.4rem;}
+        .fm-title {color: #263746 !important; font-size: 1.8rem !important; letter-spacing: 0.015em !important; text-shadow: none !important; font-weight: 750 !important;}
+        .fm-subtitle {color: #718096 !important;}
+        [class*="-hero"], .hero-card, [class*="-card"], [class*="-panel"],
+        .metric-panel, .glossary-family, [class*="table-wrap"], .sim-table,
+        .sim-feature-card, [class*="radar-card"] {
+            background: #FFFFFF !important; color: #263746 !important; border: 1px solid #E1E8ED !important;
+            border-radius: 6px !important; box-shadow: none !important;
+        }
+        [class*="-title"], [class*="-name"], [class*="-heading"], .hero-name, .hero-name-large,
+        .hero-info-value, .metric-label, .metric-value, .metric-pct, .sim-player-name, .sim-rank {
+            color: #263746 !important; text-shadow: none !important;
+        }
+        [class*="-subtitle"], [class*="-meta"], [class*="-context"], .hero-meta, .hero-context-line, .small-note, .sim-player-meta {color: #718096 !important;}
+        [class*="-pill"], [class*="-tag"], .pill, .hero-info-box {
+            background: #F2F8FB !important; border: 1px solid #D7EAF2 !important; color: #287FA3 !important; box-shadow: none !important;
+        }
+        .hero-info-label {color: #718096 !important;}
+        .overall-badge {box-shadow: none !important;}
+        .overall-inner, .sim-score-inner {background: #FFFFFF !important; color: #263746 !important;}
+        .bar-track {background: #E8EEF2 !important;}
+        .sim-score-ring {box-shadow: none !important;}
+        .sim-table-header, [class*="table"] thead th {
+            background: #F4F7F9 !important; color: #657786 !important; border-color: #E1E8ED !important;
+        }
+        [class*="table"] tbody td, .sim-row, .sim-detail-table tbody td {
+            background: #FFFFFF !important; color: #263746 !important; border-color: #E8EDF1 !important;
+        }
+        .sim-row:nth-child(even), [class*="table"] tbody tr:nth-child(even) td {background: #FAFBFC !important;}
+        .metric-row {border-color: #EDF1F4 !important;}
+        .stSelectbox label, .stMultiSelect label, .stSlider label, .stRadio label, .stNumberInput label, [data-testid="stWidgetLabel"] {color: #526575 !important;}
+        div[data-baseweb="select"] > div, [data-testid="stNumberInput"] input,
+        [data-testid="stTextInput"] input, [data-testid="stTextArea"] textarea {
+            background: #FFFFFF !important; border: 1px solid #CDD8E0 !important; border-radius: 4px !important;
+            color: #263746 !important; box-shadow: none !important;
+        }
+        div[data-baseweb="select"] *, [data-testid="stNumberInput"] input, [data-testid="stTextInput"] input {color: #263746 !important;}
+        div[role="listbox"], div[data-baseweb="popover"], div[data-baseweb="menu"],
+        body ul[role="listbox"], body div[role="listbox"], body [data-baseweb="menu"],
+        body li[role="option"], body div[role="option"] {background: #FFFFFF !important; color: #263746 !important; border-color: #DCE5EB !important;}
+        div[role="option"]:hover, div[role="option"][aria-selected="true"], body li[role="option"]:hover, body div[role="option"]:hover {background: #EAF5FA !important; color: #176F96 !important;}
+        .stButton > button, button[kind="secondaryFormSubmit"] {
+            background: #FFFFFF !important; color: #287FA3 !important; border: 1px solid #A9D1E2 !important;
+            border-radius: 4px !important; box-shadow: none !important;
+        }
+        .stButton > button:hover {background: #F0F8FB !important; border-color: #70B5D0 !important;}
+        [data-testid="stExpander"] {background: #FFFFFF !important; border: 1px solid #E1E8ED !important; border-radius: 5px !important; box-shadow: none !important;}
+        [data-testid="stDataFrame"], [data-testid="stTable"], [data-testid="stPlotlyChart"] {background: #FFFFFF !important;}
+
         </style>
         """,
         unsafe_allow_html=True,
@@ -809,16 +873,16 @@ def inject_css() -> None:
 
 def pct_color(pct: float) -> str:
     if pct is None or math.isnan(pct):
-        return "#2E3A59"
+        return "#C8D2DA"
     if pct >= 90:
-        return "#5FFFE0"
+        return "#147CA4"
     if pct >= 75:
-        return "#7CFF8A"
+        return "#278DB8"
     if pct >= 50:
-        return "#FFE66D"
+        return "#57A9C9"
     if pct >= 25:
-        return "#FF9F43"
-    return "#FF4F6D"
+        return "#83C2D8"
+    return "#B6D7E3"
 
 
 def metric_row_html(label: str, value: str, pct: float) -> str:
@@ -846,18 +910,18 @@ def radar_figure(labels: list[str], values: list[float], title: str) -> go.Figur
             r=closed_values,
             theta=closed_labels,
             fill="toself",
-            line=dict(width=3, color="#5FFFE0"),
-            marker=dict(size=5, color="#5FFFE0"),
-            fillcolor="rgba(95,255,224,0.18)",
+            line=dict(width=2, color="#278DB8"),
+            marker=dict(size=4, color="#278DB8"),
+            fillcolor="rgba(39,141,184,0.12)",
             hovertemplate="%{theta}: %{r:.0f}<extra></extra>",
         )
     )
     fig.update_layout(
-        title=dict(text=title, x=0.5, font=dict(size=18, color="#F6F7FB")),
+        title=dict(text=title, x=0.5, font=dict(size=16, color="#263746")),
         polar=dict(
             bgcolor="rgba(0,0,0,0)",
-            radialaxis=dict(visible=True, range=[0, 100], tickfont=dict(color="#8EA2C6"), gridcolor="rgba(255,255,255,0.15)"),
-            angularaxis=dict(tickfont=dict(color="#DDE8FF", size=12), gridcolor="rgba(255,255,255,0.12)"),
+            radialaxis=dict(visible=True, range=[0, 100], tickfont=dict(color="#718096"), gridcolor="#E5EBEF"),
+            angularaxis=dict(tickfont=dict(color="#526575", size=12), gridcolor="#E5EBEF"),
         ),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
@@ -865,4 +929,26 @@ def radar_figure(labels: list[str], values: list[float], title: str) -> go.Figur
         showlegend=False,
         height=430,
     )
+    return fig
+
+
+def light_plotly_figure(fig: go.Figure) -> go.Figure:
+    """Apply the app's white report palette to charts built by individual pages."""
+    fig.update_layout(
+        template="plotly_white",
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        font=dict(color="#263746"),
+        legend=dict(font=dict(color="#526575")),
+    )
+    fig.update_xaxes(gridcolor="#E5EBEF", zerolinecolor="#D5DEE5", color="#526575")
+    fig.update_yaxes(gridcolor="#E5EBEF", zerolinecolor="#D5DEE5", color="#526575")
+    if fig.layout.polar:
+        fig.update_layout(
+            polar=dict(
+                bgcolor="#FFFFFF",
+                radialaxis=dict(gridcolor="#E5EBEF", tickfont=dict(color="#718096")),
+                angularaxis=dict(gridcolor="#E5EBEF", tickfont=dict(color="#526575")),
+            )
+        )
     return fig

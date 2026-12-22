@@ -16,7 +16,7 @@ from src.gk_scoring import (
     overall,
     radar_axis_score,
 )
-from src.ui import inject_css, metric_row_html, pct_color, radar_figure
+from src.ui import inject_css, light_plotly_figure, metric_row_html, pct_color, radar_figure
 from src.export_utils import render_export_png_button
 
 st.set_page_config(page_title="GK Card", page_icon="🧤", layout="wide")
@@ -223,7 +223,7 @@ perf_values = [radar_axis_score(player, reference_df, axis.get("performance", []
 
 r1, r2 = st.columns(2)
 with r1:
-    st.plotly_chart(radar_figure(labels, style_values, "Playing Style · GK volume percentiles"), use_container_width=True)
+    st.plotly_chart(light_plotly_figure(radar_figure(labels, style_values, "Playing Style · GK volume percentiles")), use_container_width=True)
 with r2:
-    st.plotly_chart(radar_figure(labels, perf_values, "Performance · GK execution percentiles"), use_container_width=True)
+    st.plotly_chart(light_plotly_figure(radar_figure(labels, perf_values, "Performance · GK execution percentiles")), use_container_width=True)
 

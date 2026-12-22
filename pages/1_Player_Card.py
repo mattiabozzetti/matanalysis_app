@@ -16,7 +16,7 @@ from src.scoring import (
     radar_axis_score,
     role_overall,
 )
-from src.ui import inject_css, metric_row_html, pct_color, radar_figure
+from src.ui import inject_css, light_plotly_figure, metric_row_html, pct_color, radar_figure
 from src.export_utils import render_export_png_button
 
 st.set_page_config(page_title="Player Card", page_icon="⚽", layout="wide")
@@ -242,9 +242,9 @@ if axes:
 
     r1, r2 = st.columns(2)
     with r1:
-        st.plotly_chart(radar_figure(labels, style_values, "Playing Style · volume percentiles"), use_container_width=True)
+        st.plotly_chart(light_plotly_figure(radar_figure(labels, style_values, "Playing Style · volume percentiles")), use_container_width=True)
     with r2:
-        st.plotly_chart(radar_figure(labels, perf_values, "Performance · execution percentiles"), use_container_width=True)
+        st.plotly_chart(light_plotly_figure(radar_figure(labels, perf_values, "Performance · execution percentiles")), use_container_width=True)
 else:
     st.info("Radar non definito per questo ruolo.")
 

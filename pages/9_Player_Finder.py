@@ -12,7 +12,7 @@ import streamlit as st
 from src.competition_utils import filter_big_five
 from src.data_loader import available_seasons, load_players_enriched
 from src.metric_catalog import ROLE_BUCKETS
-from src.ui import inject_css, pct_color
+from src.ui import inject_css, light_plotly_figure, pct_color
 
 st.set_page_config(page_title="Player Finder", page_icon="🔎", layout="wide")
 inject_css()
@@ -605,7 +605,7 @@ def render_distribution(reference: pd.DataFrame, candidates: pd.DataFrame, metri
         yaxis=dict(gridcolor="rgba(255,255,255,0.08)", title="Players"),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(light_plotly_figure(fig), use_container_width=True)
 
 
 def _is_missing_scalar(value: Any) -> bool:

@@ -31,7 +31,7 @@ from src.scoring import (
     radar_axis_score,
     role_overall,
 )
-from src.ui import inject_css, pct_color
+from src.ui import inject_css, light_plotly_figure, pct_color
 from src.comparison_png_export import create_comparison_png
 
 st.set_page_config(page_title="Player Comparison", page_icon="⚔️", layout="wide")
@@ -464,11 +464,11 @@ if axes:
     r1, r2 = st.columns(2)
     with r1:
         st.markdown('<div class="comparison-radar-card">', unsafe_allow_html=True)
-        st.plotly_chart(radar_overlay_figure(labels, sel_style, cmp_style, "Playing Style · volume percentiles"), use_container_width=True)
+        st.plotly_chart(light_plotly_figure(radar_overlay_figure(labels, sel_style, cmp_style, "Playing Style · volume percentiles")), use_container_width=True)
         st.markdown("</div>", unsafe_allow_html=True)
     with r2:
         st.markdown('<div class="comparison-radar-card">', unsafe_allow_html=True)
-        st.plotly_chart(radar_overlay_figure(labels, sel_perf, cmp_perf, "Performance · execution percentiles"), use_container_width=True)
+        st.plotly_chart(light_plotly_figure(radar_overlay_figure(labels, sel_perf, cmp_perf, "Performance · execution percentiles")), use_container_width=True)
         st.markdown("</div>", unsafe_allow_html=True)
 else:
     st.info("Radar non definito per questo ruolo.")

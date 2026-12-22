@@ -24,7 +24,7 @@ from src.team_scouting import (
     scatter_variable_options,
     table_columns,
 )
-from src.ui import inject_css, pct_color
+from src.ui import inject_css, light_plotly_figure, pct_color
 
 st.set_page_config(page_title="Team Scouting", page_icon="🧭", layout="wide")
 inject_css()
@@ -735,4 +735,4 @@ fig.update_layout(
     xaxis=dict(title=display_label(x_var), gridcolor="rgba(255,255,255,0.10)", zerolinecolor="rgba(255,255,255,0.12)"),
     yaxis=dict(title=display_label(y_var), gridcolor="rgba(255,255,255,0.10)", zerolinecolor="rgba(255,255,255,0.12)"),
 )
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(light_plotly_figure(fig), use_container_width=True)

@@ -200,8 +200,9 @@ def comp_mask(data: pd.DataFrame, label: str) -> pd.Series:
     return data["League"].astype(str).eq(league)
 
 
-def scope_pool(data: pd.DataFrame, season: str, scope: str, player_comp_label: str, custom_labels: list[str], min_minutes: int) -> pd.DataFrame:
-    pool = data[data["Season"].astype(str).eq(str(season))].copy()
+def scope_pool(data: pd.DataFrame, season: str | list[str], scope: str, player_comp_label: str, custom_labels: list[str], min_minutes: int) -> pd.DataFrame:
+    selected_seasons = [str(value) for value in season] if isinstance(season, (list, tuple, set)) else [str(season)]
+    pool = data[data["Season"].astype(str).isin(selected_seasons)].copy()
     pool = pool[pd.to_numeric(pool["Minutes played"], errors="coerce").fillna(0) >= min_minutes]
 
     if scope == "Player competition":
@@ -254,7 +255,12 @@ with st.sidebar:
 
     profile = st.selectbox("Similarity profile", ["Balanced", "Playing Style", "Performance"], index=0)
     mode = st.selectbox("Metric value", ["Raw", "Possession-adjusted"], index=1)
-    scale = st.selectbox("Profile scale", ["Percentile", "Z-score"], index=0, help="Z-score calcolati sulla media e deviazione standard della popolazione di riferimento, come nell'articolo Café Tactiques.")
+    scale = st.selectbox(
+        "Similarity distance",
+        ["Robust distance", "Percentile (legacy)"],
+        index=0,
+        help="Robust distance: conteggi compressi con log1p, scalati per IQR e confrontati con distanza Manhattan pesata per asse. Lo z-score resta nel Player Finder per soglie in deviazioni standard.",
+    )
     comparison_seasons = st.multiselect(
         "Candidate seasons",
         seasons,
@@ -330,8 +336,8 @@ with st.sidebar:
 selected_comp_label = competition_label(selected_player)
 
 candidate_pool_all_roles = scope_pool(
-    df[df["Season"].astype(str).isin(comparison_seasons)],
-    str(season),
+    df,
+    comparison_seasons,
     reference_scope,
     selected_comp_label,
     custom_labels,
@@ -394,8 +400,9 @@ similarity_scores = weighted_similarity_scores(
     selected_vector,
     candidate_matrix,
     combined_weights,
+    scale=scale,
 )
-fit_scores = fit_index_scores(candidate_matrix, league_profile, combined_weights)
+fit_scores = fit_index_scores(candidate_matrix, league_profile, combined_weights, scale=scale)
 
 results = candidate_pool.copy()
 results["Similarity"] = similarity_scores
@@ -522,9 +529,11 @@ def render_similarity_dark_table(df: pd.DataFrame) -> str:
 with st.expander("Similarity model details"):
     st.markdown(
         """
-        **Similarity Score**: distanza ponderata tra profili percentili role-specific.  
-        **Fit Index**: compatibilità del giocatore con il profilo medio del campionato target.  
-        **League Weighting**: aumenta il peso delle feature che caratterizzano di più il campionato target rispetto al riferimento generale.
+        **Robust distance**: per i volumi applica `log1p`, poi centra ogni metrica sulla mediana e la scala con l’IQR della popolazione di riferimento. Le metriche vengono aggregate per asse del ruolo, così ogni asse pesa una volta anche quando contiene più input. Il confronto usa distanza Manhattan pesata e gestisce i valori mancanti solo sulle dimensioni osservate. Il punteggio è `100 × exp(−distanza)`: 100 indica profili uguali; diminuisce in modo continuo all’aumentare della distanza.
+
+        **Percentile (legacy)** mantiene il metodo precedente per confronto. Lo z-score non è una modalità di similarità: resta disponibile nel Player Finder per soglie espresse in deviazioni standard.
+
+        **Fit Index** misura la vicinanza al profilo medio del campionato target. **League Weighting** dà più peso agli assi che distinguono quel campionato dal riferimento.
         """
     )
     feature_df = pd.DataFrame(
