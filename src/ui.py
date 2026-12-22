@@ -819,6 +819,11 @@ def inject_css() -> None:
         .block-container {max-width: 1540px; padding-top: 1.4rem;}
         .fm-title {color: #263746 !important; font-size: 1.8rem !important; letter-spacing: 0.015em !important; text-shadow: none !important; font-weight: 750 !important;}
         .fm-subtitle {color: #718096 !important;}
+        html, body, .stApp, .stApp *, [data-testid="stAppViewContainer"] * {
+            font-family: Arial, Helvetica, sans-serif !important;
+        }
+        .stApp, .stApp p, .stApp span, .stApp label, .stApp small, .stApp li,
+        .stApp [data-testid="stMarkdownContainer"] {color: #263746;}
         [class*="-hero"], .hero-card, [class*="-card"], [class*="-panel"],
         .metric-panel, .glossary-family, [class*="table-wrap"], .sim-table,
         .sim-feature-card, [class*="radar-card"] {
@@ -853,6 +858,16 @@ def inject_css() -> None:
             color: #263746 !important; box-shadow: none !important;
         }
         div[data-baseweb="select"] *, [data-testid="stNumberInput"] input, [data-testid="stTextInput"] input {color: #263746 !important;}
+        [data-baseweb="tag"], [data-baseweb="tag"] *, [data-baseweb="tag"] svg,
+        [data-baseweb="tag"] svg path {
+            background: #EAF5FA !important; color: #287FA3 !important; fill: #287FA3 !important;
+            border-color: #C9E3EE !important; box-shadow: none !important;
+        }
+        [data-testid="stNumberInput"] button, [data-testid="stCheckbox"] *,
+        [data-testid="stRadio"] *, [data-testid="stSelectbox"] svg {color: #526575 !important; fill: #526575 !important;}
+        [data-testid="stCheckbox"] input:checked + div, [data-testid="stCheckbox"] [aria-checked="true"] {
+            background: #278DB8 !important; border-color: #278DB8 !important;
+        }
         div[role="listbox"], div[data-baseweb="popover"], div[data-baseweb="menu"],
         body ul[role="listbox"], body div[role="listbox"], body [data-baseweb="menu"],
         body li[role="option"], body div[role="option"] {background: #FFFFFF !important; color: #263746 !important; border-color: #DCE5EB !important;}
@@ -862,6 +877,8 @@ def inject_css() -> None:
             border-radius: 4px !important; box-shadow: none !important;
         }
         .stButton > button:hover {background: #F0F8FB !important; border-color: #70B5D0 !important;}
+        [data-testid="stNumberInput"] button {background: #F7FAFC !important; border-color: #CDD8E0 !important;}
+        .hero-context-line {font-size: 0.78rem !important; letter-spacing: 0 !important; text-transform: none !important; line-height: 1.5 !important;}
         [data-testid="stExpander"] {background: #FFFFFF !important; border: 1px solid #E1E8ED !important; border-radius: 5px !important; box-shadow: none !important;}
         [data-testid="stDataFrame"], [data-testid="stTable"], [data-testid="stPlotlyChart"] {background: #FFFFFF !important;}
 

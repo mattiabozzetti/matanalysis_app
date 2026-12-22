@@ -38,19 +38,19 @@ with export_right:
 df = load_players_enriched()
 
 with st.sidebar:
-    st.markdown("### Filters")
+    st.markdown("### Filtri")
     seasons = available_seasons(df)
-    season = st.selectbox("Season", seasons, index=0)
+    season = st.selectbox("Stagione", seasons, index=0)
 
     season_df = df[df["Season"].astype(str).eq(str(season))].copy()
-    player_league_filter = st.selectbox("Player league filter", ["All leagues", *available_leagues(season_df)])
+    player_league_filter = st.selectbox("Campionato", ["Tutti i campionati", *available_leagues(season_df)])
     pool = season_df.copy()
-    if player_league_filter != "All leagues":
+    if player_league_filter != "Tutti i campionati":
         pool = pool[pool["League"].astype(str).eq(player_league_filter)]
 
-    teams = ["All teams", *sorted(pool["Team"].dropna().astype(str).unique().tolist())]
-    selected_team = st.selectbox("Team filter", teams)
-    if selected_team != "All teams":
+    teams = ["Tutte le squadre", *sorted(pool["Team"].dropna().astype(str).unique().tolist())]
+    selected_team = st.selectbox("Squadra", teams)
+    if selected_team != "Tutte le squadre":
         pool = pool[pool["Team"].astype(str).eq(selected_team)]
 
     if pool.empty:
@@ -61,32 +61,32 @@ with st.sidebar:
         pool.assign(_label=pool["Player"].astype(str) + " · " + pool["Team"].astype(str) + " · " + pool["Position"].astype(str))
         .sort_values(["Player", "Team"])
     )
-    selected_label = st.selectbox("Player", player_options["_label"].tolist())
+    selected_label = st.selectbox("Giocatore", player_options["_label"].tolist())
     player_idx = player_options.loc[player_options["_label"].eq(selected_label)].index[0]
     player = df.loc[player_idx]
 
     st.markdown("---")
-    st.markdown("### Percentile context")
+    st.markdown("### Confronto percentili")
     default_role = player.get("Role bucket", "AM")
     role_keys = list(ROLE_BUCKETS.keys())
     default_role_index = role_keys.index(default_role) if default_role in role_keys else 0
-    compare_role = st.selectbox("Compare as role", role_keys, index=default_role_index)
+    compare_role = st.selectbox("Confronta per ruolo", role_keys, index=default_role_index)
 
     reference_scope = st.selectbox(
-        "Reference scope",
+        "Gruppo di confronto",
         ["Player league", "Big Five", "All leagues", "Custom leagues"],
         index=0,
     )
 
     custom_leagues: list[str] = []
-    if reference_scope == "Custom leagues":
+    if reference_scope == "Campionati personalizzati":
         custom_leagues = st.multiselect(
-            "Custom leagues",
+            "Seleziona campionati",
             available_leagues(season_df),
             default=[l for l in BIG_FIVE_LEAGUES if l in available_leagues(season_df)],
         )
 
-    st.markdown('<div class="control-label">Minimum minutes in reference group</div>', unsafe_allow_html=True)
+    st.markdown('<div class="control-label">Minuti minimi nel gruppo di confronto</div>', unsafe_allow_html=True)
     if "min_minutes_ref" not in st.session_state:
         st.session_state["min_minutes_ref"] = 900
 
@@ -102,7 +102,8 @@ with st.sidebar:
     with value_col:
         st.markdown(f'<div class="minute-stepper-value">{min_minutes}</div>', unsafe_allow_html=True)
 
-    mode = st.selectbox("Metric value", ["Raw", "Possession-adjusted"], index=0)
+    mode_label = st.selectbox("Valori delle metriche", ["Grezzi", "Corretti per possesso"], index=0)
+    mode = {"Grezzi": "Raw", "Corretti per possesso": "Possession-adjusted"}[mode_label]
 
 player_league = str(player.get("League")) if pd.notna(player.get("League")) else None
 reference_df = build_reference_df(
@@ -180,7 +181,7 @@ with left:
             <div class="hero-info-box"><span class="hero-info-label">MINUTES</span><span class="hero-info-value">{minutes_txt}</span></div>
             <div class="hero-info-box"><span class="hero-info-label">ARCHETYPE</span><span class="hero-info-value">{cluster_short}</span></div>
           </div>
-          <div class="hero-context-line">Percentile vs {compare_role} · {reference_scope} · reference n = {len(reference_df)} · {mode} · team possession = {possession_txt} · style cluster = {cluster_id} · confidence = {cluster_conf_txt}</div>
+          <div class="hero-context-line">Confronto: {compare_role} · {reference_scope} · {len(reference_df)} giocatori · {mode_label} · possesso squadra {possession_txt} · cluster {cluster_short} ({cluster_conf_txt} affidabilità)</div>
         </div>
         """,
         unsafe_allow_html=True,
