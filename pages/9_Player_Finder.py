@@ -17,116 +17,6 @@ from src.ui import inject_css, light_plotly_figure, pct_color
 st.set_page_config(page_title="Player Finder", page_icon="🔎", layout="wide")
 inject_css()
 
-st.markdown(
-    """
-<style>
-.finder-hero {
-    border:1px solid rgba(95,255,224,0.20);
-    background: radial-gradient(circle at top left, rgba(95,255,224,0.13), transparent 34%),
-                linear-gradient(115deg, rgba(16,22,43,0.92), rgba(33,21,60,0.72));
-    border-radius:26px;
-    padding:30px 32px;
-    margin:0.8rem 0 1.5rem 0;
-    box-shadow:0 18px 62px rgba(0,0,0,0.30), inset 0 0 26px rgba(95,255,224,0.04);
-}
-.finder-kicker {color:#5FFFE0;font-size:0.82rem;font-weight:950;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:10px;}
-.finder-title {color:#F8FBFF;font-size:3rem;line-height:1;font-weight:950;letter-spacing:-0.04em;text-shadow:0 0 18px rgba(95,255,224,0.18);margin-bottom:12px;}
-.finder-subtitle {color:#B7CAE8;font-size:1.02rem;line-height:1.55;max-width:1160px;font-weight:650;}
-.finder-pill-row {display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;}
-.finder-pill {
-    display:inline-flex;align-items:center;min-height:28px;padding:0 11px;border-radius:999px;
-    border:1px solid rgba(95,255,224,0.24);background:rgba(95,255,224,0.08);
-    color:#DDE8FF;font-size:0.76rem;font-weight:850;
-}
-.finder-section-title {color:#F6F7FB;font-size:1.55rem;font-weight:950;letter-spacing:-0.03em;margin:1.4rem 0 0.85rem 0;}
-.finder-profile-card {
-    border:1px solid rgba(95,255,224,0.18);
-    background:rgba(16,22,43,0.78);
-    border-radius:22px;
-    padding:18px 20px;
-    margin-bottom:14px;
-    box-shadow:0 14px 44px rgba(0,0,0,0.22);
-}
-.finder-profile-name {color:#5FFFE0;font-size:1.25rem;font-weight:950;letter-spacing:-0.02em;}
-.finder-profile-meta {color:#AFC3E8;font-size:0.86rem;font-weight:700;margin-top:4px;line-height:1.45;}
-.finder-family-card {
-    border:1px solid rgba(95,255,224,0.16);
-    background:rgba(10,16,36,0.72);
-    border-radius:20px;
-    padding:14px 16px;
-    margin-bottom:12px;
-}
-.finder-family-title {display:flex;justify-content:space-between;gap:12px;align-items:flex-start;color:#F6F7FB;font-size:1.02rem;font-weight:950;}
-.finder-family-desc {color:#8EA2C6;font-size:0.80rem;line-height:1.38;font-weight:650;margin:4px 0 10px 0;}
-.finder-family-score {
-    display:inline-flex;align-items:center;justify-content:center;min-width:54px;height:30px;border-radius:999px;
-    border:1px solid rgba(95,255,224,0.28);background:rgba(95,255,224,0.08);color:#5FFFE0;font-size:0.82rem;font-weight:950;
-}
-.finder-card {
-    border:1px solid rgba(95,255,224,0.15);
-    background:rgba(16,22,43,0.80);
-    border-radius:22px;
-    padding:16px 18px;
-    margin-bottom:12px;
-    box-shadow:0 14px 44px rgba(0,0,0,0.20);
-}
-.finder-card-top {display:grid;grid-template-columns:46px minmax(0,1fr) 118px;gap:14px;align-items:center;}
-.finder-rank {color:#B7CAE8;font-weight:950;text-align:center;font-size:1.1rem;}
-.finder-name {color:#F6F7FB;font-size:1.15rem;font-weight:950;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.finder-meta {color:#8EA2C6;font-size:0.82rem;font-weight:750;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.finder-fit-pill {
-    display:inline-flex;align-items:center;justify-content:center;min-width:84px;height:36px;border-radius:999px;
-    border:1px solid rgba(95,255,224,0.35);background:rgba(95,255,224,0.10);
-    color:#5FFFE0;font-weight:950;font-size:0.92rem;
-}
-.finder-detail-grid {display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:7px;margin-top:12px;}
-.finder-chip {
-    display:flex;align-items:center;justify-content:space-between;gap:8px;
-    background:rgba(10,16,36,0.58);border:1px solid rgba(255,255,255,0.06);
-    border-radius:12px;padding:7px 9px;color:#B7CAE8;font-size:0.76rem;font-weight:750;
-}
-.finder-chip strong {color:#F6F7FB;font-weight:950;}
-.finder-chip-pass {border-color:rgba(95,255,224,0.22);background:rgba(95,255,224,0.06);}
-.finder-chip-fail {border-color:rgba(255,79,109,0.22);background:rgba(255,79,109,0.055);}
-.finder-warning {
-    display:inline-flex;margin:8px 6px 0 0;padding:5px 9px;border-radius:999px;
-    background:rgba(255,229,92,0.10);border:1px solid rgba(255,229,92,0.20);
-    color:#FFE55C;font-size:0.72rem;font-weight:850;
-}
-.finder-table-wrap {
-    width:100%;overflow-x:auto;border:1px solid rgba(95,255,224,0.18);border-radius:18px;
-    background:rgba(10,16,36,0.78);box-shadow:0 14px 44px rgba(0,0,0,0.22);margin:0.8rem 0 1.2rem 0;
-}
-.finder-table {width:100%;border-collapse:collapse;color:#F6F7FB;font-size:0.84rem;}
-.finder-table th {
-    background:#10162B;color:#AFC3E8;text-align:left;padding:11px 10px;
-    font-size:0.72rem;font-weight:950;letter-spacing:0.06em;text-transform:uppercase;
-    border-bottom:1px solid rgba(95,255,224,0.18);
-}
-.finder-table td {padding:9px 10px;border-bottom:1px solid rgba(255,255,255,0.055);background:rgba(16,22,43,0.72);}
-.finder-table tr:nth-child(even) td {background:rgba(12,18,38,0.78);}
-.finder-table .num {text-align:right;font-variant-numeric:tabular-nums;font-weight:850;}
-.metric-help {
-    color:#8EA2C6;font-size:0.78rem;line-height:1.35;margin-top:4px;
-}
-.metric-dist-card {
-    border:1px solid rgba(95,255,224,0.14);
-    background:rgba(10,16,36,0.62);
-    border-radius:20px;
-    padding:14px 16px;
-    margin:12px 0 18px 0;
-}
-.metric-dist-title {color:#F6F7FB;font-size:1rem;font-weight:950;}
-.metric-dist-meta {color:#AFC3E8;font-size:0.80rem;font-weight:700;margin-top:3px;}
-@media (max-width:1100px) {
-    .finder-card-top {grid-template-columns:34px minmax(0,1fr) 86px;}
-    .finder-detail-grid {grid-template-columns:1fr;}
-}
-</style>
-""",
-    unsafe_allow_html=True,
-)
-
 # -------------------------------------------------------------------------
 # Metric library
 # -------------------------------------------------------------------------
@@ -576,7 +466,7 @@ def render_distribution(reference: pd.DataFrame, candidates: pd.DataFrame, metri
             x=ref_values,
             nbinsx=42,
             name="Reference pool",
-            marker=dict(color="rgba(95,255,224,0.28)", line=dict(color="rgba(95,255,224,0.55)", width=1)),
+            marker=dict(color="rgba(33,133,178,0.28)", line=dict(color="rgba(33,133,178,0.55)", width=1)),
             opacity=0.88,
         )
     )
@@ -590,7 +480,7 @@ def render_distribution(reference: pd.DataFrame, candidates: pd.DataFrame, metri
                 opacity=0.55,
             )
         )
-    fig.add_vline(x=float(threshold), line_width=3, line_dash="dash", line_color="#5FFFE0")
+    fig.add_vline(x=float(threshold), line_width=3, line_dash="dash", line_color="#2185B2")
     if anchor_row is not None and metric_name in anchor_row.index and pd.notna(anchor_row.get(metric_name)):
         fig.add_vline(x=float(anchor_row.get(metric_name)), line_width=3, line_dash="dot", line_color="#FF4F6D")
     fig.update_layout(
@@ -600,7 +490,7 @@ def render_distribution(reference: pd.DataFrame, candidates: pd.DataFrame, metri
         margin=dict(l=20, r=20, t=20, b=30),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(10,16,36,0.45)",
-        font=dict(color="#F6F7FB"),
+        font=dict(color="#303030"),
         xaxis=dict(gridcolor="rgba(255,255,255,0.08)"),
         yaxis=dict(gridcolor="rgba(255,255,255,0.08)", title="Players"),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
@@ -665,7 +555,7 @@ def render_cards(df: pd.DataFrame, criteria: list[MetricSpec], active_family_nam
         match = int(row.get("criteria_matched", 0))
         total = int(row.get("criteria_total", 0))
         match_ratio = float(row.get("match_ratio", 0)) if not pd.isna(row.get("match_ratio", np.nan)) else 0.0
-        score_color = pct_color(score) if not pd.isna(score) else "#8EA2C6"
+        score_color = pct_color(score) if not pd.isna(score) else "#303030"
         meta = (
             f"{fmt_int(row.get('Age'))} yrs · {txt(row.get('Position'))} · "
             f"{txt(row.get('Team'))} · {txt(row.get('League'))} · {style_label(row)} · "
@@ -677,7 +567,7 @@ def render_cards(df: pd.DataFrame, criteria: list[MetricSpec], active_family_nam
             chips.append(
                 f'<div class="finder-chip">'
                 f'<span>{html.escape(family)}</span>'
-                f'<strong style="color:{pct_color(val) if not pd.isna(val) else "#8EA2C6"};">{fmt_num(val, 0)}</strong>'
+                f'<strong style="color:{pct_color(val) if not pd.isna(val) else "#303030"};">{fmt_num(val, 0)}</strong>'
                 f'</div>'
             )
 

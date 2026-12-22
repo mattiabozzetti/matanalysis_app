@@ -29,222 +29,6 @@ from src.ui import inject_css, light_plotly_figure, pct_color
 st.set_page_config(page_title="Team Scouting", page_icon="🧭", layout="wide")
 inject_css()
 
-st.markdown(
-    """
-<style>
-.team-hero {
-    border: 1px solid rgba(95,255,224,0.20);
-    background: radial-gradient(circle at top left, rgba(95,255,224,0.12), transparent 35%),
-                linear-gradient(115deg, rgba(16,22,43,0.90), rgba(33,21,60,0.70));
-    border-radius: 26px;
-    padding: 30px 32px;
-    margin: 0.8rem 0 1.4rem 0;
-    box-shadow: 0 18px 62px rgba(0,0,0,0.30), inset 0 0 26px rgba(95,255,224,0.04);
-}
-.team-kicker {
-    color:#5FFFE0;font-size:0.82rem;font-weight:950;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:10px;
-}
-.team-title {
-    color:#F8FBFF;font-size:3.2rem;line-height:1;font-weight:950;letter-spacing:-0.04em;
-    text-shadow:0 0 18px rgba(95,255,224,0.18);margin-bottom:12px;
-}
-.team-subtitle {
-    color:#B7CAE8;font-size:1.02rem;line-height:1.55;max-width:1120px;font-weight:650;
-}
-.team-pill-row {display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
-.team-pill {
-    display:inline-flex;align-items:center;min-height:28px;padding:5px 10px;border-radius:999px;
-    background:rgba(95,255,224,0.10);color:#BFFFF4;border:1px solid rgba(95,255,224,0.20);
-    font-size:0.74rem;font-weight:850;letter-spacing:0.03em;text-transform:uppercase;
-}
-.team-section-title {
-    color:#F8FBFF;font-size:1.65rem;font-weight:950;margin:1.8rem 0 0.8rem 0;letter-spacing:-0.02em;
-}
-.team-ranking-panel {
-    background:rgba(16,22,43,0.84);
-    border:1px solid rgba(255,255,255,0.08);
-    border-radius:22px;
-    padding:16px 16px 10px 16px;
-    margin-bottom:18px;
-    box-shadow:0 14px 44px rgba(0,0,0,0.23);
-}
-.team-ranking-header {
-    display:flex;align-items:center;justify-content:space-between;gap:12px;
-    padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.08);
-}
-.team-ranking-title {color:#5FFFE0;font-size:1rem;font-weight:950;letter-spacing:0.08em;text-transform:uppercase;}
-.team-ranking-context {color:#8EA2C6;font-size:0.74rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;}
-.team-ranking-row {
-    display:grid;grid-template-columns:38px minmax(0,1fr) 62px;
-    align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.055);
-}
-.team-ranking-row:last-child {border-bottom:0;}
-.team-rank {color:#B7CAE8;font-size:0.95rem;font-weight:950;text-align:center;}
-.team-name {color:#F6F7FB;font-size:1rem;font-weight:950;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.team-meta {color:#8EA2C6;font-size:0.78rem;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.team-value {color:#F6F7FB;font-size:1rem;font-weight:950;text-align:right;font-variant-numeric:tabular-nums;}
-.team-card {
-    border:1px solid rgba(95,255,224,0.24);
-    background:linear-gradient(135deg, rgba(16,22,43,0.92), rgba(33,21,60,0.72));
-    border-radius:26px;
-    padding:24px 28px 22px 28px;
-    box-shadow:0 18px 80px rgba(0,0,0,0.32), inset 0 0 26px rgba(95,255,224,0.04);
-    margin:1rem 0 1.2rem 0;
-}
-.team-card-topline {display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap;}
-.team-tag {
-    display:inline-flex;align-items:center;padding:5px 10px;border-radius:4px;
-    background:rgba(168,85,247,0.18);border:1px solid rgba(168,85,247,0.35);
-    color:#DCC8FF;font-size:0.76rem;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;
-}
-.team-tag-alt {background:rgba(95,255,224,0.14);border-color:rgba(95,255,224,0.30);color:#A8FFF0;}
-.team-card-name {font-size:3rem;line-height:1;font-weight:950;color:#F8FBFF;margin-bottom:12px;}
-.team-card-meta {color:#B7CAE8;font-size:1rem;margin-bottom:14px;}
-.team-info-grid {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;max-width:1260px;}
-.team-info-box {
-    background:rgba(18,25,50,0.82);border:1px solid rgba(95,255,224,0.16);border-radius:4px;
-    padding:10px 14px;min-height:68px;display:flex;flex-direction:column;justify-content:center;
-}
-.team-info-label {font-size:0.72rem;color:#8EA2C6;letter-spacing:0.08em;margin-bottom:5px;text-transform:uppercase;}
-.team-info-value {font-size:1.05rem;font-weight:900;color:#F6F7FB;}
-.team-metric-panel {
-    background:rgba(16,22,43,0.84);
-    border:1px solid rgba(255,255,255,0.08);
-    border-radius:22px;
-    padding:16px 16px 12px 16px;
-    margin-bottom:16px;
-    box-shadow:0 14px 44px rgba(0,0,0,0.23);
-}
-.team-metric-header {
-    display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px;
-}
-.team-metric-title {color:#5FFFE0;font-size:1.05rem;font-weight:950;letter-spacing:0.08em;text-transform:uppercase;}
-.team-metric-row {
-    display:grid;grid-template-columns:1.32fr 0.58fr 1.85fr 0.58fr;
-    align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.055);
-}
-.team-metric-row:last-child {border-bottom:0;}
-.team-metric-label {font-size:0.86rem;color:#DDE8FF;}
-.team-metric-value {font-size:0.88rem;color:#FFFFFF;font-weight:850;text-align:right;}
-.team-bar-track {height:9px;border-radius:999px;background:rgba(255,255,255,0.10);overflow:hidden;}
-.team-bar-fill {height:100%;border-radius:999px;box-shadow:0 0 14px currentColor;}
-.team-metric-pct {font-size:0.78rem;font-weight:850;text-align:right;color:#F6F7FB;}
-.team-table-wrap {
-    width:100%;overflow-x:auto;border:1px solid rgba(95,255,224,0.18);border-radius:18px;
-    background:rgba(10,16,36,0.78);box-shadow:0 14px 44px rgba(0,0,0,0.22);margin-bottom:1.2rem;
-}
-.team-table {width:100%;border-collapse:collapse;min-width:1200px;color:#F6F7FB;font-size:0.86rem;}
-.team-table thead th {
-    background:#10162B;color:#AFC3E8;text-align:left;padding:11px 10px;
-    font-size:0.74rem;font-weight:950;letter-spacing:0.06em;text-transform:uppercase;
-    border-bottom:1px solid rgba(95,255,224,0.18);
-}
-.team-table tbody td {padding:10px 10px;border-bottom:1px solid rgba(255,255,255,0.055);background:rgba(16,22,43,0.72);}
-.team-table tbody tr:nth-child(even) td {background:rgba(12,18,38,0.78);}
-.team-table tbody tr:hover td {background:rgba(95,255,224,0.075);}
-.team-table .num {text-align:right;font-variant-numeric:tabular-nums;font-weight:850;}
-.team-table .team-cell {font-weight:950;color:#F6F7FB;white-space:nowrap;}
-.team-table .score-pill {
-    display:inline-flex;min-width:38px;height:24px;border-radius:999px;align-items:center;justify-content:center;padding:0 8px;
-    background:rgba(95,255,224,0.08);border:1px solid rgba(95,255,224,0.16);font-weight:950;
-}
-
-.team-style-index-score {
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    min-width:44px;
-    height:30px;
-    border-radius:999px;
-    padding:0 10px;
-    background:rgba(95,255,224,0.10);
-    border:1px solid rgba(95,255,224,0.28);
-    color:#5FFFE0;
-    font-weight:950;
-    font-size:0.88rem;
-}
-.team-style-index-note {
-    color:#8EA2C6;
-    font-size:0.78rem;
-    font-weight:750;
-    margin-top:-4px;
-    margin-bottom:10px;
-}
-
-
-.team-metric-scorebox {
-    display:flex;
-    flex-direction:column;
-    align-items:flex-end;
-    line-height:1.05;
-}
-.team-metric-rank {
-    color:#8EA2C6;
-    font-size:0.62rem;
-    font-weight:850;
-    margin-top:3px;
-    white-space:nowrap;
-}
-.cluster-composition-wrap {
-    border:1px solid rgba(95,255,224,0.18);
-    border-radius:22px;
-    background:rgba(10,16,36,0.72);
-    box-shadow:0 14px 44px rgba(0,0,0,0.22);
-    overflow:hidden;
-    margin-bottom:1.4rem;
-}
-.cluster-composition-grid {
-    display:grid;
-    grid-template-columns: 1.15fr 0.55fr 0.75fr 1fr 1fr 0.5fr;
-    gap:0;
-}
-.cluster-composition-head,
-.cluster-composition-row {
-    display:contents;
-}
-.cluster-composition-head > div {
-    background:#10162B;
-    color:#AFC3E8;
-    padding:11px 12px;
-    font-size:0.72rem;
-    font-weight:950;
-    letter-spacing:0.06em;
-    text-transform:uppercase;
-    border-bottom:1px solid rgba(95,255,224,0.18);
-}
-.cluster-composition-row > div {
-    color:#DDE8FF;
-    background:rgba(16,22,43,0.70);
-    padding:10px 12px;
-    border-bottom:1px solid rgba(255,255,255,0.055);
-    font-size:0.82rem;
-    font-weight:750;
-}
-.cluster-composition-row:nth-child(even) > div {background:rgba(12,18,38,0.78);}
-.cluster-composition-player {color:#F6F7FB !important;font-weight:950 !important;}
-.cluster-pill {
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    padding:4px 9px;
-    min-height:24px;
-    border-radius:999px;
-    border:1px solid rgba(95,255,224,0.25);
-    background:rgba(95,255,224,0.08);
-    color:#5FFFE0;
-    font-weight:950;
-    font-size:0.74rem;
-}
-
-@media (max-width:1100px) {
-    .team-info-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
-    .team-card-name {font-size:2.3rem;}
-}
-</style>
-    """,
-    unsafe_allow_html=True,
-)
-
 st.markdown('<div class="fm-title">TEAM SCOUTING LAB</div>', unsafe_allow_html=True)
 st.markdown(
     '<div class="fm-subtitle">Ranking squadre dentro ogni campionato · stile · performance attesa · performance effettiva</div>',
@@ -358,7 +142,7 @@ def dark_table(table: pd.DataFrame, score_cols: set[str]) -> str:
                 try:
                     color = pct_color(float(val))
                 except Exception:
-                    color = "#8EA2C6"
+                    color = "#303030"
                 cell = f'<td class="num"><span class="score-pill" style="color:{color};">{html.escape(txt)}</span></td>'
             elif isinstance(val, (int, float, np.integer, np.floating)) and not pd.isna(val):
                 cell = f'<td class="num">{html.escape(txt)}</td>'
@@ -378,7 +162,7 @@ def render_ranking_panel(metric: str, table: pd.DataFrame):
     parts.append('</div>')
     for i, (_, row) in enumerate(top.iterrows(), start=1):
         value = row.get(metric)
-        color = pct_color(value) if not pd.isna(value) else "#8EA2C6"
+        color = pct_color(value) if not pd.isna(value) else "#303030"
         parts.append('<div class="team-ranking-row">')
         parts.append(f'<div class="team-rank">{i}</div>')
         parts.append('<div>')
@@ -434,7 +218,7 @@ def metric_rank_label(table: pd.DataFrame, metric: str, selected_index: int, *, 
 
 
 def metric_scorebox(pct: float, rank_label: str) -> str:
-    color = pct_color(pct) if not pd.isna(pct) else "#8EA2C6"
+    color = pct_color(pct) if not pd.isna(pct) else "#303030"
     return (
         '<div class="team-metric-scorebox">'
         f'<div class="team-metric-pct" style="color:{color};">{score_text(pct)}</div>'
@@ -445,7 +229,7 @@ def metric_scorebox(pct: float, rank_label: str) -> str:
 
 def render_style_index_panel(index_name: str, components: list[dict], selected_index: int) -> str:
     index_score = team_row.get(index_name, float("nan"))
-    color = pct_color(index_score) if not pd.isna(index_score) else "#8EA2C6"
+    color = pct_color(index_score) if not pd.isna(index_score) else "#303030"
 
     parts = ['<div class="team-metric-panel">']
     parts.append('<div class="team-metric-header">')
@@ -703,7 +487,7 @@ fig.add_trace(
         marker=dict(
             size=28,
             color="rgba(16,22,43,0.84)",
-            line=dict(color="#5FFFE0", width=2.2),
+            line=dict(color="#2185B2", width=2.2),
             opacity=0.9,
         ),
         name="Teams",
@@ -719,8 +503,8 @@ if not selected_df.empty:
             textposition="top center",
             customdata=selected_df["hover_text"],
             hovertemplate="%{customdata}<extra></extra>",
-            marker=dict(size=36, color="#5FFFE0", line=dict(color="#070A18", width=3.2), opacity=1),
-            textfont=dict(color="#F6F7FB", size=13),
+            marker=dict(size=36, color="#2185B2", line=dict(color="#070A18", width=3.2), opacity=1),
+            textfont=dict(color="#303030", size=13),
             name="Selected",
         )
     )
@@ -729,8 +513,8 @@ fig.update_layout(
     height=620,
     paper_bgcolor="rgba(0,0,0,0)",
     plot_bgcolor="rgba(10,16,36,0.45)",
-    font=dict(color="#F6F7FB"),
-    legend=dict(font=dict(color="#DDE8FF")),
+    font=dict(color="#303030"),
+    legend=dict(font=dict(color="#303030")),
     margin=dict(l=30, r=30, t=40, b=40),
     xaxis=dict(title=display_label(x_var), gridcolor="rgba(255,255,255,0.10)", zerolinecolor="rgba(255,255,255,0.12)"),
     yaxis=dict(title=display_label(y_var), gridcolor="rgba(255,255,255,0.10)", zerolinecolor="rgba(255,255,255,0.12)"),

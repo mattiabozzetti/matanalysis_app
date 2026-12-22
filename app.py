@@ -14,176 +14,6 @@ inject_css()
 
 st.markdown(
     """
-<style>
-.home-hero {
-    border: 1px solid rgba(95,255,224,0.20);
-    background: radial-gradient(circle at top left, rgba(95,255,224,0.12), transparent 35%),
-                linear-gradient(115deg, rgba(16,22,43,0.90), rgba(33,21,60,0.70));
-    border-radius: 26px;
-    padding: 30px 32px;
-    margin: 0.6rem 0 1.6rem 0;
-    box-shadow: 0 18px 62px rgba(0,0,0,0.30), inset 0 0 26px rgba(95,255,224,0.04);
-}
-.home-kicker {
-    color: #5FFFE0;
-    font-size: 0.82rem;
-    font-weight: 950;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-}
-.home-title {
-    color: #F8FBFF;
-    font-size: 3.2rem;
-    line-height: 1.0;
-    font-weight: 950;
-    letter-spacing: -0.04em;
-    text-shadow: 0 0 18px rgba(95,255,224,0.18);
-    margin-bottom: 12px;
-}
-.home-subtitle {
-    color: #B7CAE8;
-    font-size: 1.02rem;
-    line-height: 1.55;
-    max-width: 1050px;
-    font-weight: 650;
-}
-.glossary-section-title {
-    color: #F8FBFF;
-    font-size: 1.55rem;
-    font-weight: 950;
-    margin: 2rem 0 0.8rem 0;
-    letter-spacing: -0.02em;
-}
-.glossary-family {
-    background: rgba(16,22,43,0.82);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 22px;
-    padding: 16px 16px 10px 16px;
-    margin-bottom: 18px;
-    box-shadow: 0 14px 44px rgba(0,0,0,0.23);
-}
-.glossary-family-head {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    padding-bottom: 10px;
-    margin-bottom: 6px;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-}
-.glossary-family-title {
-    font-size: 1.05rem;
-    font-weight: 950;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-.glossary-family-count {
-    color: #8EA2C6;
-    font-size: 0.74rem;
-    font-weight: 850;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-.glossary-row {
-    display:grid;
-    grid-template-columns: 1.05fr 2.2fr 0.55fr 0.65fr;
-    gap: 14px;
-    align-items:start;
-    padding: 10px 0;
-    border-bottom: 1px solid rgba(255,255,255,0.055);
-}
-.glossary-row:last-child {border-bottom:0;}
-.glossary-label {
-    color: #F6F7FB;
-    font-size: 0.94rem;
-    font-weight: 950;
-}
-.glossary-def {
-    color: #B7CAE8;
-    font-size: 0.88rem;
-    line-height: 1.45;
-    font-weight: 620;
-}
-.glossary-pill {
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    min-height: 24px;
-    border-radius: 999px;
-    padding: 4px 8px;
-    background: rgba(95,255,224,0.10);
-    border: 1px solid rgba(95,255,224,0.22);
-    color: #BFFFF4;
-    font-size: 0.70rem;
-    font-weight: 900;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    text-align:center;
-}
-.glossary-pill-negative {
-    background: rgba(255,79,109,0.10);
-    border-color: rgba(255,79,109,0.25);
-    color: #FFB3C0;
-}
-.glossary-note-grid {
-    display:grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    margin: 1rem 0 1.6rem 0;
-}
-.glossary-note {
-    background: rgba(16,22,43,0.75);
-    border: 1px solid rgba(95,255,224,0.16);
-    border-radius: 18px;
-    padding: 14px 16px;
-}
-.glossary-note-title {
-    color:#5FFFE0;
-    font-size:0.82rem;
-    font-weight:950;
-    letter-spacing:0.08em;
-    text-transform:uppercase;
-    margin-bottom:6px;
-}
-.glossary-note-text {
-    color:#B7CAE8;
-    font-size:0.84rem;
-    line-height:1.45;
-}
-
-/* Streamlit tabs: force neon/aqua selected tab instead of default red */
-button[data-baseweb="tab"] p,
-button[data-baseweb="tab"] div {
-    color: #F6F7FB !important;
-    font-weight: 850 !important;
-}
-button[data-baseweb="tab"][aria-selected="true"] p,
-button[data-baseweb="tab"][aria-selected="true"] div {
-    color: #5FFFE0 !important;
-}
-div[data-baseweb="tab-highlight"] {
-    background-color: #5FFFE0 !important;
-}
-button[data-baseweb="tab"] {
-    color: #F6F7FB !important;
-}
-button[data-baseweb="tab"][aria-selected="true"] {
-    color: #5FFFE0 !important;
-}
-
-@media (max-width: 1100px) {
-    .glossary-row {grid-template-columns: 1fr;}
-    .glossary-note-grid {grid-template-columns: 1fr;}
-    .home-title {font-size: 2.35rem;}
-}
-</style>
-    """,
-    unsafe_allow_html=True,
-)
-
-st.markdown(
-    """
 <div class="home-hero">
   <div class="home-kicker">Football Scouting Lab</div>
   <div class="home-title">Glossario metriche</div>
@@ -351,13 +181,13 @@ def adjustment_label(metric: dict[str, Any]) -> str:
 
 
 def render_family(group_name: str, group: dict[str, Any]) -> None:
-    color = group.get("color", "#5FFFE0")
+    color = group.get("color", "#2185B2")
     metrics = group.get("metrics", [])
 
     parts = []
     parts.append(f'<div class="glossary-family" style="border-color:{color}38;">')
     parts.append('<div class="glossary-family-head">')
-    parts.append(f'<div class="glossary-family-title" style="color:{color};">{html.escape(group.get("icon", "•"))} {html.escape(group_name)}</div>')
+    parts.append(f'<div class="glossary-family-title" style="color:{color};">{html.escape(group_name)}</div>')
     parts.append(f'<div class="glossary-family-count">{len(metrics)} metrics</div>')
     parts.append('</div>')
 

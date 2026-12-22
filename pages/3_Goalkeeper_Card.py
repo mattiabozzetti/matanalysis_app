@@ -194,12 +194,12 @@ cols = st.columns(2)
 for idx, (group_name, group) in enumerate(GK_CARD_GROUPS.items()):
     group_score = scores.get(group_name, np.nan)
     group_score_txt = "—" if pd.isna(group_score) else f"{group_score:.0f}"
-    group_color = group.get("color", "#5FFFE0")
+    group_color = group.get("color", "#2185B2")
     html = f"""
     <div class="metric-panel">
       <div class="metric-group-header">
         <div class="metric-group-title" style="color:{group_color};">
-          <span>{group.get('icon', '•')}</span><span>{group_name}</span>
+          <span>{group_name}</span>
         </div>
         <div class="group-score-badge" style="color:{pct_color(group_score)}; border-color:{group_color}55;">{group_score_txt}</div>
       </div>

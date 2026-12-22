@@ -17,47 +17,6 @@ PROCESSED = ROOT / "data" / "processed"
 st.set_page_config(page_title="Style Archetypes", page_icon="🧩", layout="wide")
 inject_css()
 
-st.markdown(
-    """
-<style>
-.arch-hero {
-    border: 1px solid rgba(95,255,224,0.20);
-    background: radial-gradient(circle at top left, rgba(95,255,224,0.13), transparent 34%),
-                linear-gradient(115deg, rgba(16,22,43,0.92), rgba(33,21,60,0.72));
-    border-radius: 26px;
-    padding: 30px 32px;
-    margin: 0.8rem 0 1.4rem 0;
-    box-shadow: 0 18px 62px rgba(0,0,0,0.30), inset 0 0 26px rgba(95,255,224,0.04);
-}
-.arch-kicker {color:#5FFFE0;font-size:0.82rem;font-weight:950;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:10px;}
-.arch-title {color:#F8FBFF;font-size:3.1rem;line-height:1;font-weight:950;letter-spacing:-0.04em;text-shadow:0 0 18px rgba(95,255,224,0.18);margin-bottom:12px;}
-.arch-subtitle {color:#B7CAE8;font-size:1.02rem;line-height:1.55;max-width:1120px;font-weight:650;}
-.arch-pill-row {display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
-.arch-pill {display:inline-flex;align-items:center;min-height:28px;padding:5px 10px;border-radius:999px;background:rgba(95,255,224,0.10);color:#BFFFF4;border:1px solid rgba(95,255,224,0.20);font-size:0.74rem;font-weight:850;letter-spacing:0.03em;text-transform:uppercase;}
-.arch-section-title {color:#F8FBFF;font-size:1.65rem;font-weight:950;margin:1.8rem 0 0.8rem 0;letter-spacing:-0.02em;}
-.arch-card {background:rgba(16,22,43,0.84);border:1px solid rgba(95,255,224,0.16);border-radius:22px;padding:18px 18px 15px 18px;margin-bottom:16px;box-shadow:0 14px 44px rgba(0,0,0,0.23);min-height:285px;}
-.arch-card-head {display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px;}
-.arch-id {display:inline-flex;padding:5px 9px;border-radius:999px;background:rgba(95,255,224,0.10);border:1px solid rgba(95,255,224,0.24);color:#5FFFE0;font-size:0.72rem;font-weight:950;letter-spacing:0.08em;text-transform:uppercase;}
-.arch-name {color:#F8FBFF;font-size:1.25rem;line-height:1.12;font-weight:950;letter-spacing:-0.02em;margin-top:8px;}
-.arch-count {color:#BFFFF4;font-size:1.4rem;font-weight:950;text-align:right;}
-.arch-count-label {color:#8EA2C6;font-size:0.68rem;font-weight:850;text-transform:uppercase;text-align:right;letter-spacing:0.08em;}
-.arch-desc {color:#B7CAE8;font-size:0.86rem;line-height:1.42;font-weight:650;margin:10px 0 12px 0;}
-.arch-mini-label {color:#5FFFE0;font-size:0.72rem;font-weight:950;letter-spacing:0.08em;text-transform:uppercase;margin-top:8px;}
-.arch-mini-text {color:#DDE8FF;font-size:0.78rem;line-height:1.35;font-weight:650;margin-top:3px;}
-.arch-table-wrap {width:100%;overflow-x:auto;border:1px solid rgba(95,255,224,0.18);border-radius:18px;background:rgba(10,16,36,0.78);box-shadow:0 14px 44px rgba(0,0,0,0.22);margin-bottom:1.2rem;}
-.arch-table {width:100%;border-collapse:collapse;min-width:880px;color:#F6F7FB;font-size:0.86rem;}
-.arch-table thead th {background:#10162B;color:#AFC3E8;text-align:left;padding:11px 10px;font-size:0.74rem;font-weight:950;letter-spacing:0.06em;text-transform:uppercase;border-bottom:1px solid rgba(95,255,224,0.18);}
-.arch-table tbody td {padding:10px 10px;border-bottom:1px solid rgba(255,255,255,0.055);background:rgba(16,22,43,0.72);}
-.arch-table tbody tr:nth-child(even) td {background:rgba(12,18,38,0.78);}
-.arch-table tbody tr:hover td {background:rgba(95,255,224,0.075);}
-.arch-table .num {text-align:right;font-variant-numeric:tabular-nums;font-weight:850;}
-.arch-score-pill {display:inline-flex;min-width:44px;height:24px;border-radius:999px;align-items:center;justify-content:center;padding:0 8px;background:rgba(95,255,224,0.08);border:1px solid rgba(95,255,224,0.16);font-weight:950;}
-</style>
-""",
-    unsafe_allow_html=True,
-)
-
-
 def _read_csv(path: Path) -> pd.DataFrame:
     if not path.exists():
         return pd.DataFrame()
@@ -110,7 +69,7 @@ def dark_table(df: pd.DataFrame, score_cols: set[str] | None = None) -> str:
                 try:
                     color = pct_color(float(val))
                 except Exception:
-                    color = "#8EA2C6"
+                    color = "#303030"
                 cell = f'<td class="num"><span class="arch-score-pill" style="color:{color};">{html.escape(txt)}</span></td>'
             elif isinstance(val, (int, float, np.integer, np.floating)) and not pd.isna(val):
                 cell = f'<td class="num">{html.escape(txt)}</td>'
@@ -256,7 +215,7 @@ st.markdown(
   <div class="arch-kicker">Style Archetypes</div>
   <div class="arch-title">{html.escape(role)} Archetype Lab</div>
   <div class="arch-subtitle">
-    Cluster offline costruiti sulle metriche raw di stile. I nomi sono FM-like e servono come preset scouting, non come giudizio assoluto di qualità.
+    I gruppi descrivono come giocano i calciatori dello stesso ruolo.
   </div>
   <div class="arch-pill-row">
     <span class="arch-pill">Role: {html.escape(role)}</span>
@@ -268,13 +227,13 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.markdown('<div class="arch-section-title">Cluster cards</div>', unsafe_allow_html=True)
+st.markdown('<div class="arch-section-title">Profili di gioco</div>', unsafe_allow_html=True)
 cluster_cards(profile_df, player_df)
 
 cluster_options = profile_df["style_cluster_id"].tolist()
 selected_cluster = st.selectbox("Cluster detail", cluster_options, format_func=lambda x: f"{x} · {profile_df.loc[profile_df['style_cluster_id'].eq(x), 'style_cluster_name'].iloc[0]}")
 
-st.markdown('<div class="arch-section-title">Cluster map</div>', unsafe_allow_html=True)
+st.markdown('<div class="arch-section-title">Mappa degli stili</div>', unsafe_allow_html=True)
 if not player_df.empty and {"style_cluster_x", "style_cluster_y"}.issubset(player_df.columns):
     plot_df = player_df.dropna(subset=["style_cluster_x", "style_cluster_y", "style_cluster_id"]).copy()
     if len(plot_df) > 6000:
@@ -288,7 +247,7 @@ if not player_df.empty and {"style_cluster_x", "style_cluster_y"}.issubset(playe
             x=sub["style_cluster_x"], y=sub["style_cluster_y"], mode="markers",
             text=(sub["Player"].astype(str) + "<br>" + sub.get("Team", pd.Series("", index=sub.index)).astype(str) + "<br>" + sub.get("League", pd.Series("", index=sub.index)).astype(str)),
             hovertemplate="%{text}<extra></extra>",
-            marker=dict(size=9, color="rgba(16,22,43,0.65)", line=dict(color="rgba(95,255,224,0.52)", width=1.5), opacity=0.70),
+            marker=dict(size=9, color="rgba(16,22,43,0.65)", line=dict(color="rgba(33,133,178,0.52)", width=1.5), opacity=0.70),
             name=str(name),
         ))
     if not sel_df.empty:
@@ -296,12 +255,12 @@ if not player_df.empty and {"style_cluster_x", "style_cluster_y"}.issubset(playe
             x=sel_df["style_cluster_x"], y=sel_df["style_cluster_y"], mode="markers",
             text=(sel_df["Player"].astype(str) + "<br>" + sel_df.get("Team", pd.Series("", index=sel_df.index)).astype(str) + "<br>" + sel_df.get("League", pd.Series("", index=sel_df.index)).astype(str)),
             hovertemplate="%{text}<extra></extra>",
-            marker=dict(size=12, color="#5FFFE0", line=dict(color="#070A18", width=2.3), opacity=0.95),
+            marker=dict(size=12, color="#2185B2", line=dict(color="#070A18", width=2.3), opacity=0.95),
             name="Selected cluster",
         ))
     fig.update_layout(
         template="plotly_dark", height=620, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(10,16,36,0.45)",
-        font=dict(color="#F6F7FB"), legend=dict(font=dict(color="#DDE8FF")), margin=dict(l=30, r=30, t=30, b=30),
+        font=dict(color="#303030"), legend=dict(font=dict(color="#303030")), margin=dict(l=30, r=30, t=30, b=30),
         xaxis=dict(title="Style component 1", gridcolor="rgba(255,255,255,0.10)", zerolinecolor="rgba(255,255,255,0.12)"),
         yaxis=dict(title="Style component 2", gridcolor="rgba(255,255,255,0.10)", zerolinecolor="rgba(255,255,255,0.12)"),
     )

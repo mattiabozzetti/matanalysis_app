@@ -130,7 +130,7 @@ def _player_selector(prefix: str, title: str, default_league: str | None = None)
 
 
 comparison_player = _player_selector("cmp", "COMPARISON PLAYER")
-st.markdown('<div style="height:10px;border-bottom:1px solid rgba(95,255,224,0.14);margin:0.7rem 0 0.9rem 0;"></div>', unsafe_allow_html=True)
+st.markdown('<div style="height:10px;border-bottom:1px solid rgba(33,133,178,0.14);margin:0.7rem 0 0.9rem 0;"></div>', unsafe_allow_html=True)
 selected_player = _player_selector("sel", "SELECTED PLAYER", default_league=_fmt_text(comparison_player.get("League")))
 
 context_cols = st.columns([1.1, 1.0, 1.1, 1.15, 1.15])
@@ -326,7 +326,7 @@ def _build_export_groups() -> list[dict]:
             {
                 "name": group_name,
                 "icon": group.get("icon", "•"),
-                "color": group.get("color", "#5FFFE0"),
+                "color": group.get("color", "#2185B2"),
                 "sel_score": sel_scores.get(group_name, float("nan")),
                 "cmp_score": cmp_scores.get(group_name, float("nan")),
                 "rows": rows,
@@ -366,7 +366,7 @@ st.markdown("### Metric families")
 panel_cols = st.columns(2)
 
 for idx, (group_name, group) in enumerate(GROUPS.items()):
-    group_color = group.get("color", "#5FFFE0")
+    group_color = group.get("color", "#2185B2")
     sel_score = sel_scores.get(group_name, float("nan"))
     cmp_score = cmp_scores.get(group_name, float("nan"))
 
@@ -374,7 +374,7 @@ for idx, (group_name, group) in enumerate(GROUPS.items()):
     <div class="comparison-panel" style="border-color:{group_color}40;">
       <div class="comparison-group-header">
         <div class="comparison-score-badge" style="color:{pct_color(sel_score)};">{_score_txt(sel_score)}</div>
-        <div class="comparison-group-title" style="color:{group_color};">{group.get('icon', '•')} {group_name}</div>
+        <div class="comparison-group-title" style="color:{group_color};">{group_name}</div>
         <div class="comparison-score-badge" style="color:{pct_color(cmp_score)};">{_score_txt(cmp_score)}</div>
       </div>
     """
@@ -411,9 +411,9 @@ def radar_overlay_figure(labels: list[str], sel_values: list[float], cmp_values:
             theta=closed_labels,
             fill="toself",
             name=_fmt_text(selected_player.get("Player")),
-            line=dict(width=3, color="#5FFFE0"),
-            marker=dict(size=5, color="#5FFFE0"),
-            fillcolor="rgba(95,255,224,0.16)",
+            line=dict(width=3, color="#2185B2"),
+            marker=dict(size=5, color="#2185B2"),
+            fillcolor="rgba(33,133,178,0.16)",
             hovertemplate="%{theta}: %{r:.0f}<extra></extra>",
         )
     )
@@ -423,20 +423,20 @@ def radar_overlay_figure(labels: list[str], sel_values: list[float], cmp_values:
             theta=closed_labels,
             fill="toself",
             name=_fmt_text(comparison_player.get("Player")),
-            line=dict(width=3, color="#A855F7"),
-            marker=dict(size=5, color="#A855F7"),
-            fillcolor="rgba(168,85,247,0.14)",
+            line=dict(width=3, color="#59667A"),
+            marker=dict(size=5, color="#59667A"),
+            fillcolor="rgba(89,102,122,0.14)",
             hovertemplate="%{theta}: %{r:.0f}<extra></extra>",
         )
     )
     fig.update_layout(
-        title=dict(text=title, x=0.5, font=dict(size=18, color="#F6F7FB")),
+        title=dict(text=title, x=0.5, font=dict(size=18, color="#303030")),
         polar=dict(
             bgcolor="rgba(0,0,0,0)",
-            radialaxis=dict(visible=True, range=[0, 100], tickfont=dict(color="#8EA2C6"), gridcolor="rgba(255,255,255,0.15)"),
-            angularaxis=dict(tickfont=dict(color="#DDE8FF", size=12), gridcolor="rgba(255,255,255,0.12)"),
+            radialaxis=dict(visible=True, range=[0, 100], tickfont=dict(color="#303030"), gridcolor="rgba(255,255,255,0.15)"),
+            angularaxis=dict(tickfont=dict(color="#303030", size=12), gridcolor="rgba(255,255,255,0.12)"),
         ),
-        legend=dict(orientation="h", y=-0.08, x=0.5, xanchor="center", font=dict(color="#DDE8FF")),
+        legend=dict(orientation="h", y=-0.08, x=0.5, xanchor="center", font=dict(color="#303030")),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         margin=dict(l=38, r=38, t=58, b=58),

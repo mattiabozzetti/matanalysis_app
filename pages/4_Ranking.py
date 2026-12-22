@@ -34,208 +34,6 @@ st.set_page_config(page_title="Ranking", page_icon="🏆", layout="wide")
 inject_css()
 
 
-st.markdown(
-    """
-    <style>
-    /* RANKING PAGE RESTORE */
-    .ranking-hero {
-        margin: 1.2rem 0 1.4rem 0;
-        padding: 26px 28px;
-        border: 1px solid rgba(95,255,224,0.18);
-        border-radius: 24px;
-        background: radial-gradient(circle at top left, rgba(95,255,224,0.11), transparent 35%),
-                    linear-gradient(110deg, rgba(16,22,43,0.86), rgba(33,21,60,0.68));
-        box-shadow: 0 18px 62px rgba(0,0,0,0.30), inset 0 0 26px rgba(95,255,224,0.04);
-    }
-    .ranking-kicker {
-        color: #AFC3E8;
-        font-size: 0.86rem;
-        font-weight: 900;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        margin-bottom: 8px;
-    }
-    .ranking-title {
-        color: #F8FBFF;
-        font-size: 3rem;
-        line-height: 1.0;
-        font-weight: 950;
-        letter-spacing: -0.03em;
-        text-shadow: 0 0 18px rgba(95,255,224,0.18);
-        margin-bottom: 10px;
-    }
-    .ranking-subtitle {
-        color: #B7CAE8;
-        font-size: 1rem;
-        font-weight: 650;
-    }
-    .ranking-pill-row {
-        margin-top: 14px;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-    .ranking-pill {
-        display: inline-flex;
-        align-items: center;
-        min-height: 28px;
-        padding: 5px 10px;
-        border-radius: 999px;
-        background: rgba(95,255,224,0.10);
-        color: #BFFFF4;
-        border: 1px solid rgba(95,255,224,0.20);
-        font-size: 0.74rem;
-        font-weight: 850;
-        letter-spacing: 0.03em;
-        text-transform: uppercase;
-    }
-    .ranking-panel {
-        background: rgba(16, 22, 43, 0.84);
-        border: 1px solid rgba(255,255,255,0.08);
-        border-radius: 22px;
-        padding: 16px 16px 10px 16px;
-        margin-bottom: 18px;
-        box-shadow: 0 14px 44px rgba(0,0,0,0.23);
-    }
-    .ranking-panel-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding-bottom: 10px;
-        margin-bottom: 6px;
-        border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
-    .ranking-panel-title {
-        color: #5FFFE0;
-        font-size: 1.00rem;
-        font-weight: 950;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-    }
-    .ranking-panel-context {
-        color: #8EA2C6;
-        font-size: 0.74rem;
-        font-weight: 800;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-    }
-    .ranking-row {
-        display: grid;
-        grid-template-columns: 38px minmax(0, 1fr) 70px;
-        align-items: center;
-        gap: 12px;
-        padding: 10px 0;
-        border-bottom: 1px solid rgba(255,255,255,0.055);
-    }
-    .ranking-row:last-child {border-bottom: 0;}
-    .ranking-rank {
-        color: #B7CAE8;
-        font-size: 0.95rem;
-        font-weight: 950;
-        text-align: center;
-    }
-    .ranking-player {
-        min-width: 0;
-    }
-    .ranking-player-name {
-        color: #F6F7FB;
-        font-size: 1.00rem;
-        font-weight: 950;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-    .ranking-player-meta {
-        color: #8EA2C6;
-        font-size: 0.78rem;
-        font-weight: 700;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        margin-top: 2px;
-    }
-    .ranking-value {
-        color: #F6F7FB;
-        font-size: 1.00rem;
-        font-weight: 950;
-        text-align: right;
-        font-variant-numeric: tabular-nums;
-    }
-    .ranking-pct {
-        display: inline-flex;
-        margin-top: 4px;
-        min-width: 34px;
-        height: 22px;
-        border-radius: 999px;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.74rem;
-        font-weight: 950;
-        background: rgba(95,255,224,0.10);
-        border: 1px solid rgba(95,255,224,0.22);
-    }
-    .ranking-empty {
-        color: #8EA2C6;
-        font-size: 0.92rem;
-        padding: 12px 0;
-    }
-    
-    .ranking-table-wrap {
-        width: 100%;
-        overflow-x: auto;
-        border: 1px solid rgba(95,255,224,0.18);
-        border-radius: 18px;
-        background: rgba(10,16,36,0.78);
-        box-shadow: 0 14px 44px rgba(0,0,0,0.22);
-        margin: 0.4rem 0 1rem 0;
-    }
-    .ranking-table {
-        width: 100%;
-        border-collapse: collapse;
-        min-width: 980px;
-        color: #F6F7FB;
-        font-size: 0.86rem;
-    }
-    .ranking-table thead th {
-        background: #10162B;
-        color: #AFC3E8;
-        text-align: left;
-        padding: 11px 10px;
-        font-size: 0.74rem;
-        font-weight: 950;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        border-bottom: 1px solid rgba(95,255,224,0.18);
-    }
-    .ranking-table tbody td {
-        padding: 10px 10px;
-        border-bottom: 1px solid rgba(255,255,255,0.055);
-        background: rgba(16,22,43,0.72);
-    }
-    .ranking-table tbody tr:nth-child(even) td { background: rgba(12,18,38,0.78); }
-    .ranking-table tbody tr:hover td { background: rgba(95,255,224,0.075); }
-    .ranking-table .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 850; }
-    .ranking-table-player { font-weight: 950; color: #F6F7FB; white-space: nowrap; }
-    .ranking-score-pill {
-        display:inline-flex;
-        min-width:38px;
-        height:24px;
-        border-radius:999px;
-        align-items:center;
-        justify-content:center;
-        padding:0 8px;
-        background:rgba(95,255,224,0.08);
-        border:1px solid rgba(95,255,224,0.16);
-        font-weight:950;
-    }
-
-</style>
-    """,
-    unsafe_allow_html=True,
-)
-
-
 st.markdown('<div class="fm-title">RANKING</div>', unsafe_allow_html=True)
 st.markdown(
     '<div class="fm-subtitle">Top 5 per metrica · giocatori di movimento e portieri · raw o possession-adjusted</div>',
@@ -509,15 +307,14 @@ page_title = "Goalkeeper Rankings" if is_gk else f"{html.escape(metric_family)} 
 st.markdown(
     f"""
     <div class="ranking-hero">
-      <div class="ranking-kicker">{'Goalkeeper ranking overview' if is_gk else 'Ranking overview'}</div>
       <div class="ranking-title">{html.escape(metric_family)} Rankings</div>
       <div class="ranking-subtitle">{html.escape(scope_label)} · {html.escape(str(season))} · {html.escape(role_label)} · min {min_minutes} minutes · {html.escape(mode)}</div>
       <div class="ranking-pill-row">
         <span class="ranking-pill">{html.escape(dataset_type)}</span>
-        <span class="ranking-pill">Pool n = {len(pool)}</span>
-        <span class="ranking-pill">Reference n = {len(reference_df)}</span>
-        <span class="ranking-pill">Top 5 visible</span>
-        <span class="ranking-pill">Expand for top 25</span>
+        <span class="ranking-pill">{len(pool)} giocatori</span>
+        <span class="ranking-pill">Campione di riferimento: {len(reference_df)}</span>
+        <span class="ranking-pill">Primi 5</span>
+        <span class="ranking-pill">Apri per vedere i primi 25</span>
       </div>
     </div>
     """,
@@ -550,7 +347,7 @@ def render_dark_table(df: pd.DataFrame, score_cols: set[str] | None = None) -> s
                 try:
                     color = pct_color(float(value))
                 except Exception:
-                    color = '#8EA2C6'
+                    color = '#303030'
                 parts.append(f'<td class="{cls}"><span class="ranking-score-pill" style="color:{color};">{html.escape(txt)}</span></td>')
             elif col == 'Player':
                 parts.append(f'<td class="ranking-table-player">{html.escape(txt)}</td>')
@@ -560,7 +357,7 @@ def render_dark_table(df: pd.DataFrame, score_cols: set[str] | None = None) -> s
     parts.append('</tbody></table></div>')
     return ''.join(parts)
 
-def render_ranking_panel(title: str, table: pd.DataFrame, fmt: str, color: str = "#5FFFE0", *, is_gk_panel: bool = False) -> None:
+def render_ranking_panel(title: str, table: pd.DataFrame, fmt: str, color: str = "#2185B2", *, is_gk_panel: bool = False) -> None:
     safe_title = html.escape(title)
     panel_html = (
         f'<div class="ranking-panel" style="border-color:{color}38;">'
@@ -581,7 +378,7 @@ def render_ranking_panel(title: str, table: pd.DataFrame, fmt: str, color: str =
 
             pct = row.get("_pct", np.nan)
             pct_txt = "—" if pd.isna(pct) or math.isnan(float(pct)) else f"{float(pct):.0f}"
-            pct_col = pct_color(float(pct)) if not pd.isna(pct) else "#8EA2C6"
+            pct_col = pct_color(float(pct)) if not pd.isna(pct) else "#303030"
             position = "GK" if is_gk_panel else safe_text(row.get("Position"))
             meta = (
                 f"{fmt_intish(row.get('Age'))}, {position}, "
@@ -628,9 +425,9 @@ else:
 ranking_items: list[tuple[str, pd.DataFrame, str, str]] = []
 
 if is_gk and metric_family == "Overview":
-    ranking_items.append(("GK Overall", rank_gk_overall(pool, reference_df, mode), "overall", "#5FFFE0"))
+    ranking_items.append(("GK Overall", rank_gk_overall(pool, reference_df, mode), "overall", "#2185B2"))
 elif (not is_gk) and role_filter != "All positions" and metric_family == "Overview":
-    ranking_items.append(("Overall role fit", rank_outfield_overall(pool, reference_df, role_filter, mode), "overall", "#5FFFE0"))
+    ranking_items.append(("Overall role fit", rank_outfield_overall(pool, reference_df, role_filter, mode), "overall", "#2185B2"))
 
 for metric in metrics_to_render:
     key = metric_key(metric)
@@ -641,7 +438,7 @@ for metric in metrics_to_render:
             metric_label(metric),
             rank_metric(pool, reference_df, metric, mode, is_gk=is_gk),
             metric_format(metric),
-            "#5FFFE0",
+            "#2185B2",
         )
     )
 

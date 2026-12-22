@@ -26,216 +26,6 @@ from src.ui import inject_css, light_plotly_figure, pct_color
 st.set_page_config(page_title="League Style Lab", page_icon="🌍", layout="wide")
 inject_css()
 
-st.markdown(
-    """
-<style>
-.league-hero {
-    border: 1px solid rgba(95,255,224,0.20);
-    background: radial-gradient(circle at top left, rgba(95,255,224,0.12), transparent 35%),
-                linear-gradient(115deg, rgba(16,22,43,0.90), rgba(33,21,60,0.70));
-    border-radius: 26px;
-    padding: 30px 32px;
-    margin: 0.8rem 0 1.4rem 0;
-    box-shadow: 0 18px 62px rgba(0,0,0,0.30), inset 0 0 26px rgba(95,255,224,0.04);
-}
-.league-kicker {
-    color: #5FFFE0;
-    font-size: 0.82rem;
-    font-weight: 950;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-}
-.league-title {
-    color: #F8FBFF;
-    font-size: 3.2rem;
-    line-height: 1.0;
-    font-weight: 950;
-    letter-spacing: -0.04em;
-    text-shadow: 0 0 18px rgba(95,255,224,0.18);
-    margin-bottom: 12px;
-}
-.league-subtitle {
-    color: #B7CAE8;
-    font-size: 1.02rem;
-    line-height: 1.55;
-    max-width: 1120px;
-    font-weight: 650;
-}
-.league-pill-row {display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
-.league-pill {
-    display:inline-flex;align-items:center;min-height:28px;padding:5px 10px;border-radius:999px;
-    background:rgba(95,255,224,0.10);color:#BFFFF4;border:1px solid rgba(95,255,224,0.20);
-    font-size:0.74rem;font-weight:850;letter-spacing:0.03em;text-transform:uppercase;
-}
-.league-section-title {
-    color:#F8FBFF;font-size:1.65rem;font-weight:950;margin:1.8rem 0 0.8rem 0;letter-spacing:-0.02em;
-}
-.league-ranking-panel {
-    background:rgba(16,22,43,0.84);
-    border:1px solid rgba(255,255,255,0.08);
-    border-radius:22px;
-    padding:16px 16px 10px 16px;
-    margin-bottom:18px;
-    box-shadow:0 14px 44px rgba(0,0,0,0.23);
-}
-.league-ranking-header {
-    display:flex;align-items:center;justify-content:space-between;gap:12px;
-    padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.08);
-}
-.league-ranking-title {
-    color:#5FFFE0;font-size:1rem;font-weight:950;letter-spacing:0.08em;text-transform:uppercase;
-}
-.league-ranking-context {
-    color:#8EA2C6;font-size:0.74rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;
-}
-.league-ranking-row {
-    display:grid;grid-template-columns:38px minmax(0,1fr) 62px;
-    align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.055);
-}
-.league-ranking-row:last-child {border-bottom:0;}
-.league-rank {color:#B7CAE8;font-size:0.95rem;font-weight:950;text-align:center;}
-.league-name {color:#F6F7FB;font-size:1rem;font-weight:950;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.league-meta {color:#8EA2C6;font-size:0.78rem;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.league-value {
-    color:#F6F7FB;font-size:1rem;font-weight:950;text-align:right;font-variant-numeric:tabular-nums;
-}
-.league-card {
-    border:1px solid rgba(95,255,224,0.24);
-    background:linear-gradient(135deg, rgba(16,22,43,0.92), rgba(33,21,60,0.72));
-    border-radius:26px;
-    padding:24px 28px 22px 28px;
-    box-shadow:0 18px 80px rgba(0,0,0,0.32), inset 0 0 26px rgba(95,255,224,0.04);
-    margin:1rem 0 1.2rem 0;
-}
-.league-card-topline {display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap;}
-.league-tag {
-    display:inline-flex;align-items:center;padding:5px 10px;border-radius:4px;
-    background:rgba(168,85,247,0.18);border:1px solid rgba(168,85,247,0.35);
-    color:#DCC8FF;font-size:0.76rem;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;
-}
-.league-tag-alt {background:rgba(95,255,224,0.14);border-color:rgba(95,255,224,0.30);color:#A8FFF0;}
-.league-card-name {font-size:3rem;line-height:1;font-weight:950;color:#F8FBFF;margin-bottom:12px;}
-.league-card-meta {color:#B7CAE8;font-size:1rem;margin-bottom:14px;}
-.league-info-grid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:1000px;}
-.league-info-box {
-    background:rgba(18,25,50,0.82);border:1px solid rgba(95,255,224,0.16);border-radius:4px;
-    padding:10px 14px;min-height:68px;display:flex;flex-direction:column;justify-content:center;
-}
-.league-info-label {font-size:0.72rem;color:#8EA2C6;letter-spacing:0.08em;margin-bottom:5px;text-transform:uppercase;}
-.league-info-value {font-size:1.05rem;font-weight:900;color:#F6F7FB;}
-.league-metric-panel {
-    background:rgba(16,22,43,0.84);
-    border:1px solid rgba(255,255,255,0.08);
-    border-radius:22px;
-    padding:16px 16px 12px 16px;
-    margin-bottom:16px;
-    box-shadow:0 14px 44px rgba(0,0,0,0.23);
-}
-.league-metric-header {
-    display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px;
-}
-.league-metric-title {
-    color:#5FFFE0;font-size:1.05rem;font-weight:950;letter-spacing:0.08em;text-transform:uppercase;
-}
-.league-metric-row {
-    display:grid;
-    grid-template-columns:1.40fr 0.60fr 2fr 0.42fr;
-    align-items:center;
-    gap:10px;
-    padding:7px 0;
-    border-bottom:1px solid rgba(255,255,255,0.055);
-}
-.league-metric-row:last-child {border-bottom:0;}
-.league-metric-label {font-size:0.86rem;color:#DDE8FF;}
-.league-metric-value {font-size:0.88rem;color:#FFFFFF;font-weight:850;text-align:right;}
-.league-bar-track {height:9px;border-radius:999px;background:rgba(255,255,255,0.10);overflow:hidden;}
-.league-bar-fill {height:100%;border-radius:999px;box-shadow:0 0 14px currentColor;}
-.league-metric-pct {font-size:0.78rem;font-weight:850;text-align:right;color:#F6F7FB;}
-
-.league-table-wrap {
-    width: 100%;
-    overflow-x: auto;
-    border: 1px solid rgba(95,255,224,0.18);
-    border-radius: 18px;
-    background: rgba(10,16,36,0.78);
-    box-shadow: 0 14px 44px rgba(0,0,0,0.22);
-    margin-bottom: 1.2rem;
-}
-.league-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 1180px;
-    color: #F6F7FB;
-    font-size: 0.86rem;
-}
-.league-table thead th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background: #10162B;
-    color: #AFC3E8;
-    text-align: left;
-    padding: 11px 10px;
-    font-size: 0.74rem;
-    font-weight: 950;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    border-bottom: 1px solid rgba(95,255,224,0.18);
-}
-.league-table tbody td {
-    padding: 10px 10px;
-    border-bottom: 1px solid rgba(255,255,255,0.055);
-    background: rgba(16,22,43,0.72);
-}
-.league-table tbody tr:nth-child(even) td {
-    background: rgba(12,18,38,0.78);
-}
-.league-table tbody tr:hover td {
-    background: rgba(95,255,224,0.075);
-}
-.league-table .num {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    font-weight: 850;
-}
-.league-table .league-cell {
-    font-weight: 900;
-    color: #F6F7FB;
-    white-space: nowrap;
-}
-.league-table .reliability {
-    display: inline-flex;
-    padding: 4px 8px;
-    border-radius: 999px;
-    background: rgba(95,255,224,0.10);
-    border: 1px solid rgba(95,255,224,0.22);
-    color: #BFFFF4;
-    font-size: 0.72rem;
-    font-weight: 900;
-}
-.league-table .score-pill {
-    display:inline-flex;
-    min-width:38px;
-    height:24px;
-    border-radius:999px;
-    align-items:center;
-    justify-content:center;
-    padding:0 8px;
-    background:rgba(95,255,224,0.08);
-    border:1px solid rgba(95,255,224,0.16);
-    font-weight:950;
-}
-
-@media (max-width:1100px) {
-    .league-info-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
-    .league-card-name {font-size:2.3rem;}
-}
-</style>
-    """,
-    unsafe_allow_html=True,
-)
-
 st.markdown('<div class="fm-title">LEAGUE STYLE LAB</div>', unsafe_allow_html=True)
 st.markdown(
     '<div class="fm-subtitle">Overview di tutti i campionati · Team Dataset + xG/xA derivati dai giocatori · indici stilistici 0–100</div>',
@@ -355,7 +145,7 @@ def _dark_table(df: pd.DataFrame, numeric_score_cols: set[str] | None = None) ->
                 try:
                     color = pct_color(float(val))
                 except Exception:
-                    color = "#8EA2C6"
+                    color = "#303030"
                 cell = f'<td class="num"><span class="score-pill" style="color:{color};">{html.escape(txt_val)}</span></td>'
             elif isinstance(val, (int, float, np.integer, np.floating)) and not pd.isna(val):
                 cell = f'<td class="num">{html.escape(txt_val)}</td>'
@@ -484,7 +274,7 @@ for i, (family, metrics) in enumerate(CARD_GROUPS.items()):
             continue
         val = league_row.get(metric_name)
         pct = metric_pct(league_row, metric_name)
-        color = pct_color(pct) if not pd.isna(pct) else "#8EA2C6"
+        color = pct_color(pct) if not pd.isna(pct) else "#303030"
         parts.append('<div class="league-metric-row">')
         parts.append(f'<div class="league-metric-label">{html.escape(metric_name)}</div>')
         parts.append(f'<div class="league-metric-value">{html.escape(value_text(metric_name, val))}</div>')
@@ -541,7 +331,7 @@ fig.add_trace(
         marker=dict(
             size=np.clip(base_df["Teams"].astype(float) * 2.1, 14, 42),
             color="rgba(16,22,43,0.84)",
-            line=dict(color="#5FFFE0", width=2.2),
+            line=dict(color="#2185B2", width=2.2),
             opacity=0.88,
         ),
         name="Leagues",
@@ -560,7 +350,7 @@ if not selected_df.empty:
             hovertemplate="%{customdata}<extra></extra>",
             marker=dict(
                 size=np.clip(selected_df["Teams"].astype(float) * 2.6, 26, 54),
-                color="#5FFFE0",
+                color="#2185B2",
                 line=dict(color="#070A18", width=3.2),
                 opacity=1.0,
             ),
@@ -574,8 +364,8 @@ fig.update_layout(
     height=620,
     paper_bgcolor="rgba(0,0,0,0)",
     plot_bgcolor="rgba(10,16,36,0.45)",
-    font=dict(color="#F6F7FB"),
-    legend=dict(font=dict(color="#DDE8FF")),
+    font=dict(color="#303030"),
+    legend=dict(font=dict(color="#303030")),
     margin=dict(l=30, r=30, t=40, b=40),
     xaxis=dict(
         title=x_var,

@@ -22,18 +22,14 @@ from src.export_utils import render_export_png_button
 st.set_page_config(page_title="Player Card", page_icon="⚽", layout="wide")
 inject_css()
 
-st.markdown('<div class="fm-title">PLAYER CARD</div>', unsafe_allow_html=True)
-st.markdown(
-    '<div class="fm-subtitle">Valori grezzi o possession-adjusted · barre e radar in percentile · overall pesato per ruolo</div>',
-    unsafe_allow_html=True,
-)
-
-export_left, export_right = st.columns([5.5, 1.2])
-with export_left:
-    st.write("")
-with export_right:
+heading, download = st.columns([4, 1], vertical_alignment="center")
+with heading:
+    st.markdown('<div class="fm-title">Scheda giocatore</div>', unsafe_allow_html=True)
+with download:
     render_export_png_button("player_card")
 
+scope_labels = {"Player league": "Campionato del giocatore", "Big Five": "Big Five",
+                "All leagues": "Tutti i campionati", "Custom leagues": "Campionati personalizzati"}
 
 df = load_players_enriched()
 
@@ -74,12 +70,12 @@ with st.sidebar:
 
     reference_scope = st.selectbox(
         "Gruppo di confronto",
-        ["Player league", "Big Five", "All leagues", "Custom leagues"],
+        list(scope_labels), format_func=scope_labels.get,
         index=0,
     )
 
     custom_leagues: list[str] = []
-    if reference_scope == "Campionati personalizzati":
+    if reference_scope == "Custom leagues":
         custom_leagues = st.multiselect(
             "Seleziona campionati",
             available_leagues(season_df),
@@ -101,6 +97,10 @@ with st.sidebar:
     min_minutes = int(st.session_state["min_minutes_ref"])
     with value_col:
         st.markdown(f'<div class="minute-stepper-value">{min_minutes}</div>', unsafe_allow_html=True)
+
+    if reference_scope == "Custom leagues" and not custom_leagues:
+        st.info("Seleziona almeno un campionato.")
+        st.stop()
 
     mode_label = st.selectbox("Valori delle metriche", ["Grezzi", "Corretti per possesso"], index=0)
     mode = {"Grezzi": "Raw", "Corretti per possesso": "Possession-adjusted"}[mode_label]
@@ -136,17 +136,17 @@ def fmt_text(value, fallback="—"):
 
 
 role_label_map = {
-    "CB": "CENTRE BACK",
-    "FB": "FULL BACK",
-    "MF": "MIDFIELDER",
-    "AM": "ATTACKING MID",
-    "W": "WINGER",
-    "FW": "FORWARD",
+    "CB": "Difensore centrale",
+    "FB": "Terzino",
+    "MF": "Centrocampista",
+    "AM": "Trequartista",
+    "W": "Ala",
+    "FW": "Attaccante",
 }
 
 nation = fmt_text(player.get("Nationality"))
 club = fmt_text(player.get("Team"))
-age = fmt_intish(player.get("Age"), " yrs")
+age = fmt_intish(player.get("Age"), " anni")
 height = fmt_intish(player.get("Height"), " cm")
 minutes_txt = fmt_intish(player.get("Minutes played"))
 season_tag = fmt_text(player.get("Season"))
@@ -154,12 +154,10 @@ player_pos = fmt_text(player.get("Position"))
 possession = player.get("Ball possession, %")
 possession_txt = "—" if pd.isna(possession) else f"{float(possession)*100:.1f}%"
 cluster_id = fmt_text(player.get("style_cluster_id"), "—")
-cluster_name = fmt_text(player.get("style_cluster_name"), "Unclustered")
+cluster_name = fmt_text(player.get("style_cluster_name"), "Non classificato")
 cluster_short = fmt_text(player.get("style_cluster_short_label"), cluster_name)
-if cluster_short == "Unclustered" and cluster_id not in {"—", "nan", "None"}:
+if cluster_short == "Non classificato" and cluster_id not in {"—", "nan", "None"}:
     cluster_short = cluster_id
-cluster_conf = player.get("style_cluster_confidence")
-cluster_conf_txt = "—" if pd.isna(cluster_conf) else f"{float(cluster_conf):.0f}%"
 
 # Header
 left, right = st.columns([5, 1.15], vertical_alignment="center")
@@ -168,20 +166,19 @@ with left:
         f"""
         <div class="hero-card hero-card-large">
           <div class="hero-topline">
-            <span class="hero-tag">{role_label_map.get(compare_role, compare_role)}</span>
+            <span class="hero-tag">{role_label_map.get(default_role, default_role)}</span>
             <span class="hero-tag hero-tag-alt">{season_tag}</span>
           </div>
           <div class="hero-name hero-name-large">{fmt_text(player.get('Player'))}</div>
           <div class="hero-meta hero-meta-upper">{club} · {fmt_text(player.get('League'))} · Posizione: {player_pos}</div>
           <div class="hero-info-grid">
-            <div class="hero-info-box"><span class="hero-info-label">NATION</span><span class="hero-info-value">{nation}</span></div>
-            <div class="hero-info-box"><span class="hero-info-label">CLUB</span><span class="hero-info-value">{club}</span></div>
-            <div class="hero-info-box"><span class="hero-info-label">AGE</span><span class="hero-info-value">{age}</span></div>
-            <div class="hero-info-box"><span class="hero-info-label">HEIGHT</span><span class="hero-info-value">{height}</span></div>
-            <div class="hero-info-box"><span class="hero-info-label">MINUTES</span><span class="hero-info-value">{minutes_txt}</span></div>
-            <div class="hero-info-box"><span class="hero-info-label">ARCHETYPE</span><span class="hero-info-value">{cluster_short}</span></div>
+            <div class="hero-info-box"><span class="hero-info-label">Nazionalità</span><span class="hero-info-value">{nation}</span></div>
+            <div class="hero-info-box"><span class="hero-info-label">Età</span><span class="hero-info-value">{age}</span></div>
+            <div class="hero-info-box"><span class="hero-info-label">Altezza</span><span class="hero-info-value">{height}</span></div>
+            <div class="hero-info-box"><span class="hero-info-label">Minuti</span><span class="hero-info-value">{minutes_txt}</span></div>
+            <div class="hero-info-box"><span class="hero-info-label">Stile</span><span class="hero-info-value">{cluster_short}</span></div>
           </div>
-          <div class="hero-context-line">Confronto: {compare_role} · {reference_scope} · {len(reference_df)} giocatori · {mode_label} · possesso squadra {possession_txt} · cluster {cluster_short} ({cluster_conf_txt} affidabilità)</div>
+          <div class="hero-context-line">Percentili su {len(reference_df)} giocatori · {compare_role} · {scope_labels[reference_scope]} · almeno {min_minutes} min<br>Valori {mode_label.lower()} · Possesso squadra {possession_txt}</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -193,7 +190,7 @@ with right:
         <div class="overall-badge">
           <div class="overall-inner">
             <div class="overall-value">{ov_text}</div>
-            <div class="overall-label">OVERALL</div>
+            <div class="overall-label">Punteggio</div>
           </div>
         </div>
         """,
@@ -202,22 +199,22 @@ with right:
 
 if len(reference_df) < 20:
     st.warning(
-        f"Reference group piccolo: {len(reference_df)} giocatori. I percentili potrebbero essere instabili. "
-        "Abbassa i minuti minimi o amplia il perimetro campionati."
+        f"Campione ridotto: {len(reference_df)} giocatori. I percentili potrebbero essere instabili. "
+        "Abbassa i minuti minimi o amplia il gruppo di confronto."
     )
 
-# Metric families
-st.markdown("### Metric families")
+# Statistiche
+st.markdown("### Statistiche")
 cols = st.columns(2)
 for idx, (group_name, group) in enumerate(CARD_GROUPS.items()):
     group_score = scores.get(group_name, np.nan)
     group_score_txt = "—" if pd.isna(group_score) else f"{group_score:.0f}"
-    group_color = group.get("color", "#5FFFE0")
+    group_color = group.get("color", "#2185B2")
     html = f"""
     <div class="metric-panel">
       <div class="metric-group-header">
         <div class="metric-group-title" style="color:{group_color};">
-          <span>{group.get('icon', '•')}</span><span>{group_name}</span>
+          <span>{group_name}</span>
         </div>
         <div class="group-score-badge" style="color:{pct_color(group_score)}; border-color:{group_color}55;">{group_score_txt}</div>
       </div>
@@ -234,7 +231,7 @@ for idx, (group_name, group) in enumerate(CARD_GROUPS.items()):
         st.markdown(html, unsafe_allow_html=True)
 
 # Radar section
-st.markdown("### Role radar")
+st.markdown("### Profilo per ruolo")
 axes = RADAR_AXES.get(compare_role, [])
 if axes:
     labels = [axis["axis"] for axis in axes]
@@ -243,9 +240,9 @@ if axes:
 
     r1, r2 = st.columns(2)
     with r1:
-        st.plotly_chart(light_plotly_figure(radar_figure(labels, style_values, "Playing Style · volume percentiles")), use_container_width=True)
+        st.plotly_chart(light_plotly_figure(radar_figure(labels, style_values, "Stile di gioco")), use_container_width=True)
     with r2:
-        st.plotly_chart(light_plotly_figure(radar_figure(labels, perf_values, "Performance · execution percentiles")), use_container_width=True)
+        st.plotly_chart(light_plotly_figure(radar_figure(labels, perf_values, "Efficacia")), use_container_width=True)
 else:
     st.info("Radar non definito per questo ruolo.")
 
