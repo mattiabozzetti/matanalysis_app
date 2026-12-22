@@ -44,7 +44,8 @@ def render_export_png_button(filename_stem: str = "scouting_page") -> None:
           const body = doc.body;
           const app = doc.querySelector(".stApp") || doc.querySelector("[data-testid='stAppViewContainer']") || body;
           const oldText = btn.innerText;
-          const oldScroll = w.scrollY || root.scrollTop || body.scrollTop || 0;
+          const scrollHost = doc.querySelector("[data-testid='stMain']") || doc.querySelector("[data-testid='stAppViewContainer']") || w;
+          const oldScroll = scrollHost === w ? (w.scrollY || root.scrollTop || body.scrollTop || 0) : scrollHost.scrollTop;
           btn.innerText = "Preparing PDF...";
 
           const hide = [
@@ -58,11 +59,11 @@ def render_export_png_button(filename_stem: str = "scouting_page") -> None:
           const oldVis = hide.map(el => [el, el.style.visibility]);
           try {{
             hide.forEach(el => el.style.visibility = "hidden");
-            w.scrollTo(0, 0);
+            if (scrollHost === w) w.scrollTo(0, 0); else scrollHost.scrollTop = 0;
             await sleep(250);
 
-            const fullWidth = Math.max(root.scrollWidth, body.scrollWidth, app.scrollWidth, root.clientWidth, body.clientWidth);
-            const fullHeight = Math.max(root.scrollHeight, body.scrollHeight, app.scrollHeight, root.clientHeight, body.clientHeight);
+            const fullWidth = Math.max(app.scrollWidth, app.clientWidth);
+            const fullHeight = Math.max(app.scrollHeight, app.clientHeight, doc.querySelector("[data-testid='stMain']")?.scrollHeight || 0);
 
             const canvas = await html2canvas(app, {{
               backgroundColor: "#070A18",
@@ -71,14 +72,13 @@ def render_export_png_button(filename_stem: str = "scouting_page") -> None:
               scale: 2,
               scrollX: 0,
               scrollY: 0,
-              windowWidth: fullWidth,
-              windowHeight: fullHeight,
+              windowWidth: Math.max(fullWidth, root.clientWidth),
+              windowHeight: Math.max(fullHeight, root.clientHeight),
               width: fullWidth,
               height: fullHeight,
               logging: false
             }});
 
-            const image = canvas.toDataURL("image/jpeg", 0.96);
             const pdfWidth = 595.28;
             const pdfHeight = 841.89;
             const imageWidth = pdfWidth;
@@ -89,15 +89,11 @@ def render_export_png_button(filename_stem: str = "scouting_page") -> None:
             const chunks = [];
             let byteLength = 0;
             const push = value => {{ const b = typeof value === "string" ? enc.encode(value) : value; chunks.push(b); byteLength += b.length; }};
-            const raw = atob(image.split(",")[1]);
-            const jpeg = new Uint8Array(raw.length);
-            for (let i = 0; i < raw.length; i++) jpeg[i] = raw.charCodeAt(i);
-            const pageIds = Array.from({{length: pageCount}}, (_, i) => 5 + i * 2);
-            const contentIds = pageIds.map(id => id + 1);
+            const pageIds = Array.from({{length: pageCount}}, (_, i) => 4 + i * 3);
+            const imageIds = pageIds.map(id => id + 1);
+            const contentIds = pageIds.map(id => id + 2);
             objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
             objects[2] = `<< /Type /Pages /Kids [${{pageIds.map(id => `${{id}} 0 R`).join(" ")}}] /Count ${{pageCount}} >>`;
-            objects[3] = `<< /Type /XObject /Subtype /Image /Width ${{canvas.width}} /Height ${{canvas.height}} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${{jpeg.length}} >>`;
-            objects[4] = null;
             push("%PDF-1.4\\n");
             const offsets = [0];
             const writeObject = (id, body, streamBytes) => {{
@@ -108,11 +104,21 @@ def render_export_png_button(filename_stem: str = "scouting_page") -> None:
             }};
             writeObject(1, objects[1]);
             writeObject(2, objects[2]);
-            writeObject(3, objects[3], jpeg);
             for (let i = 0; i < pageCount; i++) {{
-              writeObject(pageIds[i], `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${{pdfWidth}} ${{pdfHeight}}] /Resources << /XObject << /Im0 3 0 R >> >> /Contents ${{contentIds[i]}} 0 R >>`);
-              const y = pdfHeight * i;
-              const content = `q\\n${{imageWidth}} 0 0 ${{imageHeight}} 0 ${{-y}} cm\\n/Im0 Do\\nQ`;
+              const sourceTop = Math.round(i * pdfHeight / imageWidth * canvas.width);
+              const sourceBottom = Math.min(canvas.height, Math.round((i + 1) * pdfHeight / imageWidth * canvas.width));
+              const sliceHeight = Math.max(1, sourceBottom - sourceTop);
+              const slice = doc.createElement("canvas");
+              slice.width = canvas.width;
+              slice.height = sliceHeight;
+              slice.getContext("2d").drawImage(canvas, 0, sourceTop, canvas.width, sliceHeight, 0, 0, canvas.width, sliceHeight);
+              const raw = atob(slice.toDataURL("image/jpeg", 0.94).split(",")[1]);
+              const jpeg = new Uint8Array(raw.length);
+              for (let j = 0; j < raw.length; j++) jpeg[j] = raw.charCodeAt(j);
+              writeObject(pageIds[i], `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${{pdfWidth}} ${{pdfHeight}}] /Resources << /XObject << /Im0 ${{imageIds[i]}} 0 R >> >> /Contents ${{contentIds[i]}} 0 R >>`);
+              writeObject(imageIds[i], `<< /Type /XObject /Subtype /Image /Width ${{canvas.width}} /Height ${{sliceHeight}} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${{jpeg.length}} >>`, jpeg);
+              const pageImageHeight = sliceHeight * imageWidth / canvas.width;
+              const content = `q\\n${{imageWidth}} 0 0 ${{pageImageHeight}} 0 0 cm\\n/Im0 Do\\nQ`;
               writeObject(contentIds[i], `<< /Length ${{enc.encode(content).length}} >>`, enc.encode(content));
             }}
             const xref = byteLength;
@@ -132,7 +138,7 @@ def render_export_png_button(filename_stem: str = "scouting_page") -> None:
             alert("Export PDF non riuscito.");
           }} finally {{
             oldVis.forEach(([el, visibility]) => el.style.visibility = visibility);
-            w.scrollTo(0, oldScroll);
+            if (scrollHost === w) w.scrollTo(0, oldScroll); else scrollHost.scrollTop = oldScroll;
             btn.innerText = oldText;
           }}
         }});
