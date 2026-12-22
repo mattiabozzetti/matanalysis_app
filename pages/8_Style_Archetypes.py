@@ -3,12 +3,13 @@ from __future__ import annotations
 import html
 from pathlib import Path
 
-import numpy as np
+import textwrap
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from src.ui import inject_css, light_plotly_figure, pct_color
+from src.ui import inject_css, light_plotly_figure
+from src.archetype_notes import NOTES
 from src.competition_utils import is_big_five_mask
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,50 +36,6 @@ def load_archetype_data() -> dict[str, pd.DataFrame]:
         "gk_metrics": _read_csv(PROCESSED / "gk_style_cluster_metric_profiles.csv"),
         "gk_labels": _read_csv(PROCESSED / "gk_style_cluster_labels.csv"),
     }
-
-
-def fmt_num(value, digits=1):
-    if pd.isna(value):
-        return "—"
-    try:
-        return f"{float(value):.{digits}f}"
-    except Exception:
-        return str(value)
-
-
-def dark_table(df: pd.DataFrame, score_cols: set[str] | None = None) -> str:
-    score_cols = score_cols or set()
-    parts = ['<div class="arch-table-wrap"><table class="arch-table">']
-    parts.append("<thead><tr>")
-    for col in df.columns:
-        parts.append(f"<th>{html.escape(str(col))}</th>")
-    parts.append("</tr></thead><tbody>")
-    for _, row in df.iterrows():
-        parts.append("<tr>")
-        for col in df.columns:
-            val = row[col]
-            if pd.isna(val):
-                txt = "—"
-            elif isinstance(val, (int, np.integer)):
-                txt = str(int(val))
-            elif isinstance(val, (float, np.floating)):
-                txt = f"{float(val):.2f}" if abs(float(val)) < 10 and col not in {"n_players"} else f"{float(val):.1f}"
-            else:
-                txt = str(val)
-            if col in score_cols:
-                try:
-                    color = pct_color(float(val))
-                except Exception:
-                    color = "#303030"
-                cell = f'<td class="num"><span class="arch-score-pill" style="color:{color};">{html.escape(txt)}</span></td>'
-            elif isinstance(val, (int, float, np.integer, np.floating)) and not pd.isna(val):
-                cell = f'<td class="num">{html.escape(txt)}</td>'
-            else:
-                cell = f'<td>{html.escape(txt)}</td>'
-            parts.append(cell)
-        parts.append("</tr>")
-    parts.append("</tbody></table></div>")
-    return "".join(parts)
 
 
 def apply_cluster_labels(profile_df: pd.DataFrame, labels_df: pd.DataFrame) -> pd.DataFrame:
@@ -126,144 +83,120 @@ def apply_cluster_labels(profile_df: pd.DataFrame, labels_df: pd.DataFrame) -> p
     return out
 
 
-def representative_players_text(player_df: pd.DataFrame, cluster_id: str, max_players: int = 8) -> tuple[str, bool]:
-    """Representative players prioritising Big Five leagues for immediate interpretability."""
-    if player_df.empty or "style_cluster_id" not in player_df.columns:
-        return "", False
-    sub = player_df[player_df["style_cluster_id"].astype(str).eq(str(cluster_id))].copy()
-    if sub.empty:
-        return "", False
-    big = sub.loc[is_big_five_mask(sub)].copy() if {"League", "Nation"}.issubset(sub.columns) else pd.DataFrame()
-    used_big_five = not big.empty
-    if used_big_five:
-        sub = big
-    sub["_sort_conf"] = pd.to_numeric(sub.get("style_cluster_confidence", -1), errors="coerce").fillna(-1) if "style_cluster_confidence" in sub.columns else -1
-    sub["_sort_min"] = pd.to_numeric(sub.get("Minutes played", 0), errors="coerce").fillna(0) if "Minutes played" in sub.columns else 0
-    sub = sub.sort_values(["_sort_conf", "_sort_min"], ascending=[False, False]).head(max_players)
-    names = []
-    for _, row in sub.iterrows():
-        player = str(row.get("Player", "Unknown"))
-        team = str(row.get("Team", ""))
-        league = str(row.get("League", "")) if "League" in row.index and pd.notna(row.get("League")) else ""
-        names.append(f"{player} ({team}, {league})" if league else f"{player} ({team})")
-    return " | ".join(names), used_big_five
+ID = "style_cluster_id"
+ROLES = {"CB": "Difensori centrali", "FB": "Terzini", "MF": "Centrocampisti",
+         "AM": "Trequartisti", "W": "Ali", "FW": "Attaccanti", "GK": "Portieri"}
 
 
-def cluster_cards(profile_df: pd.DataFrame, player_df: pd.DataFrame) -> None:
-    cols = st.columns(3)
-    for i, (_, row) in enumerate(profile_df.iterrows()):
-        desc = row.get("style_cluster_description") or row.get("description") or ""
-        reps, reps_big_five = representative_players_text(player_df, str(row.get("style_cluster_id", "")))
-        if not reps:
-            reps = str(row.get("representative_players", ""))
-            reps_big_five = False
-        rep_label = "Representative players · Big Five" if reps_big_five else "Representative players"
-        parts = []
-        parts.append('<div class="arch-card">')
-        parts.append('<div class="arch-card-head">')
-        parts.append('<div>')
-        parts.append(f'<div class="arch-id">{html.escape(str(row.get("style_cluster_id", "")))}</div>')
-        parts.append(f'<div class="arch-name">{html.escape(str(row.get("style_cluster_name", "Unlabeled")))}</div>')
-        parts.append('</div>')
-        parts.append('<div>')
-        parts.append(f'<div class="arch-count">{int(row.get("n_players", 0)) if pd.notna(row.get("n_players", np.nan)) else "—"}</div>')
-        parts.append('<div class="arch-count-label">players</div>')
-        parts.append('</div>')
-        parts.append('</div>')
-        parts.append(f'<div class="arch-desc">{html.escape(str(desc))}</div>')
-        parts.append('<div class="arch-mini-label">Distinctive high</div>')
-        parts.append(f'<div class="arch-mini-text">{html.escape(str(row.get("distinctive_high", "—")))}</div>')
-        parts.append('<div class="arch-mini-label">Distinctive low</div>')
-        parts.append(f'<div class="arch-mini-text">{html.escape(str(row.get("distinctive_low", "—")))}</div>')
-        if reps:
-            parts.append(f'<div class="arch-mini-label">{html.escape(rep_label)}</div>')
-            parts.append(f'<div class="arch-mini-text">{html.escape(reps)}</div>')
-        parts.append('</div>')
-        with cols[i % 3]:
-            st.markdown("".join(parts), unsafe_allow_html=True)
+def differences(metrics, selected, names):
+    focus = metrics[metrics[ID].eq(selected)].dropna(subset=["z_difference"])
+    order = focus.set_index("metric").z_difference.abs().nlargest(7).index[::-1]
+    if order.empty:
+        st.info("Scarti dal ruolo non disponibili.")
+        return
+    fig = light_plotly_figure(go.Figure())
+    sample = metrics[metrics.metric.isin(order)].dropna(subset=["z_difference"])
+    for active, group in sample.groupby(sample[ID].eq(selected)):
+        fig.add_scatter(
+            x=group.z_difference, y=order.get_indexer(group.metric), mode="markers",
+            marker=dict(size=11 if active else 7, color="#2185B2" if active else "#BCCBD3"),
+            text=group[ID].map(names), customdata=group[["cluster_median", "role_median"]],
+            hovertemplate="%{text}<br>Profilo %{customdata[0]:.2f} · Ruolo %{customdata[1]:.2f}<br>Scarto %{x:+.2f} σ<extra></extra>",
+        )
+    fig.add_vline(x=0, line_dash="dot", line_color="#758994", line_width=1)
+    limit = max(1, sample.z_difference.abs().max()*1.1)
+    fig.update_xaxes(range=[-limit,limit], zeroline=False, title="Scarto dalla mediana del ruolo (σ)")
+    fig.update_yaxes(tickvals=list(range(len(order))), ticktext=["<br>".join(textwrap.wrap(m, 22)) for m in order],
+                     automargin=True, tickfont_size=11, zeroline=False)
+    draw(fig)
+
+
+def draw(fig):
+    fig.update_layout(height=390, showlegend=False, margin=dict(t=12,b=45,l=10,r=15),
+                      hoverlabel=dict(bgcolor="white",font_color="#303030"))
+    st.plotly_chart(fig, theme=None, use_container_width=True, config={"displayModeBar": False})
+
+
+def style_map(players, selected, names):
+    coords = ["style_cluster_x", "style_cluster_y"]
+    if not set(coords).issubset(players.columns) or players.dropna(subset=coords).empty:
+        st.info("Coordinate non disponibili.")
+        return
+    fig = light_plotly_figure(go.Figure())
+    points = players.dropna(subset=coords)
+    for active, group in points.groupby(points[ID].eq(selected)):
+        fig.add_trace(go.Scattergl(
+            x=group[coords[0]], y=group[coords[1]], mode="markers",
+            marker=dict(size=5 if active else 4, color="#2185B2" if active else "#9DAEB9",
+                        opacity=.62 if active else .26),
+            customdata=group[["Player","Team","Season"]], text=group[ID].map(names),
+            hovertemplate="%{customdata[0]} · %{customdata[1]}<br>%{customdata[2]} · %{text}<extra></extra>",
+        ))
+    fig.update_xaxes(showticklabels=False, zeroline=False)
+    fig.update_yaxes(showticklabels=False, zeroline=False)
+    draw(fig)
 
 
 data = load_archetype_data()
-
-role_options = ["CB", "FB", "MF", "AM", "W", "FW", "GK"]
-with st.sidebar:
-    st.markdown("### Archetype filters")
-    role = st.selectbox("Role", role_options, index=0)
-
-if role == "GK":
-    profile_df = apply_cluster_labels(data["gk_profiles"].copy(), data["gk_labels"].copy())
-    metric_df = data["gk_metrics"].copy()
-    player_df = data["gk"].copy()
-else:
-    profile_df = apply_cluster_labels(data["profiles"].copy(), data["labels"].copy())
-    metric_df = data["metrics"].copy()
-    player_df = data["players"].copy()
-
-if profile_df.empty or metric_df.empty:
-    st.warning("Cluster files non disponibili. Aggiungi i file clustering in data/processed.")
+st.markdown('<div class="fm-title">Profili di gioco</div>', unsafe_allow_html=True)
+left, right = st.columns([1, 2])
+role = left.selectbox("Ruolo", list(ROLES), format_func=ROLES.get)
+prefix = "gk_" if role == "GK" else ""
+profiles = apply_cluster_labels(data[prefix+"profiles"], data[prefix+"labels"])
+metrics = data[prefix+"metrics"]
+players = data["gk" if prefix else "players"]
+if profiles.empty or metrics.empty or ID not in players:
+    st.warning("Dati dei profili non disponibili.")
     st.stop()
 
-profile_df = profile_df[profile_df["role_bucket"].astype(str).eq(role)].sort_values("style_cluster_id")
-metric_df = metric_df[metric_df["role_bucket"].astype(str).eq(role)]
-if role != "GK" and "Role bucket" in player_df.columns:
-    player_df = player_df[player_df["Role bucket"].astype(str).eq(role)].copy()
-player_df = player_df[player_df["style_cluster_id"].notna()].copy() if "style_cluster_id" in player_df.columns else pd.DataFrame()
+profiles = profiles[profiles.role_bucket.eq(role)].sort_values(ID)
+names = profiles.set_index(ID).style_cluster_name.to_dict()
+if not names:
+    st.info("Nessun profilo disponibile per il ruolo.")
+    st.stop()
+players = players[players[ID].isin(names)]
+metrics = metrics[metrics[ID].isin(names)]
+counts = players[ID].value_counts()
+selected = right.selectbox("Profilo di gioco", list(names), key=f"profile_{role}",
+                           format_func=lambda k: f"{names[k]} · {counts.get(k, 0) / max(len(players), 1):.1%} del ruolo")
+members = players[players[ID].eq(selected)]
+note, question = NOTES.get(selected, ("", ""))
+st.markdown(f'<div class="arch-hero"><div class="arch-title">{html.escape(names[selected])}</div>'
+            f'<div class="arch-subtitle">{html.escape(note)}</div></div>', unsafe_allow_html=True)
+if question:
+    st.markdown(f"**Da osservare in video**  {question}")
+st.caption(f"{len(members)} su {len(players)} osservazioni del ruolo · Tutte le stagioni disponibili. "
+           "Uno stesso giocatore può comparire in più stagioni.")
 
-st.markdown(
-    f"""
-<div class="arch-hero">
-  <div class="arch-kicker">Style Archetypes</div>
-  <div class="arch-title">{html.escape(role)} Archetype Lab</div>
-  <div class="arch-subtitle">
-    I gruppi descrivono come giocano i calciatori dello stesso ruolo.
-  </div>
-  <div class="arch-pill-row">
-    <span class="arch-pill">Role: {html.escape(role)}</span>
-    <span class="arch-pill">Clusters: {len(profile_df)}</span>
-    <span class="arch-pill">Clustered players: {len(player_df)}</span>
-  </div>
-</div>
-""",
-    unsafe_allow_html=True,
-)
+a, b = st.columns(2)
+with a:
+    st.markdown("### Tratti distintivi")
+    st.caption("In azzurro il profilo scelto, in grigio gli altri profili. La linea indica la mediana del ruolo.")
+    differences(metrics, selected, names)
+with b:
+    st.markdown("### Mappa degli stili")
+    st.caption("Ogni punto rappresenta un giocatore in una stagione. La vicinanza suggerisce abitudini di gioco simili.")
+    style_map(players, selected, names)
 
-st.markdown('<div class="arch-section-title">Profili di gioco</div>', unsafe_allow_html=True)
-cluster_cards(profile_df, player_df)
+with st.expander("Confronta tutte le metriche"):
+    st.caption("Lo scarto è la differenza tra le mediane divisa per la deviazione standard del ruolo. "
+               "La copertura indica la quota di osservazioni del profilo con dati disponibili.")
+    detail = metrics[metrics[ID].eq(selected)].set_index("metric")[
+        ["cluster_median", "role_median", "z_difference", "coverage"]].copy()
+    detail.columns = ["Profilo", "Ruolo", "Scarto (σ)", "Copertura (%)"]
+    detail["Copertura (%)"] *= 100
+    detail.index.name = "Metrica"
+    st.dataframe(detail.sort_values("Scarto (σ)", key=lambda s:s.abs(), ascending=False).round(2),
+                 use_container_width=True)
 
-cluster_options = profile_df["style_cluster_id"].tolist()
-selected_cluster = st.selectbox("Cluster detail", cluster_options, format_func=lambda x: f"{x} · {profile_df.loc[profile_df['style_cluster_id'].eq(x), 'style_cluster_name'].iloc[0]}")
-
-st.markdown('<div class="arch-section-title">Mappa degli stili</div>', unsafe_allow_html=True)
-if not player_df.empty and {"style_cluster_x", "style_cluster_y"}.issubset(player_df.columns):
-    plot_df = player_df.dropna(subset=["style_cluster_x", "style_cluster_y", "style_cluster_id"]).copy()
-    if len(plot_df) > 6000:
-        plot_df = plot_df.sample(6000, random_state=42)
-    base_df = plot_df[~plot_df["style_cluster_id"].eq(selected_cluster)]
-    sel_df = plot_df[plot_df["style_cluster_id"].eq(selected_cluster)]
-    fig = go.Figure()
-    for cid, sub in base_df.groupby("style_cluster_id"):
-        name = sub.get("style_cluster_name", pd.Series([cid])).iloc[0]
-        fig.add_trace(go.Scatter(
-            x=sub["style_cluster_x"], y=sub["style_cluster_y"], mode="markers",
-            text=(sub["Player"].astype(str) + "<br>" + sub.get("Team", pd.Series("", index=sub.index)).astype(str) + "<br>" + sub.get("League", pd.Series("", index=sub.index)).astype(str)),
-            hovertemplate="%{text}<extra></extra>",
-            marker=dict(size=9, color="rgba(16,22,43,0.65)", line=dict(color="rgba(33,133,178,0.52)", width=1.5), opacity=0.70),
-            name=str(name),
-        ))
-    if not sel_df.empty:
-        fig.add_trace(go.Scatter(
-            x=sel_df["style_cluster_x"], y=sel_df["style_cluster_y"], mode="markers",
-            text=(sel_df["Player"].astype(str) + "<br>" + sel_df.get("Team", pd.Series("", index=sel_df.index)).astype(str) + "<br>" + sel_df.get("League", pd.Series("", index=sel_df.index)).astype(str)),
-            hovertemplate="%{text}<extra></extra>",
-            marker=dict(size=12, color="#2185B2", line=dict(color="#070A18", width=2.3), opacity=0.95),
-            name="Selected cluster",
-        ))
-    fig.update_layout(
-        template="plotly_dark", height=620, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(10,16,36,0.45)",
-        font=dict(color="#303030"), legend=dict(font=dict(color="#303030")), margin=dict(l=30, r=30, t=30, b=30),
-        xaxis=dict(title="Style component 1", gridcolor="rgba(255,255,255,0.10)", zerolinecolor="rgba(255,255,255,0.12)"),
-        yaxis=dict(title="Style component 2", gridcolor="rgba(255,255,255,0.10)", zerolinecolor="rgba(255,255,255,0.12)"),
-    )
-    st.plotly_chart(light_plotly_figure(fig), use_container_width=True)
+st.markdown("### Giocatori rappresentativi")
+if st.checkbox("Solo Big Five"):
+    members = members.loc[is_big_five_mask(members)]
+if members.empty:
+    st.info("Nessun giocatore disponibile per questa selezione.")
 else:
-    st.info("Coordinate cluster non disponibili.")
+    examples = members.sort_values(["style_cluster_confidence","Minutes played"], ascending=False)
+    examples = examples.drop_duplicates(["Player","Team"]).head(10)
+    table = examples[["Player","Team","League","Season","Minutes played"]].copy()
+    table.columns = ["Giocatore","Squadra","Campionato","Stagione","Minuti"]
+    st.dataframe(table, hide_index=True, use_container_width=True)
