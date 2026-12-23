@@ -36,13 +36,20 @@ def profile_scores(pool, role, mode):
     return scores.dropna(axis=1, how="all")
 
 
-def distribution_figure(scores, players, selected, *, standardized=False, thresholds=None):
+def distribution_figure(scores, players, selected, *, standardized=False, thresholds=None,
+                        native_format=None, lower_first=False):
     fig = go.Figure()
+    # Native-unit charts have one axis per metric, including percentage rates.
+    number_format = {"%": ".1%", "0.00": ".2f", "int": ".0f"}.get(native_format, ".1f")
+    hover = "<br>%{y:" + number_format + "}<extra></extra>"
     for i, (name, column) in enumerate(scores.items()):
         values = column.dropna().sort_values()
         if values.empty:
             continue
-        bins = (values / (.1 if standardized else 2.5)).round()
+        width = .1 if standardized else 2.5
+        if native_format:
+            width = (values.max() - values.min()) / 40 or 1
+        bins = (values / width).round()
         groups = values.groupby(bins)
         count = groups.transform("size")
         offset = (groups.cumcount() - (count - 1) / 2) * min(.038, .56 / count.max())
@@ -50,31 +57,34 @@ def distribution_figure(scores, players, selected, *, standardized=False, thresh
             x=i + offset, y=values, mode="markers",
             marker=dict(size=5, color="#8197A6", opacity=.48),
             text=players.loc[values.index],
-            hovertemplate="%{text}<br>%{y:.1f}<extra></extra>",
+            hovertemplate="%{text}" + hover,
         )
         avg = values.mean()
         fig.add_shape(type="line", x0=i-.43, x1=i+.43, y0=avg, y1=avg,
                       line=dict(color="#758994", width=1, dash="dot"))
-        fig.add_annotation(x=i-.43, y=avg, text=f"Media {avg:.1f}", showarrow=False,
+        fig.add_annotation(x=i-.43, y=avg, text=f"Media {avg:{number_format}}", showarrow=False,
                            xanchor="left", yanchor="bottom", bgcolor="white", font=dict(size=11))
         if thresholds and name in thresholds and np.isfinite(thresholds[name]):
             fig.add_shape(type="line", x0=i-.4, x1=i+.4, y0=thresholds[name], y1=thresholds[name],
                           line=dict(color="#2185B2", width=2, dash="dash"))
         value = column.loc[selected]
         if pd.notna(value):
-            rank = 1 + int((values > value).sum())
+            rank = 1 + int((values.lt(value) if lower_first else values.gt(value)).sum())
             fig.add_annotation(x=i+.035, y=value, showarrow=False, xanchor="left",
-                               text=f"<b>{value:.1f}</b><br>{rank}° su {len(values)}",
+                               text=f"<b>{value:{number_format}}</b><br>{rank}° su {len(values)}",
                                align="left", bgcolor="rgba(255,255,255,.92)", font=dict(size=12))
     fig.add_scatter(x=list(range(len(scores.columns))), y=scores.loc[selected],
                     mode="lines+markers", connectgaps=False,
                     line=dict(color="#2185B2", width=1.5),
                     marker=dict(size=14, color="#2185B2", line=dict(width=2, color="white")),
-                    hovertemplate=html.escape(players.loc[selected])+"<br>%{y:.1f}<extra></extra>")
+                    hovertemplate=html.escape(players.loc[selected]) + hover)
     fig = light_plotly_figure(fig)
     fig.update_layout(showlegend=False, height=395, margin=dict(l=40,r=20,t=16,b=55),
                       hoverlabel=dict(bgcolor="white", font_color="#303030"))
-    if standardized:
+    if native_format:
+        fig.update_layout(height=310, margin=dict(l=12, r=16, t=26, b=55))
+        fig.update_yaxes(tickformat=number_format, fixedrange=True, nticks=6)
+    elif standardized:
         fig.update_yaxes(title="Deviazioni standard", rangemode="tozero", fixedrange=True)
     else:
         fig.update_yaxes(range=[-6,106], tickvals=list(range(0,101,20)), fixedrange=True)

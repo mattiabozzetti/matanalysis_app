@@ -314,138 +314,25 @@
 }
 
 /* 4_Ranking */
-.ranking-hero {
-    margin: 1.2rem 0 1.4rem 0;
-    padding: 26px 28px;
-    border: 1px solid var(--line);
+.rank-selection {
+    font-size:.94rem;
+    font-weight:500;
+    padding:3px 10px;
+    border-left:3px solid var(--accent);
 }
-.ranking-kicker {
-    font-size: 0.86rem;
-    margin-bottom: 8px;
+.rank-scroll { overflow-x:auto; margin:4px 0 18px; }
+.rank-list { width:100%; border-collapse:collapse; font-size:.86rem; }
+.rank-list :is(td,th) {
+    padding:9px 10px;
+    text-align:left;
+    border:0;
+    border-bottom:1px solid var(--line);
+    vertical-align:middle;
 }
-.ranking-title {
-    font-size:1.45rem;
-    line-height: 1.0;
-    margin-bottom: 10px;
-}
-.ranking-subtitle {
-    font-size: 1rem;
-}
-.ranking-pill-row {
-    margin-top: 14px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-.ranking-pill {
-    display: inline-flex;
-    align-items: center;
-    min-height: 28px;
-    padding: 5px 10px;
-    border: 1px solid var(--line);
-    font-size: 0.74rem;
-}
-.ranking-panel {
-    border: 1px solid var(--line);
-    padding: 16px 16px 10px 16px;
-    margin-bottom: 18px;
-}
-.ranking-panel-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding-bottom: 10px;
-    margin-bottom: 6px;
-    border-bottom: 1px solid var(--line);
-}
-.ranking-panel-title {
-    font-size: 1.00rem;
-}
-.ranking-panel-context {
-    font-size: 0.74rem;
-}
-.ranking-row {
-    display: grid;
-    grid-template-columns: 38px minmax(0, 1fr) 70px;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--line);
-}
-.ranking-row:last-child {border-bottom: 0;}
-.ranking-rank {
-    font-size: 0.95rem;
-    text-align: center;
-}
-.ranking-player {
-    min-width: 0;
-}
-.ranking-player-name {
-    font-size: 1.00rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-.ranking-player-meta {
-    font-size: 0.78rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin-top: 2px;
-}
-.ranking-value {
-    font-size: 1.00rem;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-}
-.ranking-pct {
-    display: inline-flex;
-    margin-top: 4px;
-    min-width: 34px;
-    height: 22px;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.74rem;
-    border: 1px solid var(--line);
-}
-.ranking-empty {
-    font-size: 0.92rem;
-    padding: 12px 0;
-}
-.ranking-table-wrap {
-    width: 100%;
-    overflow-x: auto;
-    border: 1px solid var(--line);
-    margin: 0.4rem 0 1rem 0;
-}
-.ranking-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 980px;
-    font-size: 0.86rem;
-}
-.ranking-table thead th {
-    text-align: left;
-    padding: 11px 10px;
-    font-size: 0.74rem;
-    border-bottom: 1px solid var(--line);
-}
-.ranking-table tbody td {
-    padding: 10px 10px;
-    border-bottom: 1px solid var(--line);
-}
-.ranking-table .num { text-align: right; font-variant-numeric: tabular-nums;  }
-.ranking-table-player {   white-space: nowrap; }
-.ranking-score-pill {
-    display:inline-flex;
-    min-width:38px;
-    height:24px;
-    align-items:center;
-    justify-content:center;
-    padding:0 8px;
-    border:1px solid var(--line);
-}
+.rank-list th { background:#f5f8fa; font-weight:500; }
+.rank-list :is(td,th):last-child {text-align:right; font-variant-numeric:tabular-nums;}
+.rank-list td:nth-child(2) {font-weight:500;}
+.rank-list .rank-current {background:var(--wash); box-shadow:inset 3px 0 var(--accent);}
 
 /* 5_Similarity */
 .sim-hero {

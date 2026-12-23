@@ -1,14 +1,13 @@
 from __future__ import annotations
 
 import html
-import math
 from typing import Any
 
 import numpy as np
 import pandas as pd
 import streamlit as st
 
-from src.competition_utils import filter_big_five
+from src.competition_utils import is_big_five_mask
 from src.data_loader import player_index, available_leagues, available_seasons, load_players_enriched
 from src.export_utils import render_export_png_button
 from src.gk_data_loader import available_gk_leagues, available_gk_seasons, load_gk_enriched
@@ -23,62 +22,10 @@ from src.scoring import (
     metric_series,
 )
 from src.ranking_distribution import distribution_figure, profile_scores
-from src.ui import inject_css, pct_color
+from src.ui import inject_css
 
-st.set_page_config(page_title="Ranking", page_icon="🏆", layout="wide")
+st.set_page_config(page_title="Ranking", layout="wide")
 inject_css()
-
-
-st.markdown('<div class="fm-title">RANKING</div>', unsafe_allow_html=True)
-st.markdown(
-    '<div class="fm-subtitle">Top 5 per metrica · giocatori di movimento e portieri · raw o possession-adjusted</div>',
-    unsafe_allow_html=True,
-)
-
-export_left, export_right = st.columns([5.5, 1.2])
-with export_left:
-    st.write("")
-with export_right:
-    render_export_png_button("ranking")
-
-
-def safe_text(value: Any, fallback: str = "—") -> str:
-    if pd.isna(value):
-        return fallback
-    return str(value)
-
-
-def fmt_intish(value: Any, suffix: str = "") -> str:
-    if pd.isna(value):
-        return "—"
-    try:
-        return f"{float(value):,.0f}{suffix}".replace(",", ".")
-    except Exception:
-        return f"{value}{suffix}"
-
-
-def metric_label(metric: dict[str, Any] | str) -> str:
-    if isinstance(metric, str):
-        return metric
-    return metric.get("label") or metric.get("column") or metric.get("derived") or "Metric"
-
-
-def metric_key(metric: dict[str, Any] | str) -> str:
-    if isinstance(metric, str):
-        return metric
-    return metric.get("derived") or metric.get("column") or metric.get("label") or "metric"
-
-
-def metric_format(metric: dict[str, Any] | str) -> str:
-    if isinstance(metric, str):
-        return "0.00"
-    return metric.get("fmt", "0.00")
-
-
-def metric_higher_is_better(metric: dict[str, Any] | str) -> bool:
-    if isinstance(metric, str):
-        return True
-    return bool(metric.get("higher_is_better", True))
 
 
 OUTFIELD_OVERVIEW_METRICS: list[dict[str, Any]] = [
@@ -104,307 +51,207 @@ GK_OVERVIEW_METRICS: list[dict[str, Any]] = [
 ]
 
 
-def get_outfield_metrics_for_family(family: str) -> list[dict[str, Any]]:
-    if family == "Overview":
-        return OUTFIELD_OVERVIEW_METRICS
-    return list(CARD_GROUPS.get(family, {}).get("metrics", []))
+def metric_catalog(keeper):
+    groups = GK_CARD_GROUPS if keeper else CARD_GROUPS
+    overview = GK_OVERVIEW_METRICS if keeper else OUTFIELD_OVERVIEW_METRICS
+    families = {"Panoramica": overview, **{k: v["metrics"] for k, v in groups.items()}}
+    metrics, members, keys = {}, {}, {}
+    for family, specs in families.items():
+        members[family] = []
+        for spec in specs:
+            key = spec.get("derived") or spec["column"]
+            if key not in keys:
+                name = spec.get("label", key)
+                if name in metrics:
+                    name = f"{name} ({key})"
+                keys[key] = name
+                metrics[name] = spec
+            members[family].append(keys[key])
+    return metrics, members
 
 
-def get_gk_metrics_for_family(family: str) -> list[dict[str, Any]]:
-    if family == "Overview":
-        return GK_OVERVIEW_METRICS
-    return list(GK_CARD_GROUPS.get(family, {}).get("metrics", []))
-
-
-def make_scope_pool(data: pd.DataFrame, season: str, scope: str, league: str | None, min_minutes: int) -> pd.DataFrame:
-    pool = data[data["Season"].astype(str).eq(str(season))].copy()
-    pool = pool[pd.to_numeric(pool["Minutes played"], errors="coerce").fillna(0) >= min_minutes]
-    if scope == "Single league" and league:
-        pool = pool[pool["League"].astype(str).eq(str(league))]
-    elif scope == "Big Five":
-        pool = filter_big_five(pool)
-    elif scope == "All leagues":
-        pass
-    return pool.reset_index(drop=True)
-
-
-def make_outfield_reference(pool_all_positions: pd.DataFrame, role_filter: str) -> pd.DataFrame:
-    if role_filter == "All positions":
-        return pool_all_positions.copy()
-    return pool_all_positions[pool_all_positions["Role bucket"].astype(str).eq(role_filter)].copy()
-
-
-def rank_metric(
-    pool: pd.DataFrame,
-    metric: dict[str, Any],
-    mode: str,
-    *,
-    is_gk: bool,
-    top_n: int = 25,
-) -> pd.DataFrame:
-    series_fn = gk_metric_series if is_gk else metric_series
-
-    values = series_fn(pool, metric, mode)
-    higher = metric_higher_is_better(metric)
-
-    base_cols = ["Player", "Team", "League", "Season", "Age", "Nationality", "Minutes played"]
-    if not is_gk and "Position" in pool.columns:
-        base_cols.extend(["Position", "Role bucket"])
-    available_cols = [c for c in base_cols if c in pool.columns]
-
-    out = pool[available_cols].copy()
-    out["_value"] = pd.to_numeric(values, errors="coerce")
-    out = out.dropna(subset=["_value"])
-    if out.empty:
-        return out
-
-    # The ranking pool and percentile reference use the same filters.
-    pct = out["_value"].rank(method="max", pct=True) * 100
-    out["_pct"] = (pct if higher else 100 - pct) if len(out) >= 3 else np.nan
-    out = out.sort_values("_value", ascending=not higher).head(top_n).reset_index(drop=True)
-    out.insert(0, "Rank", np.arange(1, len(out) + 1))
-    return out
+def ranking_table(frame, active, selected):
+    rows = []
+    for idx, row in frame.iterrows():
+        css = ' class="rank-current"' if idx == selected else ""
+        player = html.escape(str(row["Player"]))
+        club = html.escape(str(row["Team"]))
+        rows.append(f'<tr{css}><td>{int(row["Pos."])}</td><td>{player}</td><td>{club}</td>'
+                    f'<td>{row["Valore"]}</td></tr>')
+    st.markdown(f'<div class="rank-scroll"><table class="rank-list"><thead><tr><th>#</th>'
+                f'<th colspan="2">{html.escape(active)}</th><th>Valore</th></tr></thead>'
+                f'<tbody>{"".join(rows)}</tbody></table></div>', unsafe_allow_html=True)
 
 
 with st.sidebar:
-    st.markdown("### Ranking filters")
-    dataset_type = st.selectbox("Player type", ["Outfield players", "Goalkeepers"], index=0)
-    is_gk = dataset_type == "Goalkeepers"
+    st.markdown("### Campione")
+    is_gk = st.selectbox("Giocatori", ["Movimento", "Portieri"]) == "Portieri"
+    source = load_gk_enriched() if is_gk else player_index()
+    seasons = available_gk_seasons(source) if is_gk else available_seasons(source)
+    season = st.selectbox("Stagione", seasons)
+    data = source.loc[source.Season.astype(str).eq(str(season))] if is_gk else load_players_enriched(str(season))
+    scope = st.selectbox("Campionati", ["Big Five", "Tutti", "Singolo campionato"])
+    league = None
+    if scope == "Singolo campionato":
+        leagues = available_gk_leagues(data) if is_gk else available_leagues(data)
+        league = st.selectbox("Campionato", leagues)
+    role = "GK" if is_gk else st.selectbox("Ruolo", ["All positions", *ROLE_BUCKETS],
+                                          format_func=lambda r: "Tutti i ruoli" if r == "All positions" else r)
+    minutes = st.number_input("Minuti minimi", 0, 6000, 900, step=100)
+    mode = st.selectbox("Valori delle metriche", ["Possession-adjusted", "Raw"],
+                        format_func=lambda m: "Grezzi" if m == "Raw" else "Corretti per possesso")
 
-    if is_gk:
-        df = load_gk_enriched()
-        seasons = available_gk_seasons(df)
-    else:
-        df = player_index()
-        seasons = available_seasons(df)
+mask = pd.to_numeric(data["Minutes played"], errors="coerce").ge(minutes)
+if scope == "Big Five":
+    mask &= is_big_five_mask(data)
+elif league:
+    mask &= data.League.eq(league)
+if not is_gk and role != "All positions":
+    mask &= data["Role bucket"].eq(role)
+pool = data.loc[mask]
+title, export = st.columns([5, 1.3])
+with title:
+    st.markdown("## Ranking")
+    st.caption(f"{season} · {league or scope} · {'Tutti i ruoli' if role == 'All positions' else role} · "
+               f"{len(pool):,} giocatori · almeno {minutes} minuti")
+with export:
+    render_export_png_button("ranking")
+if pool.empty:
+    st.info("Nessun giocatore disponibile. Riduci i minuti minimi o cambia campionato.")
+    st.stop()
+if len(pool) < 20:
+    st.caption("Campione ridotto. Le posizioni e i percentili possono variare sensibilmente.")
 
-    season = st.selectbox("Season", seasons, index=0)
-
-    if not is_gk:
-        df = load_players_enriched(str(season))
-    season_df = df.loc[df["Season"].astype(str).eq(str(season))] if is_gk else df
-    scope = st.selectbox("Competition scope", ["Single league", "Big Five", "All leagues"], index=1)
-
-    selected_league = None
-    if scope == "Single league":
-        leagues = available_gk_leagues(season_df) if is_gk else available_leagues(season_df)
-        selected_league = st.selectbox("League", leagues, index=0)
-
-    if is_gk:
-        role_filter = "GK"
-        family_options = ["Overview", *list(GK_CARD_GROUPS.keys())]
-        metric_family = st.selectbox("Metric family", family_options, index=0)
-    else:
-        role_options = ["All positions", *list(ROLE_BUCKETS.keys())]
-        role_filter = st.selectbox("Position group", role_options, index=0)
-        family_options = ["Overview", *list(CARD_GROUPS.keys())]
-        metric_family = st.selectbox("Metric family", family_options, index=0)
-
-    mode = st.selectbox("Metric value", ["Raw", "Possession-adjusted"], index=1)
-
-    st.markdown('<div class="control-label">Minimum minutes</div>', unsafe_allow_html=True)
-    if "ranking_min_minutes_ref" not in st.session_state:
-        st.session_state["ranking_min_minutes_ref"] = 900
-
-    minus_col, value_col, plus_col = st.columns([0.9, 1.5, 0.9])
-    with minus_col:
-        if st.button("−", key="ranking_minutes_minus", use_container_width=True):
-            st.session_state["ranking_min_minutes_ref"] = max(0, int(st.session_state["ranking_min_minutes_ref"]) - 100)
-    with plus_col:
-        if st.button("+", key="ranking_minutes_plus", use_container_width=True):
-            st.session_state["ranking_min_minutes_ref"] = min(2500, int(st.session_state["ranking_min_minutes_ref"]) + 100)
-
-    min_minutes = int(st.session_state["ranking_min_minutes_ref"])
-    with value_col:
-        st.markdown(f'<div class="minute-stepper-value">{min_minutes}</div>', unsafe_allow_html=True)
-
-pool_all = make_scope_pool(df, str(season), scope, selected_league, min_minutes)
-
-if is_gk:
-    pool = pool_all.copy()
-    reference_df = pool_all.copy()
+metrics, families = metric_catalog(is_gk)
+series_fn = gk_metric_series if is_gk else metric_series
+formatter = format_gk_metric_value if is_gk else format_metric_value
+labels = pool.Player.astype(str) + " · " + pool.Team.astype(str)
+if labels.duplicated().any():
+    labels += " · " + pool.League.astype(str) + " · " + pool["Minutes played"].astype(str) + " min"
+player_col, view_col = st.columns([1, 1.4])
+selected = player_col.selectbox("Giocatore in evidenza", labels.sort_values().index.tolist(),
+                                format_func=labels.get)
+view = view_col.radio("Confronta", ["Metriche singole", "Famiglie", "Scelta libera"], horizontal=True)
+by_group = view == "Famiglie"
+values = pd.DataFrame(index=pool.index)
+if by_group:
+    values = profile_scores(pool, role, mode)
+    options = list(values)
+    defaults = [m for m in ["Overall", "Progression", "Passing Accuracy", "Duels"] if m in options]
+    defaults = list(dict.fromkeys(defaults + options))[:4]
 else:
-    pool = pool_all.copy()
-    if role_filter != "All positions":
-        pool = pool[pool["Role bucket"].astype(str).eq(role_filter)].copy()
-    reference_df = make_outfield_reference(pool_all, role_filter)
-
-if pool.empty or reference_df.empty:
-    st.warning("Nessun giocatore disponibile con questi filtri.")
+    if view == "Metriche singole":
+        family = st.selectbox("Famiglia di metriche", list(families))
+        requested = families[family]
+    else:
+        requested = list(metrics)
+    options = []
+    for m in requested:
+        spec = metrics[m]
+        key = spec.get("derived") or spec["column"]
+        if key in pool and pool[key].notna().any():
+            options.append(m)
+    defaults = options[:4]
+    if view == "Scelta libera":
+        options.sort()
+if not options:
+    st.info("Nessun valore disponibile per questa selezione.")
     st.stop()
 
-scope_label = selected_league if scope == "Single league" else scope
-role_label = "GK" if is_gk else role_filter
-page_title = "Goalkeeper Rankings" if is_gk else f"{html.escape(metric_family)} Rankings"
+choose, scale_col = st.columns([2.5, 1])
+chosen = choose.multiselect("Dimensioni del grafico", options, default=defaults, max_selections=5)
+scales = ["Punteggio", "Z-score"] if by_group else ["Z-score", "Percentile"]
+if not by_group:
+    scales.append("Valori per metrica")
+scale = scale_col.selectbox("Scala", scales)
+if not chosen:
+    st.info("Seleziona da una a cinque dimensioni.")
+    st.stop()
+if not by_group:
+    for m in (chosen if view == "Scelta libera" else options):
+        values[m] = series_fn(pool, metrics[m], mode)
 
-st.markdown(
-    f"""
-    <div class="ranking-hero">
-      <div class="ranking-title">{html.escape(metric_family)} Rankings</div>
-      <div class="ranking-subtitle">{html.escape(scope_label)} · {html.escape(str(season))} · {html.escape(role_label)} · min {min_minutes} minutes · {html.escape(mode)}</div>
-      <div class="ranking-subtitle">{len(pool)} giocatori</div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
-if len(reference_df) < 20:
-    st.warning(
-        f"Reference group piccolo: {len(reference_df)} giocatori. I percentili potrebbero essere instabili."
-    )
-
-
-def render_dark_table(df: pd.DataFrame, score_cols: set[str] | None = None) -> str:
-    score_cols = score_cols or set()
-    parts = ['<div class="ranking-table-wrap"><table class="ranking-table">']
-    parts.append('<thead><tr>')
-    for col in df.columns:
-        parts.append(f'<th>{html.escape(str(col))}</th>')
-    parts.append('</tr></thead><tbody>')
-    for _, row in df.iterrows():
-        parts.append('<tr>')
-        for col in df.columns:
-            value = row[col]
-            if pd.isna(value):
-                txt = '—'
-            else:
-                txt = str(value)
-            cls = 'num' if col in {'Rank', 'Age', 'Minutes played', 'Value', 'Percentile'} else ''
-            if col in score_cols:
-                try:
-                    color = pct_color(float(value))
-                except Exception:
-                    color = '#303030'
-                parts.append(f'<td class="{cls}"><span class="ranking-score-pill" style="color:{color};">{html.escape(txt)}</span></td>')
-            elif col == 'Player':
-                parts.append(f'<td class="ranking-table-player">{html.escape(txt)}</td>')
-            else:
-                parts.append(f'<td class="{cls}">{html.escape(txt)}</td>')
-        parts.append('</tr>')
-    parts.append('</tbody></table></div>')
-    return ''.join(parts)
-
-def render_ranking_panel(title: str, table: pd.DataFrame, fmt: str, color: str = "#2185B2", *, is_gk_panel: bool = False) -> None:
-    safe_title = html.escape(title)
-    panel_html = (
-        f'<div class="ranking-panel" style="border-color:{color}38;">'
-        f'<div class="ranking-panel-header">'
-        f'<div class="ranking-panel-title" style="color:{color};">{safe_title}</div>'
-        f'<div class="ranking-panel-context">Top 5</div>'
-        f'</div>'
-    )
-
-    if table.empty:
-        panel_html += '<div class="ranking-empty">No data available for this metric.</div>'
-    else:
-        for _, row in table.head(5).iterrows():
-            if fmt == "overall":
-                value = f'{row["_value"]:.0f}'
-            else:
-                value = format_gk_metric_value(row["_value"], fmt) if is_gk_panel else format_metric_value(row["_value"], fmt)
-
-            pct = row.get("_pct", np.nan)
-            pct_txt = "—" if pd.isna(pct) or math.isnan(float(pct)) else f"{float(pct):.0f}"
-            pct_col = pct_color(float(pct)) if not pd.isna(pct) else "#303030"
-            position = "GK" if is_gk_panel else safe_text(row.get("Position"))
-            meta = (
-                f"{fmt_intish(row.get('Age'))}, {position}, "
-                f"{safe_text(row.get('Team'))} · {safe_text(row.get('League'))}"
-            )
-            panel_html += (
-                '<div class="ranking-row">'
-                f'<div class="ranking-rank">{int(row["Rank"])}</div>'
-                '<div class="ranking-player">'
-                f'<div class="ranking-player-name">{html.escape(safe_text(row.get("Player")))}</div>'
-                f'<div class="ranking-player-meta">{html.escape(meta)}</div>'
-                '</div>'
-                '<div class="ranking-value">'
-                f'{html.escape(value)}'
-                f'<div class="ranking-pct" style="color:{pct_col};">{pct_txt}</div>'
-                '</div>'
-                '</div>'
-            )
-
-    panel_html += "</div>"
-    st.markdown(panel_html, unsafe_allow_html=True)
-
-    if not table.empty:
-        with st.expander(f"EXPAND · {title}"):
-            show = table.copy()
-            if fmt == "overall":
-                show["Value"] = show["_value"].apply(lambda v: f"{v:.0f}")
-            else:
-                show["Value"] = show["_value"].apply(
-                    lambda v: format_gk_metric_value(v, fmt) if is_gk_panel else format_metric_value(v, fmt)
-                )
-            show["Percentile"] = show["_pct"].apply(lambda v: "—" if pd.isna(v) else f"{v:.0f}")
-            if "Position" not in show.columns:
-                show["Position"] = "GK"
-            cols = ["Rank", "Player", "Team", "League", "Age", "Position", "Minutes played", "Value", "Percentile"]
-            st.markdown(render_dark_table(show[cols], {"Percentile"}), unsafe_allow_html=True)
+# A single ordering drives the chart, the player's summary and the full ranking.
+direction = pd.Series({m: 1 if by_group or metrics[m].get("higher_is_better", True) else -1 for m in values})
+oriented = values.mul(direction)
+ranks = oriented.rank(method="min", ascending=False)
+pct = oriented.rank(method="max", pct=True) * 100
+pct.loc[:, values.count() < 3] = np.nan
+sd = oriented.std(ddof=0)
+z = (oriented - oriented.mean()).div(sd.where(sd > 1e-12))
+fmt = {m: "0.0" if by_group else metrics[m].get("fmt", "0.00") for m in values}
 
 
-if is_gk:
-    metrics_to_render = get_gk_metrics_for_family(metric_family)
+def display(m, value):
+    if fmt[m] == "%" and pd.notna(value):
+        return f"{value:.1%}"
+    return formatter(value, fmt[m])
+
+
+if scale == "Valori per metrica":
+    st.caption("Ogni metrica ha una scala propria. La linea tratteggiata indica la media del campione.")
+    count = 2 if len(chosen) == 4 else min(len(chosen), 3)
+    columns = st.columns(count)
+    for i, m in enumerate(chosen):
+        with columns[i % len(columns)]:
+            fig = distribution_figure(values[[m]], labels, selected, native_format=fmt[m],
+                                      lower_first=direction[m] < 0)
+            st.plotly_chart(fig, theme=None, use_container_width=True, config={"displayModeBar": False}, key=f"raw_{i}")
 else:
-    metrics_to_render = get_outfield_metrics_for_family(metric_family)
+    chart = {"Punteggio": values, "Percentile": pct, "Z-score": z}[scale][chosen].dropna(axis=1, how="all")
+    if not chart.empty:
+        fig = distribution_figure(chart, labels, selected, standardized=scale == "Z-score")
+        st.plotly_chart(fig, theme=None, use_container_width=True, config={"displayModeBar": False})
+    if len(chart.columns) < len(chosen):
+        st.caption("Scala non disponibile per campione ridotto o variabilità nulla in " +
+                   ", ".join(m for m in chosen if m not in chart))
+    st.caption("Ogni punto rappresenta un giocatore. La linea tratteggiata indica la media. "
+               "Per le metriche in cui è preferibile un valore basso, il segno dello Z-score è invertito.")
 
-ranking_items: list[tuple[str, pd.DataFrame, str, str]] = []
+summary = []
+for m in chosen:
+    r = ranks.at[selected, m]
+    pos = f"{int(r)}° su {values[m].count()}" if pd.notna(r) else "—"
+    summary.append({"Dimensione": m + (" ↓" if direction[m] < 0 else ""), "Valore": display(m, values.at[selected,m]),
+                    "Media": display(m, values[m].mean()), "Posizione": pos,
+                    "Percentile": pct.at[selected,m], "Z-score": z.at[selected,m]})
+st.markdown(f'<div class="rank-selection">{html.escape(labels.at[selected])}</div>', unsafe_allow_html=True)
+st.dataframe(pd.DataFrame(summary).round(2), hide_index=True, use_container_width=True)
+if direction[chosen].lt(0).any():
+    st.caption("↓ Un valore inferiore corrisponde a una posizione migliore.")
 
-profiles = profile_scores(pool, role_filter, mode)
-if not profiles.empty:
-    st.markdown("### Distribuzione dei punteggi")
-    labels = pool["Player"].astype(str) + " · " + pool["Team"].astype(str)
-    player_col, group_col = st.columns([1, 2])
-    with player_col:
-        selected = st.selectbox("Giocatore in evidenza", labels.sort_values().index.tolist(),
-                                format_func=labels.get)
-    with group_col:
-        available = profiles.columns.tolist()
-        preferred = ["Overall", metric_family, "Passing Accuracy", "Duels", *available]
-        defaults = list(dict.fromkeys(n for n in preferred if n in available))[:3]
-        groups = st.multiselect("Punteggi da confrontare", available, default=defaults,
-                                max_selections=3)
-    if groups:
-        st.plotly_chart(distribution_figure(profiles[groups], labels, selected),
-                        use_container_width=True, theme=None, config={"displayModeBar": False})
-        st.caption("Ogni punto rappresenta un giocatore. La linea tratteggiata indica la media. "
-                   "Posizione e totale includono solo i giocatori con un punteggio disponibile.")
-        missing = profiles.loc[selected, groups].isna()
-        if missing.any():
-            st.caption("Punteggio non disponibile per " + ", ".join(missing[missing].index))
-    else:
-        st.caption("Scegli fino a tre punteggi per visualizzare il grafico.")
-    st.markdown("### Classifiche")
-
-if metric_family == "Overview" and "Overall" in profiles:
-    values = profiles["Overall"].dropna().nlargest(25)
-    table = pool.loc[values.index].copy()
-    table["_value"] = table["_pct"] = values
-    table["Rank"] = values.rank(method="min", ascending=False).astype(int)
-    ranking_items.append(("GK Overall" if is_gk else "Overall role fit", table, "overall", "#2185B2"))
-
-for metric in metrics_to_render:
-    key = metric_key(metric)
-    if key not in pool.columns and key not in reference_df.columns:
+st.markdown("### Classifiche")
+layout = st.radio("Formato classifica", ["Classifica completa", "Top 5 per metrica"], horizontal=True,
+                  label_visibility="collapsed")
+if layout == "Classifica completa":
+    active = st.selectbox("Ordina per", list(dict.fromkeys(chosen + list(values))))
+    targets = [active]
+else:
+    targets = list(values)
+    panels = st.columns(2)
+for i, m in enumerate(targets):
+    order = ranks[m].dropna().sort_values(kind="stable").index
+    if order.empty:
         continue
-    ranking_items.append(
-        (
-            metric_label(metric),
-            rank_metric(pool, metric, mode, is_gk=is_gk),
-            metric_format(metric),
-            "#2185B2",
-        )
-    )
-
-if not ranking_items:
-    st.info("Nessuna metrica disponibile per questi filtri.")
-else:
-    panel_cols = st.columns(2)
-    for idx, (title, table, fmt, color) in enumerate(ranking_items):
-        if is_gk and metric_family in GK_CARD_GROUPS:
-            color = GK_CARD_GROUPS[metric_family].get("color", color)
-        elif (not is_gk) and metric_family in CARD_GROUPS:
-            color = CARD_GROUPS[metric_family].get("color", color)
-        with panel_cols[idx % 2]:
-            render_ranking_panel(title, table, fmt, color, is_gk_panel=is_gk)
+    idx = order if layout == "Classifica completa" else order[:5]
+    table = pool.loc[idx, ["Player", "Team", "League", "Minutes played"]].copy()
+    table.insert(0, "Pos.", ranks.loc[idx, m].astype(int))
+    if layout != "Classifica completa":
+        table["Valore"] = values.loc[idx, m].map(lambda v: display(m, v))
+        with panels[i % 2]:
+            ranking_table(table, m, selected)
+        continue
+    table.insert(2, "Ruolo", "GK" if is_gk else pool.loc[idx, "Position"])
+    if "Age" in pool:
+        table.insert(3, "Età", pool.loc[idx, "Age"])
+    table = table.rename(columns={"Player":"Giocatore", "Team":"Squadra", "League":"Campionato", "Minutes played":"Minuti"})
+    percent = fmt[m] == "%"
+    table["Valore"] = values.loc[idx, m] * (100 if percent else 1)
+    table["Percentile"] = pct.loc[idx, m]
+    table["Z-score"] = z.loc[idx, m]
+    st.dataframe(table, hide_index=True, height=min(530, 39+35*len(table)), use_container_width=True,
+                 column_config={"Valore": st.column_config.NumberColumn(format="%.1f%%" if percent else "%.2f"),
+                                "Percentile": st.column_config.ProgressColumn(min_value=0, max_value=100, format="%.0f"),
+                                "Z-score": st.column_config.NumberColumn(format="%.2f")})
+    st.download_button("Scarica classifica CSV", table.rename(columns={"Valore":m + (" (%)" if percent and "%" not in m else "")}).to_csv(index=False).encode("utf-8-sig"),
+                       file_name=f"ranking_{season}.csv", mime="text/csv")
