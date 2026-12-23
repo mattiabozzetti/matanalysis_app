@@ -296,6 +296,8 @@ def metric_series(df: pd.DataFrame, metric_name: str, mode: str) -> pd.Series:
 
 def _percentile(values: pd.Series, higher_is_better: bool = True) -> pd.Series:
     values = pd.to_numeric(values, errors="coerce")
+    if values.count() < 2:
+        return pd.Series(np.nan, index=values.index)
     pct = values.rank(pct=True, method="average") * 100
     if not higher_is_better:
         pct = 100 - pct
@@ -321,13 +323,13 @@ def format_metric_value(metric_name: str, value: float) -> str:
 def aggregate_league_profiles(
     df: pd.DataFrame,
     *,
-    season: str,
+    season: str | list[str],
     mode: str = "Raw",
     aggregation: str = "Median team profile",
     min_teams: int = 6,
 ) -> pd.DataFrame:
-    data = enrich_team_features(df)
-    data = data[data["Season"].astype(str).eq(str(season))].copy()
+    editions = [season] if isinstance(season, str) else season
+    data = enrich_team_features(df.loc[df["Season"].astype(str).isin(editions)])
     if data.empty:
         return pd.DataFrame()
 
@@ -353,6 +355,11 @@ def aggregate_league_profiles(
     if "Players" not in league.columns:
         league["Players"] = np.nan
 
+    # Apply eligibility before ranking. Display filters do not change this pool.
+    league = league.loc[league["Teams"].ge(min_teams)].copy()
+    if league.empty:
+        return league
+
     # Reliability.
     league["Reliability"] = np.select(
         [league["Teams"] >= 14, league["Teams"] >= 8, league["Teams"] >= min_teams],
@@ -373,12 +380,12 @@ def aggregate_league_profiles(
                 continue
             comp_pcts.append(_percentile(league[metric_name], component.get("higher_is_better", True)))
         if comp_pcts:
-            league[index_name] = pd.concat(comp_pcts, axis=1).mean(axis=1, skipna=True)
+            parts = pd.concat(comp_pcts, axis=1)
+            league[index_name] = parts.mean(axis=1).where(parts.count(axis=1) >= (len(components) + 1) // 2)
         else:
             league[index_name] = np.nan
 
     league["Sigla"] = league["Nation"].map(nation_code)
-    league = league[league["Teams"] >= min_teams].copy()
     return league.sort_values(["League", "Nation"]).reset_index(drop=True)
 
 
@@ -393,6 +400,8 @@ def league_display_columns() -> list[str]:
         "Control",
         "Progression",
         "Chance Threat",
+        "Chance Quality",
+        "Width / Crossing",
         "Pressing / Regain",
         "Physicality",
         "Chaos / Risk",

@@ -1,11 +1,10 @@
 from __future__ import annotations
 
 import html
-import math
 
 import numpy as np
 import pandas as pd
-import plotly.express as px
+from src import league_views as views
 import streamlit as st
 
 from src.export_utils import render_export_png_button
@@ -14,21 +13,19 @@ from src.league_style import (
     INDEX_DEFINITIONS,
     METRIC_SPECS,
     aggregate_league_profiles,
-    available_competitions,
     available_seasons,
     format_metric_value,
     league_display_columns,
     load_team_league_base,
-    scatter_variable_options,
 )
-from src.ui import inject_css, light_plotly_figure, pct_color
+from src.ui import inject_css, pct_color
 
 st.set_page_config(page_title="League Style Lab", page_icon="🌍", layout="wide")
 inject_css()
 
-st.markdown('<div class="fm-title">LEAGUE STYLE LAB</div>', unsafe_allow_html=True)
+st.markdown('<div class="fm-title">League Style Lab</div>', unsafe_allow_html=True)
 st.markdown(
-    '<div class="fm-subtitle">Overview di tutti i campionati · Team Dataset + xG/xA derivati dai giocatori · indici stilistici 0–100</div>',
+    '<div class="fm-subtitle">Confronta lo stile dei campionati e la distribuzione delle squadre nella stessa stagione.</div>',
     unsafe_allow_html=True,
 )
 
@@ -44,43 +41,36 @@ with export_right:
 df = load_team_league_base()
 
 with st.sidebar:
-    st.markdown("### League Style filters")
+    st.markdown("### Filtri")
     seasons = available_seasons(df)
-    season = st.selectbox("Season", seasons, index=0)
-    mode = st.selectbox("Metric value", ["Raw", "Possession-adjusted"], index=0)
-    aggregation = st.selectbox("Aggregation", ["Median team profile", "Mean team profile"], index=0)
+    season = st.selectbox("Stagione", seasons, index=0)
+    editions = [season]
+    year = season[:4]
+    if "-" in season and year in seasons and st.checkbox(f"Includi i campionati su anno solare {year}"):
+        editions.append(year)
+    mode = st.selectbox("Valori delle metriche", ["Raw", "Possession-adjusted"], format_func=lambda m: "Grezzi" if m == "Raw" else "Corretti per possesso")
+    aggregation = st.selectbox("Profilo del campionato", ["Median team profile", "Mean team profile"], format_func=lambda a: "Mediana" if a.startswith("Median") else "Media")
 
-    st.markdown('<div class="control-label">Minimum teams per league</div>', unsafe_allow_html=True)
-    if "league_min_teams" not in st.session_state:
-        st.session_state["league_min_teams"] = 6
-    mt1, mtv, mt2 = st.columns([0.9, 1.5, 0.9])
-    with mt1:
-        if st.button("−", key="league_min_teams_minus", use_container_width=True):
-            st.session_state["league_min_teams"] = max(2, int(st.session_state["league_min_teams"]) - 1)
-    with mt2:
-        if st.button("+", key="league_min_teams_plus", use_container_width=True):
-            st.session_state["league_min_teams"] = min(24, int(st.session_state["league_min_teams"]) + 1)
-    min_teams = int(st.session_state["league_min_teams"])
-    with mtv:
-        st.markdown(f'<div class="minute-stepper-value">{min_teams}</div>', unsafe_allow_html=True)
+    min_teams = st.number_input("Minimo di squadre per campionato", 2, 24, 6)
+    show_only = st.checkbox("Limita i campionati visibili")
 
-    show_only = st.selectbox("Show leagues", ["All leagues", "Custom selection"], index=0)
-
-season_rows = df[df["Season"].astype(str).eq(str(season))]
+season_rows = df.loc[df["Season"].astype(str).isin(editions)].copy()
+if len(editions) > 1:
+    season_rows["Competition"] = season_rows.Competition + " · " + season_rows.Season.astype(str)
 if "Passes" in season_rows and season_rows["Passes"].isna().any():
     st.warning("Per alcune squadre le statistiche per partita non sono disponibili: i confronti basati sui volumi sono incompleti.")
 
-league = aggregate_league_profiles(df, season=season, mode=mode, aggregation=aggregation, min_teams=min_teams)
+league = aggregate_league_profiles(season_rows, season=editions, mode=mode, aggregation=aggregation, min_teams=min_teams)
 
 if league.empty:
     st.warning("Nessun campionato disponibile con questi filtri.")
     st.stop()
 
-if show_only == "Custom selection":
+reference = league
+if show_only:
     options = league["Competition"].sort_values().tolist()
-    selected = st.sidebar.multiselect("Leagues", options, default=options[: min(10, len(options))])
-    if selected:
-        league = league[league["Competition"].isin(selected)].copy()
+    selected = st.sidebar.multiselect("Campionati", options, default=options[: min(10, len(options))])
+    league = league[league["Competition"].isin(selected)].copy()
 
 if league.empty:
     st.warning("Nessun campionato selezionato.")
@@ -108,6 +98,8 @@ def metric_pct(row: pd.Series, metric_name: str) -> float:
 
 
 def render_bar(pct: float) -> str:
+    if pd.isna(pct):
+        return ""
     try:
         v = max(0, min(100, float(pct)))
     except Exception:
@@ -159,11 +151,12 @@ def _dark_table(df: pd.DataFrame, numeric_score_cols: set[str] | None = None) ->
 
 
 def render_ranking_panel(index_name: str, table: pd.DataFrame):
+    table = table.dropna(subset=[index_name])
     top = table.sort_values(index_name, ascending=False).head(5)
     parts = []
     parts.append('<div class="league-ranking-panel">')
     parts.append('<div class="league-ranking-header">')
-    parts.append(f'<div class="league-ranking-title">{html.escape(index_name)}</div>')
+    parts.append(f'<div class="league-ranking-title">{html.escape(views.label(index_name))}</div>')
     parts.append('<div class="league-ranking-context">Top 5</div>')
     parts.append('</div>')
     for i, (_, row) in enumerate(top.iterrows(), start=1):
@@ -171,71 +164,31 @@ def render_ranking_panel(index_name: str, table: pd.DataFrame):
         parts.append(f'<div class="league-rank">{i}</div>')
         parts.append('<div>')
         parts.append(f'<div class="league-name">{html.escape(row["Sigla"] + " " + row["Competition"])}</div>')
-        parts.append(f'<div class="league-meta">{int(row["Teams"])} teams · {safe(row["Reliability"])}</div>')
+        parts.append(f'<div class="league-meta">{int(row["Teams"])} squadre · {safe(row["Reliability"])}</div>')
         parts.append('</div>')
         parts.append(f'<div class="league-value" style="color:{pct_color(row[index_name])};">{score_text(row[index_name])}</div>')
         parts.append('</div>')
     parts.append('</div>')
     st.markdown("".join(parts), unsafe_allow_html=True)
-    with st.expander(f"EXPAND · {index_name}"):
-        show = table.sort_values(index_name, ascending=False).head(20)[["Sigla", "League", "Nation", "Teams", "Reliability", index_name]].copy()
+    with st.expander(f"Classifica · {views.label(index_name)}"):
+        show = table.sort_values(index_name, ascending=False).head(20)[["Competition", "Teams", "Reliability", index_name]].copy()
         show[index_name] = show[index_name].round(1)
         st.markdown(_dark_table(show, {index_name}), unsafe_allow_html=True)
 
 
 # Hero
-summary_indices = ["Directness", "Control", "Progression", "Chance Threat", "Pressing / Regain", "Physicality", "Chaos / Risk"]
-pills = []
-for idx in summary_indices[:6]:
-    if idx in league.columns and league[idx].notna().any():
-        r = league.sort_values(idx, ascending=False).iloc[0]
-        pills.append(f'<span class="league-pill">{html.escape(idx)}: {html.escape(r["Sigla"] + " " + r["Competition"])}</span>')
-
-st.markdown(
-    f"""
-<div class="league-hero">
-  <div class="league-kicker">League Style Lab</div>
-  <div class="league-title">All Leagues Overview</div>
-  <div class="league-subtitle">
-    Questa pagina confronta tutti i campionati presenti nel dataset usando indici stilistici aggregati.
-    I punteggi indicano intensità dello stile, non qualità assoluta del campionato.
-  </div>
-  <div class="league-pill-row">
-    <span class="league-pill">{html.escape(str(season))}</span>
-    <span class="league-pill">{html.escape(mode)}</span>
-    <span class="league-pill">{html.escape(aggregation)}</span>
-    <span class="league-pill">Leagues n = {len(league)}</span>
-    {''.join(pills)}
-  </div>
-</div>
-    """,
-    unsafe_allow_html=True,
-)
-
-# Rankings
-st.markdown('<div class="league-section-title">Ranking campionati per stile</div>', unsafe_allow_html=True)
-rank_cols = st.columns(3)
-for i, idx in enumerate(summary_indices):
-    if idx in league.columns:
-        with rank_cols[i % 3]:
-            render_ranking_panel(idx, league)
-
-# Complete table
-st.markdown('<div class="league-section-title">All Leagues Table</div>', unsafe_allow_html=True)
-table_cols = [c for c in league_display_columns() if c in league.columns]
-table = league[table_cols].copy()
-for c in table.columns:
-    if c not in ["Sigla", "Competition", "Reliability"]:
-        if pd.api.types.is_numeric_dtype(table[c]):
-            table[c] = table[c].round(1)
-score_cols = set([c for c in table.columns if c in INDEX_DEFINITIONS])
-st.markdown(_dark_table(table.sort_values("Competition"), score_cols), unsafe_allow_html=True)
-
-# League card
-st.markdown('<div class="league-section-title">League Card</div>', unsafe_allow_html=True)
-selected_competition = st.selectbox("Select league card", league["Competition"].sort_values().tolist())
-league_row = league[league["Competition"].eq(selected_competition)].iloc[0]
-
+options = sorted(league.Competition)
+left, right = st.columns(2)
+selected_competition = left.selectbox("Campionato", options,
+    index=next((i for i, name in enumerate(options) if name.startswith("Serie A · Italy")), 0))
+other_name = right.selectbox("Confronta con", [n for n in options if n != selected_competition],
+                             index=None, placeholder="Scegli un altro campionato")
+names = [selected_competition] + ([other_name] if other_name else [])
+indices = reference.index[reference.Competition.eq(selected_competition)]
+selected = indices[0]
+other = reference.index[reference.Competition.eq(other_name)][0] if other_name else None
+league_row = reference.loc[selected]
+st.caption(f"{len(reference)} campionati di riferimento · {len(league)} visibili · la selezione di visibilità mantiene fissi indici e percentili.")
 poss = value_text("Ball possession %", league_row.get("Ball possession %"))
 xg = value_text("xG/team", league_row.get("xG/team"))
 shots = value_text("Shots", league_row.get("Shots"))
@@ -246,136 +199,76 @@ st.markdown(
 <div class="league-card">
   <div class="league-card-topline">
     <span class="league-tag">{html.escape(league_row["Sigla"])} {html.escape(safe(league_row["Nation"]))}</span>
-    <span class="league-tag league-tag-alt">{html.escape(str(season))}</span>
+    <span class="league-tag league-tag-alt">{html.escape(str(league_row["Season"]))}</span>
   </div>
   <div class="league-card-name">{html.escape(safe(league_row["League"]))}</div>
-  <div class="league-card-meta">{html.escape(safe(league_row["Competition"]))} · {html.escape(mode)} · {html.escape(aggregation)}</div>
+  <div class="league-card-meta">{html.escape(safe(league_row["Competition"]))} · {"Grezzi" if mode == "Raw" else "Corretti per possesso"} · {"Mediana" if aggregation.startswith("Median") else "Media"}</div>
   <div class="league-info-grid">
-    <div class="league-info-box"><span class="league-info-label">Teams</span><span class="league-info-value">{teams}</span></div>
-    <div class="league-info-box"><span class="league-info-label">Reliability</span><span class="league-info-value">{html.escape(safe(league_row["Reliability"]))}</span></div>
-    <div class="league-info-box"><span class="league-info-label">Possession</span><span class="league-info-value">{poss}</span></div>
-    <div class="league-info-box"><span class="league-info-label">xG/team</span><span class="league-info-value">{xg}</span></div>
-    <div class="league-info-box"><span class="league-info-label">Shots/team</span><span class="league-info-value">{shots}</span></div>
+    <div class="league-info-box"><span class="league-info-label">Squadre</span><span class="league-info-value">{teams}</span></div>
+    <div class="league-info-box"><span class="league-info-label">Copertura</span><span class="league-info-value">{html.escape(safe(league_row["Reliability"]))}</span></div>
+    <div class="league-info-box"><span class="league-info-label">Possesso</span><span class="league-info-value">{poss}</span></div>
+    <div class="league-info-box"><span class="league-info-label">xG/squadra</span><span class="league-info-value">{xg}</span></div>
+    <div class="league-info-box"><span class="league-info-label">Tiri/squadra</span><span class="league-info-value">{shots}</span></div>
   </div>
 </div>
     """,
     unsafe_allow_html=True,
 )
 
-card_cols = st.columns(2)
-for i, (family, metrics) in enumerate(CARD_GROUPS.items()):
-    parts = []
-    parts.append('<div class="league-metric-panel">')
-    parts.append('<div class="league-metric-header">')
-    parts.append(f'<div class="league-metric-title">{html.escape(family)}</div>')
-    parts.append('</div>')
-    for metric_name in metrics:
-        if metric_name not in league_row.index:
-            continue
-        val = league_row.get(metric_name)
-        pct = metric_pct(league_row, metric_name)
-        color = pct_color(pct) if not pd.isna(pct) else "#303030"
-        parts.append('<div class="league-metric-row">')
-        parts.append(f'<div class="league-metric-label">{html.escape(metric_name)}</div>')
-        parts.append(f'<div class="league-metric-value">{html.escape(value_text(metric_name, val))}</div>')
-        parts.append(render_bar(pct))
-        parts.append(f'<div class="league-metric-pct" style="color:{color};">{score_text(pct)}</div>')
+section = st.radio("Analisi", ["Profilo", "Dettaglio metriche", "Classifiche", "Mappa"], horizontal=True)
+if section == "Profilo":
+    views.profile(reference, selected, other)
+    st.markdown("### Distribuzione delle squadre")
+    views.teams_chart(season_rows, names, mode)
+    st.markdown("### Campionati con stile simile")
+    views.similar(reference, selected, league.index)
+elif section == "Dettaglio metriche":
+    st.caption("Valore aggregato e percentile del campionato principale. Per le metriche negative il percentile premia i valori più bassi.")
+    card_cols = st.columns(2)
+    for i, (family, metrics) in enumerate(CARD_GROUPS.items()):
+        parts = []
+        parts.append('<div class="league-metric-panel">')
+        parts.append('<div class="league-metric-header">')
+        parts.append(f'<div class="league-metric-title">{html.escape(family)}</div>')
         parts.append('</div>')
-    parts.append('</div>')
-    with card_cols[i % 2]:
-        st.markdown("".join(parts), unsafe_allow_html=True)
+        for metric_name in metrics:
+            if metric_name not in league_row.index:
+                continue
+            val = league_row.get(metric_name)
+            pct = metric_pct(league_row, metric_name)
+            color = pct_color(pct) if not pd.isna(pct) else "#303030"
+            parts.append('<div class="league-metric-row">')
+            parts.append(f'<div class="league-metric-label">{html.escape(metric_name)}</div>')
+            parts.append(f'<div class="league-metric-value">{html.escape(value_text(metric_name, val))}</div>')
+            parts.append(render_bar(pct))
+            parts.append(f'<div class="league-metric-pct" style="color:{color};">{score_text(pct)}</div>')
+            parts.append('</div>')
+        parts.append('</div>')
+        with card_cols[i % 2]:
+            st.markdown("".join(parts), unsafe_allow_html=True)
 
-# Scatter lab
-st.markdown('<div class="league-section-title">Scatter Lab</div>', unsafe_allow_html=True)
-variables = [v for v in scatter_variable_options() if v in league.columns]
-s1, s2, s3 = st.columns([1, 1, 1])
-with s1:
-    x_var = st.selectbox("X variable", variables, index=variables.index("Control") if "Control" in variables else 0)
-with s2:
-    y_var = st.selectbox("Y variable", variables, index=variables.index("Directness") if "Directness" in variables else min(1, len(variables)-1))
-with s3:
-    highlight = st.selectbox("Highlight league", ["None", *league["Competition"].sort_values().tolist()], index=0)
+    # Scatter lab
+elif section == "Classifiche":
+    summary_indices = list(views.LABELS)
+    # Rankings
+    st.markdown('<div class="league-section-title">Ranking campionati per stile</div>', unsafe_allow_html=True)
+    rank_cols = st.columns(3)
+    for i, idx in enumerate(summary_indices):
+        if league[idx].notna().any():
+            with rank_cols[i % 3]:
+                render_ranking_panel(idx, league)
 
-import plotly.graph_objects as go
+    # Complete table
+    st.markdown('<div class="league-section-title">Tutti i campionati</div>', unsafe_allow_html=True)
+    table_cols = [c for c in league_display_columns() if c in league.columns]
+    table = league[table_cols].copy()
+    for c in table.columns:
+        if c not in ["Sigla", "Competition", "Reliability"]:
+            if pd.api.types.is_numeric_dtype(table[c]):
+                table[c] = table[c].round(1)
+    score_cols = set([c for c in table.columns if c in INDEX_DEFINITIONS])
+    st.download_button("Scarica dati CSV", league.to_csv(index=False).encode("utf-8-sig"), f"campionati_{season}.csv", "text/csv")
+    st.markdown(_dark_table(table.sort_values("Competition"), score_cols), unsafe_allow_html=True)
 
-plot_df = league.dropna(subset=[x_var, y_var]).copy()
-plot_df["hover_text"] = (
-    plot_df["Sigla"].astype(str)
-    + " "
-    + plot_df["Competition"].astype(str)
-    + "<br>Teams: "
-    + plot_df["Teams"].astype(int).astype(str)
-    + "<br>Reliability: "
-    + plot_df["Reliability"].astype(str)
-    + f"<br>{x_var}: "
-    + plot_df[x_var].round(2).astype(str)
-    + f"<br>{y_var}: "
-    + plot_df[y_var].round(2).astype(str)
-)
-
-fig = go.Figure()
-
-base_df = plot_df.copy()
-selected_df = pd.DataFrame()
-if highlight != "None":
-    selected_df = plot_df[plot_df["Competition"].eq(highlight)].copy()
-    base_df = plot_df[~plot_df["Competition"].eq(highlight)].copy()
-
-fig.add_trace(
-    go.Scatter(
-        x=base_df[x_var],
-        y=base_df[y_var],
-        mode="markers",
-        text=base_df["hover_text"],
-        hovertemplate="%{text}<extra></extra>",
-        marker=dict(
-            size=np.clip(base_df["Teams"].astype(float) * 2.1, 14, 42),
-            color="rgba(16,22,43,0.84)",
-            line=dict(color="#2185B2", width=2.2),
-            opacity=0.88,
-        ),
-        name="Leagues",
-    )
-)
-
-if not selected_df.empty:
-    fig.add_trace(
-        go.Scatter(
-            x=selected_df[x_var],
-            y=selected_df[y_var],
-            mode="markers+text",
-            text=selected_df["Sigla"],
-            textposition="middle center",
-            customdata=selected_df["hover_text"],
-            hovertemplate="%{customdata}<extra></extra>",
-            marker=dict(
-                size=np.clip(selected_df["Teams"].astype(float) * 2.6, 36, 54),
-                color="#EAF5FB",
-                line=dict(color="#2185B2", width=1.5),
-                opacity=1.0,
-            ),
-            textfont=dict(color="#070A18", size=11),
-            name="Selected",
-        )
-    )
-
-fig.update_layout(
-    template="plotly_dark",
-    height=620,
-    paper_bgcolor="rgba(0,0,0,0)",
-    plot_bgcolor="rgba(10,16,36,0.45)",
-    font=dict(color="#303030"),
-    legend=dict(font=dict(color="#303030")),
-    margin=dict(l=30, r=30, t=40, b=40),
-    xaxis=dict(
-        title=x_var,
-        gridcolor="rgba(255,255,255,0.10)",
-        zerolinecolor="rgba(255,255,255,0.12)",
-    ),
-    yaxis=dict(
-        title=y_var,
-        gridcolor="rgba(255,255,255,0.10)",
-        zerolinecolor="rgba(255,255,255,0.12)",
-    ),
-)
-st.plotly_chart(light_plotly_figure(fig), use_container_width=True)
+else:
+    views.scatter(league, names)
