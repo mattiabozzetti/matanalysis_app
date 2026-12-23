@@ -194,9 +194,10 @@ def _safe_div(num: pd.Series, den: pd.Series) -> pd.Series:
     return np.where(den.abs() > 1e-9, num / den, np.nan)
 
 
-def _percentile(values: pd.Series, higher_is_better: bool = True) -> pd.Series:
+def _percentile(values: pd.Series, higher_is_better: bool = True, groups=None) -> pd.Series:
     values = pd.to_numeric(values, errors="coerce")
-    pct = values.rank(pct=True, method="average") * 100
+    ranked = values if groups is None else values.groupby(groups)
+    pct = ranked.rank(pct=True, method="average") * 100
     if not higher_is_better:
         pct = 100 - pct
     return pct.clip(0, 100)
@@ -312,7 +313,7 @@ def _ensure_total_goal_xg_columns(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-@st.cache_data(show_spinner="Carico Team Scouting...", ttl=0)
+@st.cache_resource(show_spinner=False)
 def load_team_scouting_base() -> pd.DataFrame:
     # Direct read avoids stale cache from src.league_style.load_team_league_base().
     root = Path(__file__).resolve().parents[1]
@@ -345,13 +346,14 @@ def build_team_profiles(
     df: pd.DataFrame,
     *,
     season: str,
-    competition: str,
+    competition: str | None,
     mode: str,
 ) -> pd.DataFrame:
-    data = df[
-        df["Season"].astype(str).eq(str(season))
-        & df["Competition"].astype(str).eq(str(competition))
-    ].copy()
+    mask = df["Season"].astype(str).eq(str(season))
+    if competition is not None:
+        mask &= df["Competition"].astype(str).eq(str(competition))
+    data = df.loc[mask].copy()
+    groups = data["Competition"] if competition is None else None
 
     if data.empty:
         return data
@@ -363,12 +365,14 @@ def build_team_profiles(
     data["Goal overperformance total %"] = pd.to_numeric(data.get("Goal overperformance total %"), errors="coerce")
     data["Goals per shot"] = _safe_div(data.get("Goals"), data.get("Shots"))
 
-    # Selected metric values and percentiles inside selected league.
-    for metric_name in BASE_METRICS:
+    # Batch columns so the season-wide comparison does not fragment the frame.
+    metrics = {}
+    for metric_name, spec in BASE_METRICS.items():
         values = _metric_series(data, metric_name, mode)
-        data[metric_name] = values
-        higher = BASE_METRICS[metric_name].get("higher_is_better", True)
-        data[f"{metric_name} percentile"] = _percentile(values, higher)
+        metrics[metric_name] = values
+        metrics[f"{metric_name} percentile"] = _percentile(values, spec.get("higher_is_better", True), groups)
+    data = pd.concat([data.drop(columns=list(metrics), errors="ignore"),
+                      pd.DataFrame(metrics, index=data.index)], axis=1)
 
     def component_score(components: list[dict[str, Any]]) -> pd.Series:
         pcts = []
@@ -376,7 +380,7 @@ def build_team_profiles(
             metric = component["metric"]
             if metric not in data.columns:
                 continue
-            pcts.append(_percentile(data[metric], component.get("higher_is_better", True)))
+            pcts.append(_percentile(data[metric], component.get("higher_is_better", True), groups))
         if not pcts:
             return pd.Series(np.nan, index=data.index)
         return pd.concat(pcts, axis=1).mean(axis=1, skipna=True)
@@ -390,7 +394,7 @@ def build_team_profiles(
     data["Performance Gap"] = data["Effective Performance"] - data["Expected Performance"]
     data["Expected Performance percentile"] = data["Expected Performance"]
     data["Effective Performance percentile"] = data["Effective Performance"]
-    data["Performance Gap percentile"] = _percentile(data["Performance Gap"], True)
+    data["Performance Gap percentile"] = _percentile(data["Performance Gap"], True, groups)
 
     data["Sigla"] = data["Nation"].map(nation_code)
     return data.sort_values("Team").reset_index(drop=True)

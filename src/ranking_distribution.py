@@ -36,11 +36,13 @@ def profile_scores(pool, role, mode):
     return scores.dropna(axis=1, how="all")
 
 
-def distribution_figure(scores, players, selected):
+def distribution_figure(scores, players, selected, *, standardized=False, thresholds=None):
     fig = go.Figure()
     for i, (name, column) in enumerate(scores.items()):
         values = column.dropna().sort_values()
-        bins = (values / 2.5).round()
+        if values.empty:
+            continue
+        bins = (values / (.1 if standardized else 2.5)).round()
         groups = values.groupby(bins)
         count = groups.transform("size")
         offset = (groups.cumcount() - (count - 1) / 2) * min(.038, .56 / count.max())
@@ -55,6 +57,9 @@ def distribution_figure(scores, players, selected):
                       line=dict(color="#758994", width=1, dash="dot"))
         fig.add_annotation(x=i-.43, y=avg, text=f"Media {avg:.1f}", showarrow=False,
                            xanchor="left", yanchor="bottom", bgcolor="white", font=dict(size=11))
+        if thresholds and name in thresholds and np.isfinite(thresholds[name]):
+            fig.add_shape(type="line", x0=i-.4, x1=i+.4, y0=thresholds[name], y1=thresholds[name],
+                          line=dict(color="#2185B2", width=2, dash="dash"))
         value = column.loc[selected]
         if pd.notna(value):
             rank = 1 + int((values > value).sum())
@@ -69,7 +74,10 @@ def distribution_figure(scores, players, selected):
     fig = light_plotly_figure(fig)
     fig.update_layout(showlegend=False, height=395, margin=dict(l=40,r=20,t=16,b=55),
                       hoverlabel=dict(bgcolor="white", font_color="#303030"))
-    fig.update_yaxes(range=[-6,106], tickvals=list(range(0,101,20)), fixedrange=True)
+    if standardized:
+        fig.update_yaxes(title="Deviazioni standard", rangemode="tozero", fixedrange=True)
+    else:
+        fig.update_yaxes(range=[-6,106], tickvals=list(range(0,101,20)), fixedrange=True)
     fig.update_xaxes(range=[-.5,len(scores.columns)-.5], fixedrange=True, showgrid=False,
                      zeroline=False, tickvals=list(range(len(scores.columns))),
                      ticktext=["<br>".join(textwrap.wrap(n, 19)) for n in scores])

@@ -6,13 +6,14 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-import plotly.graph_objects as go
+from src.finder_distribution import inspect, threshold_input, standardize
+from src.team_context import filter_context
 import streamlit as st
 
 from src.competition_utils import filter_big_five
 from src.data_loader import player_index, available_seasons, load_players_enriched
 from src.metric_catalog import ROLE_BUCKETS
-from src.ui import inject_css, light_plotly_figure, pct_color
+from src.ui import inject_css, pct_color
 
 st.set_page_config(page_title="Player Finder", page_icon="🔎", layout="wide")
 inject_css()
@@ -411,7 +412,8 @@ def metric_percentile(reference: pd.DataFrame, values: pd.Series, metric_name: s
 
     # Percentile by empirical CDF.
     sorted_ref = np.sort(ref.to_numpy(dtype=float))
-    pct = np.searchsorted(sorted_ref, values.to_numpy(dtype=float), side="right") / len(sorted_ref) * 100
+    side = "left" if direction == "max" else "right"
+    pct = np.searchsorted(sorted_ref, values.to_numpy(dtype=float), side=side) / len(sorted_ref) * 100
     pct = pd.Series(pct, index=values.index)
     pct[values.isna()] = np.nan
     if direction == "max":
@@ -419,83 +421,11 @@ def metric_percentile(reference: pd.DataFrame, values: pd.Series, metric_name: s
     return pct.clip(0, 100)
 
 
-def threshold_percentile(reference: pd.DataFrame, metric_name: str, threshold: float, direction: str) -> float:
-    ref = pd.to_numeric(reference.get(metric_name), errors="coerce").dropna()
-    if ref.empty or pd.isna(threshold):
-        return float("nan")
-    pct = (ref <= float(threshold)).mean() * 100
-    if direction == "max":
-        pct = 100 - pct
-    return float(pct)
-
-
 def style_label(row: pd.Series) -> str:
     return txt(
         row.get("style_cluster_short_label"),
         txt(row.get("style_cluster_name"), txt(row.get("style_cluster_id"), "Unclustered")),
     )
-
-
-def render_distribution(reference: pd.DataFrame, candidates: pd.DataFrame, metric_name: str, threshold: float, direction: str, anchor_row: pd.Series | None = None) -> None:
-    ref_values = pd.to_numeric(reference.get(metric_name), errors="coerce").dropna()
-    cand_values = pd.to_numeric(candidates.get(metric_name), errors="coerce").dropna()
-    if ref_values.empty:
-        st.info("Distribuzione non disponibile per questa metrica.")
-        return
-
-    remaining = int((cand_values >= threshold).sum()) if direction == "min" else int((cand_values <= threshold).sum())
-    total = int(cand_values.shape[0])
-    pct_thr = threshold_percentile(reference, metric_name, threshold, direction)
-    sign = "≥" if direction == "min" else "≤"
-
-    st.markdown(
-        f"""
-<div class="metric-dist-card">
-  <div class="metric-dist-title">{html.escape(metric_name)}</div>
-  <div class="metric-dist-meta">
-    Soglia {sign} {fmt_num(threshold)} · threshold percentile ≈ {fmt_num(pct_thr, 0)} · candidati rimasti {remaining}/{total}
-  </div>
-</div>
-""",
-        unsafe_allow_html=True,
-    )
-
-    fig = go.Figure()
-    fig.add_trace(
-        go.Histogram(
-            x=ref_values,
-            nbinsx=42,
-            name="Reference pool",
-            marker=dict(color="rgba(33,133,178,0.28)", line=dict(color="rgba(33,133,178,0.55)", width=1)),
-            opacity=0.88,
-        )
-    )
-    if not cand_values.empty:
-        fig.add_trace(
-            go.Histogram(
-                x=cand_values,
-                nbinsx=42,
-                name="Current candidates",
-                marker=dict(color="rgba(255,229,92,0.25)", line=dict(color="rgba(255,229,92,0.55)", width=1)),
-                opacity=0.55,
-            )
-        )
-    fig.add_vline(x=float(threshold), line_width=3, line_dash="dash", line_color="#2185B2")
-    if anchor_row is not None and metric_name in anchor_row.index and pd.notna(anchor_row.get(metric_name)):
-        fig.add_vline(x=float(anchor_row.get(metric_name)), line_width=3, line_dash="dot", line_color="#FF4F6D")
-    fig.update_layout(
-        template="plotly_dark",
-        height=330,
-        barmode="overlay",
-        margin=dict(l=20, r=20, t=20, b=30),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(10,16,36,0.45)",
-        font=dict(color="#303030"),
-        xaxis=dict(gridcolor="rgba(255,255,255,0.08)"),
-        yaxis=dict(gridcolor="rgba(255,255,255,0.08)", title="Players"),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
-    )
-    st.plotly_chart(light_plotly_figure(fig), use_container_width=True)
 
 
 def _is_missing_scalar(value: Any) -> bool:
@@ -652,8 +582,7 @@ st.markdown(
   <div class="finder-kicker">Profile-based scouting filter</div>
   <div class="finder-title">Player Finder</div>
   <div class="finder-subtitle">
-    Costruisci un profilo bersaglio usando famiglie di metriche ampie, soglie raw, distribuzioni e un eventuale giocatore-ancora.
-    È pensato per domande tipo: “cerco un centrale per l’Inter che costruisca bene, difenda in avanti e regga campo alle spalle”.
+    Combina soglie per singola metrica e confronta i giocatori con i pari ruolo della stagione.
   </div>
 </div>
 """,
@@ -752,6 +681,7 @@ elif cluster_mode == "Manual clusters" and manual_clusters:
 if anchor_row is not None:
     candidate_pool = candidate_pool.drop(index=[anchor_row.name], errors="ignore")
 
+candidate_pool = filter_context(candidate_pool, str(season))
 if reference_pool.empty or candidate_pool.empty:
     st.warning("Reference pool o candidate pool vuoto. Allarga campionati, età o minuti.")
     st.stop()
@@ -790,16 +720,14 @@ active_family_names = st.multiselect(
     help="Scegli famiglie ampie. Ogni famiglia contiene più metriche raw, modificabili sotto.",
 )
 
-if not active_family_names:
-    st.warning("Seleziona almeno una famiglia.")
-    st.stop()
+shared = {}
 
 active_criteria: list[MetricSpec] = []
 family_weights: dict[str, float] = {}
 family_metrics: dict[str, list[MetricSpec]] = {}
 
-with st.expander("Metric families, weights and thresholds", expanded=True):
-    st.caption("Le soglie sono raw. A destra puoi aggiungere/togliere metriche nella famiglia; sotto puoi controllare la distribuzione.")
+with st.expander("Famiglie, pesi e soglie", expanded=False):
+    st.caption("≥ minimo · ≤ massimo. Percentili e Z-score delle soglie seguono il valore grezzo. Z = 0 indica la media, +1 una deviazione standard sopra la media.")
     for family_name in active_family_names:
         family = FAMILY_LIBRARY[family_name]
         specs = available_metric_specs(reference_pool, family["metrics"])
@@ -842,37 +770,25 @@ with st.expander("Metric families, weights and thresholds", expanded=True):
             metric_name = spec["metric"]
             direction = spec["direction"]
             raw_default = default_threshold(reference_pool, spec, strictness)
-            sign = "≥" if direction == "min" else "≤"
-
-            c0, c1, c2, c3 = st.columns([0.44, 0.16, 0.26, 0.14])
-            with c0:
-                st.markdown(f"**{metric_name}**")
-            with c1:
-                st.markdown(f"`{sign}`")
+            if metric_name in shared:
+                st.caption(f"{metric_name} · criterio condiviso con {shared[metric_name]['family']}")
+                family_metrics[family_name].append(shared[metric_name])
+                continue
+            c0, c1, c2, c3 = st.columns([.37,.13,.37,.13])
+            c0.markdown(f"**{metric_name}**")
+            direction = c1.selectbox(f"Verso · {metric_name}", ["min","max"], index=int(direction=="max"),
+                                     format_func=lambda d: "≥" if d=="min" else "≤",
+                                     key=f"dir_{family_name}_{metric_name}", label_visibility="collapsed")
             with c2:
-                values = pd.to_numeric(reference_pool.get(metric_name), errors="coerce").dropna()
-                step = 0.01 if values.empty or abs(raw_default) < 3 else 0.10
-                threshold = st.number_input(
-                    f"{metric_name} threshold",
-                    value=float(round(raw_default, 2)),
-                    step=step,
-                    key=f"thr_{family_name}_{metric_name}",
-                    label_visibility="collapsed",
-                )
-            with c3:
-                active = st.checkbox(
-                    "active",
-                    value=True,
-                    key=f"active_{family_name}_{metric_name}",
-                    label_visibility="collapsed",
-                )
-
-            spec2 = dict(spec)
-            spec2["threshold"] = float(threshold)
-            spec2["family"] = family_name
-            if active:
-                active_criteria.append(spec2)
-            family_metrics[family_name].append(spec2)
+                threshold = threshold_input(reference_pool, metric_name, raw_default, f"thr_{family_name}_{metric_name}")
+            if c3.checkbox("Attivo", value=True, key=f"active_{family_name}_{metric_name}"):
+                if threshold is None:
+                    st.warning(f"{metric_name} · scegli una scala valida o disattiva il criterio.")
+                    st.stop()
+                criterion = dict(spec, threshold=threshold, family=family_name, direction=direction)
+                active_criteria.append(criterion)
+                shared[metric_name] = criterion
+                family_metrics[family_name].append(criterion)
 
 with st.expander("Add custom metrics", expanded=False):
     numeric_cols = [
@@ -880,8 +796,11 @@ with st.expander("Add custom metrics", expanded=False):
         if c not in {"Season", "Player", "Team", "Position", "Role bucket", "League", "Nation"}
         and pd.to_numeric(reference_pool[c], errors="coerce").notna().sum() > 0
     ]
-    custom_metric_names = st.multiselect("Extra raw metrics", sorted(numeric_cols), default=[])
+    custom_metric_names = st.multiselect("Metriche aggiuntive", sorted(numeric_cols), default=[], key="finder_custom_metrics")
     for cm in custom_metric_names:
+        if cm in shared:
+            st.caption(f"{cm} è già attiva in {shared[cm]['family']}.")
+            continue
         c0, c1, c2 = st.columns([0.40, 0.20, 0.40])
         with c0:
             direction = st.selectbox(f"{cm} direction", ["min", "max"], index=0, key=f"custom_dir_{cm}")
@@ -890,11 +809,19 @@ with st.expander("Add custom metrics", expanded=False):
         spec = metric(cm, direction, q)
         thr = default_threshold(reference_pool, spec, strictness)
         with c2:
-            threshold = st.number_input(f"{cm} threshold", value=float(round(thr, 2)), step=0.10, key=f"custom_thr_{cm}")
+            threshold = threshold_input(reference_pool, cm, thr, f"custom_thr_{cm}")
+            if threshold is None:
+                st.stop()
         spec["threshold"] = float(threshold)
         spec["family"] = "Custom"
         active_criteria.append(spec)
+        family_metrics.setdefault("Custom", []).append(spec)
+    if family_metrics.get("Custom"):
+        family_weights["Custom"] = st.number_input("Peso metriche aggiuntive", 0., 1., .2, step=.05)
+        active_family_names = [*active_family_names, "Custom"]
 
+active_family_names = [f for f in active_family_names if family_metrics.get(f)]
+family_weights = {f: family_weights[f] for f in active_family_names}
 if not active_criteria:
     st.warning("Nessuna metrica attiva.")
     st.stop()
@@ -975,14 +902,13 @@ scored = scored.sort_values(["criteria_matched", "Finder Score", "Minutes played
 # Distribution inspector
 # -------------------------------------------------------------------------
 
-st.markdown('<div class="finder-section-title">Distribution inspector</div>', unsafe_allow_html=True)
-active_metric_names = []
-for s in active_criteria:
-    if s["metric"] not in active_metric_names:
-        active_metric_names.append(s["metric"])
-inspect_metric = st.selectbox("Metric to inspect", active_metric_names, index=0)
-inspect_spec = next(s for s in active_criteria if s["metric"] == inspect_metric)
-render_distribution(reference_pool, candidate_pool, inspect_metric, inspect_spec["threshold"], inspect_spec["direction"], anchor_row)
+inspect(reference_pool, scored, active_criteria, family_metrics, numeric_cols, anchor_row)
+if st.checkbox("Mostra solo i candidati che rispettano tutte le soglie"):
+    scored = scored.loc[scored.match_ratio.eq(1)]
+    if scored.empty:
+        st.info("Nessun giocatore supera tutte le soglie. Le distribuzioni restano disponibili sopra.")
+        st.stop()
+
 
 # -------------------------------------------------------------------------
 # Results
@@ -1065,6 +991,8 @@ with st.expander("Full candidate table", expanded=False):
         if c in scored.columns and c not in show_cols:
             show_cols.append(c)
     table = scored.head(200)[show_cols].copy()
+    for m in metric_cols:
+        table[f"Z · {m}"] = standardize(pd.to_numeric(reference_pool[m], errors="coerce")).reindex(table.index).round(2)
     st.markdown(render_table(table), unsafe_allow_html=True)
 
     csv = table.to_csv(index=False).encode("utf-8")

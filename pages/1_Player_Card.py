@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from src.team_context import player_context
 from src.data_loader import player_index, available_leagues, available_seasons, load_players_enriched
 from src.metric_catalog import BIG_FIVE_LEAGUES, CARD_GROUPS, RADAR_AXES, ROLE_BUCKETS
 from src.scoring import (
@@ -117,6 +118,11 @@ reference_df = build_reference_df(
     min_minutes=min_minutes,
 )
 
+header_slot = st.container()
+context_slot = st.container()
+with context_slot:
+    reference_df = player_context(player, str(season), mode, reference_df, df, compare_role, min_minutes)
+
 scores = all_group_scores(player, reference_df, mode)
 overall = role_overall(scores, compare_role)
 
@@ -161,7 +167,7 @@ if cluster_short == "Non classificato" and cluster_id not in {"—", "nan", "Non
     cluster_short = cluster_id
 
 # Header
-left, right = st.columns([5, 1.15], vertical_alignment="center")
+left, right = header_slot.columns([5, 1.15], vertical_alignment="center")
 with left:
     st.markdown(
         f"""

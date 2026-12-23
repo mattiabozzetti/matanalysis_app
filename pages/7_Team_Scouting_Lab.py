@@ -8,6 +8,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from src.team_context import contexts, similarity, profile_chart, comparison, destination
 from src.cluster_data import cluster_players
 
 from src.export_utils import render_export_png_button
@@ -28,7 +29,7 @@ from src.ui import inject_css, light_plotly_figure, pct_color
 st.set_page_config(page_title="Team Scouting", page_icon="🧭", layout="wide")
 inject_css()
 
-st.markdown('<div class="fm-title">TEAM SCOUTING LAB</div>', unsafe_allow_html=True)
+st.markdown('<div class="fm-title">Team Scouting Lab</div>', unsafe_allow_html=True)
 st.markdown(
     '<div class="fm-subtitle">Ranking squadre dentro ogni campionato · stile · performance attesa · performance effettiva</div>',
     unsafe_allow_html=True,
@@ -46,14 +47,14 @@ with export_right:
 df = load_team_scouting_base()
 
 with st.sidebar:
-    st.markdown("### Team Scouting filters")
+    st.markdown("### Filtri")
     seasons = available_seasons(df)
-    season = st.selectbox("Season", seasons, index=0)
+    season = st.selectbox("Stagione", seasons, index=0)
 
     competitions = available_competitions(df, season)
-    competition = st.selectbox("League", competitions, index=0)
+    competition = st.selectbox("Campionato", competitions, index=0)
 
-    mode = st.selectbox("Metric value", ["Raw", "Possession-adjusted"], index=0)
+    mode = st.selectbox("Valori delle metriche", ["Raw", "Possession-adjusted"], index=0, format_func=lambda m: "Grezzi" if m == "Raw" else "Corretti per possesso")
 
 selected_rows = df[df["Season"].astype(str).eq(str(season)) & df["Competition"].eq(competition)]
 if "Passes" in selected_rows and selected_rows["Passes"].isna().any():
@@ -256,33 +257,57 @@ def render_style_index_panel(index_name: str, components: list[dict], selected_i
     return "".join(parts)
 
 
-# Hero
-leaders = []
-for metric in ["Expected Performance", "Effective Performance", "Performance Gap", "Directness", "Control", "Pressing / Regain"]:
-    if metric in team_df.columns and team_df[metric].notna().any():
-        row = team_df.sort_values(metric, ascending=False).iloc[0]
-        leaders.append(f'<span class="team-pill">{html.escape(metric)}: {html.escape(row["Team"])}</span>')
+selected_team = st.selectbox("Squadra", team_df["Team"].sort_values().tolist())
+team_row = team_df[team_df["Team"].eq(selected_team)].iloc[0]
 
 st.markdown(
     f"""
-<div class="team-hero">
-  <div class="team-kicker">Team Scouting Lab</div>
-  <div class="team-title">{html.escape(league_code)} {html.escape(league_name)}</div>
-  <div class="team-subtitle">
-    Ranking delle squadre dentro il campionato selezionato: stile di gioco, performance attesa e performance effettiva.
-    I punteggi sono percentili interni al campionato, quindi confrontano solo le squadre di questa lega/stagione.
+<div class="team-card">
+  <div class="team-card-topline">
+    <span class="team-tag">{html.escape(league_code)} {html.escape(league_name)}</span>
+    <span class="team-tag team-tag-alt">{html.escape(str(season))}</span>
   </div>
-  <div class="team-pill-row">
-    <span class="team-pill">{html.escape(str(season))}</span>
-    <span class="team-pill">{html.escape(nation)}</span>
-    <span class="team-pill">{n_teams} teams</span>
-    <span class="team-pill">{html.escape(mode)}</span>
-    {''.join(leaders)}
+  <div class="team-card-name">{html.escape(safe(team_row.get("Team")))}</div>
+  <div class="team-card-meta">{html.escape(competition)} · {html.escape(mode)} · percentili interni al campionato</div>
+  <div class="team-info-grid">
+    <div class="team-info-box"><span class="team-info-label">Atteso</span><span class="team-info-value">{score_text(team_row.get("Expected Performance"))}</span></div>
+    <div class="team-info-box"><span class="team-info-label">Effettivo</span><span class="team-info-value">{score_text(team_row.get("Effective Performance"))}</span></div>
+    <div class="team-info-box"><span class="team-info-label">Scarto</span><span class="team-info-value">{score_text(team_row.get("Performance Gap"))}</span></div>
+    <div class="team-info-box"><span class="team-info-label">Partite</span><span class="team-info-value">{format_metric_value("Matches", team_row.get("Matches"))}</span></div>
+    <div class="team-info-box"><span class="team-info-label">Gol fatti</span><span class="team-info-value">{format_metric_value("Goals total", team_row.get("Goals total"))}</span></div>
+    <div class="team-info-box"><span class="team-info-label">Gol subiti</span><span class="team-info-value">{format_metric_value("Goals against total", team_row.get("Goals against total"))}</span></div>
+    <div class="team-info-box"><span class="team-info-label">Differenza reti</span><span class="team-info-value">{format_metric_value("Goal difference total", team_row.get("Goal difference total"))}</span></div>
+    <div class="team-info-box"><span class="team-info-label">Gol − xG</span><span class="team-info-value">{format_metric_value("Goals - xG total", team_row.get("Goals - xG total"))}</span></div>
+    <div class="team-info-box"><span class="team-info-label">xG</span><span class="team-info-value">{format_metric_value("xG total", team_row.get("xG total"))}</span></div>
+    <div class="team-info-box"><span class="team-info-label">xGA</span><span class="team-info-value">{format_metric_value("xGA total", team_row.get("xGA total"))}</span></div>
+    <div class="team-info-box"><span class="team-info-label">xGD</span><span class="team-info-value">{format_metric_value("xGD total", team_row.get("xGD total"))}</span></div>
+    <div class="team-info-box"><span class="team-info-label">Gol a partita</span><span class="team-info-value">{format_metric_value("Goals", team_row.get("Goals"))}</span></div>
   </div>
 </div>
     """,
     unsafe_allow_html=True,
 )
+
+selected_index = team_df.index[team_df["Team"].eq(selected_team)][0]
+
+
+st.markdown("### Profilo tattico")
+profile_chart(team_df, selected_index, "team_dimensions")
+with st.expander("Squadre simili e confronto tra campionati"):
+    profiles = contexts(season, mode)
+    match = profiles.index[profiles.Competition.eq(competition) & profiles.Team.eq(selected_team)]
+    if len(match):
+        origin = match[0]
+        scores = similarity(profiles, origin).drop(origin).dropna()
+        closest = scores.nlargest(10)
+        st.caption("Stessa stagione · distanza media sugli otto indici di stile, con almeno sei valori comuni.")
+        st.dataframe(profiles.loc[closest.index, ["Team", "Competition"]].assign(
+            Somiglianza=closest.round(1)), hide_index=True, use_container_width=True)
+        target = destination(profiles, origin, "lab_target")
+        if target is not None:
+            comparison(profiles, origin, target)
+    else:
+        st.caption("Confronto non disponibile per questo campionato.")
 
 # Rankings
 st.markdown('<div class="team-section-title">Ranking squadre</div>', unsafe_allow_html=True)
@@ -304,47 +329,13 @@ for i, metric in enumerate(rank_metrics):
             render_ranking_panel(metric, team_df)
 
 # Team Card
-st.markdown('<div class="team-section-title">Team Card</div>', unsafe_allow_html=True)
-selected_team = st.selectbox("Select team", team_df["Team"].sort_values().tolist())
-team_row = team_df[team_df["Team"].eq(selected_team)].iloc[0]
-
-st.markdown(
-    f"""
-<div class="team-card">
-  <div class="team-card-topline">
-    <span class="team-tag">{html.escape(league_code)} {html.escape(league_name)}</span>
-    <span class="team-tag team-tag-alt">{html.escape(str(season))}</span>
-  </div>
-  <div class="team-card-name">{html.escape(safe(team_row.get("Team")))}</div>
-  <div class="team-card-meta">{html.escape(competition)} · {html.escape(mode)} · percentili interni al campionato</div>
-  <div class="team-info-grid">
-    <div class="team-info-box"><span class="team-info-label">Expected</span><span class="team-info-value">{score_text(team_row.get("Expected Performance"))}</span></div>
-    <div class="team-info-box"><span class="team-info-label">Effective</span><span class="team-info-value">{score_text(team_row.get("Effective Performance"))}</span></div>
-    <div class="team-info-box"><span class="team-info-label">Performance gap</span><span class="team-info-value">{score_text(team_row.get("Performance Gap"))}</span></div>
-    <div class="team-info-box"><span class="team-info-label">Matches</span><span class="team-info-value">{format_metric_value("Matches", team_row.get("Matches"))}</span></div>
-    <div class="team-info-box"><span class="team-info-label">GF total</span><span class="team-info-value">{format_metric_value("Goals total", team_row.get("Goals total"))}</span></div>
-    <div class="team-info-box"><span class="team-info-label">GA total</span><span class="team-info-value">{format_metric_value("Goals against total", team_row.get("Goals against total"))}</span></div>
-    <div class="team-info-box"><span class="team-info-label">GD total</span><span class="team-info-value">{format_metric_value("Goal difference total", team_row.get("Goal difference total"))}</span></div>
-    <div class="team-info-box"><span class="team-info-label">G - xG total</span><span class="team-info-value">{format_metric_value("Goals - xG total", team_row.get("Goals - xG total"))}</span></div>
-    <div class="team-info-box"><span class="team-info-label">xG total</span><span class="team-info-value">{format_metric_value("xG total", team_row.get("xG total"))}</span></div>
-    <div class="team-info-box"><span class="team-info-label">xGA total</span><span class="team-info-value">{format_metric_value("xGA total", team_row.get("xGA total"))}</span></div>
-    <div class="team-info-box"><span class="team-info-label">xGD total</span><span class="team-info-value">{format_metric_value("xGD total", team_row.get("xGD total"))}</span></div>
-    <div class="team-info-box"><span class="team-info-label">Goals / match</span><span class="team-info-value">{format_metric_value("Goals", team_row.get("Goals"))}</span></div>
-  </div>
-</div>
-    """,
-    unsafe_allow_html=True,
-)
-
-selected_index = team_df.index[team_df["Team"].eq(selected_team)][0]
-
-st.markdown('<div class="team-section-title">Style Profile components</div>', unsafe_allow_html=True)
+st.markdown('<div class="team-section-title">Dettaglio degli indici di stile</div>', unsafe_allow_html=True)
 style_cols = st.columns(2)
 for i, (index_name, components) in enumerate(STYLE_INDEX_COMPONENTS.items()):
     with style_cols[i % 2]:
         st.markdown(render_style_index_panel(index_name, components, selected_index), unsafe_allow_html=True)
 
-st.markdown('<div class="team-section-title">Performance and operational metrics</div>', unsafe_allow_html=True)
+st.markdown('<div class="team-section-title">Rendimento e statistiche di gioco</div>', unsafe_allow_html=True)
 card_cols = st.columns(2)
 display_groups = {k: v for k, v in CARD_GROUPS.items() if k != "Style Profile"}
 for i, (family, metrics) in enumerate(display_groups.items()):
@@ -369,7 +360,7 @@ for i, (family, metrics) in enumerate(display_groups.items()):
         st.markdown("".join(parts), unsafe_allow_html=True)
 
 # Squad / cluster composition
-st.markdown('<div class="team-section-title">Cluster composition</div>', unsafe_allow_html=True)
+st.markdown('<div class="team-section-title">Profili dei giocatori in rosa</div>', unsafe_allow_html=True)
 
 def cluster_text(value, fallback="Unclustered"):
     if pd.isna(value):
@@ -386,6 +377,8 @@ def render_cluster_composition(selected_team: str, selected_season: str) -> None
         tmp = outfield[
             outfield["Season"].astype(str).eq(str(selected_season))
             & outfield["Team"].astype(str).eq(str(selected_team))
+            & outfield["League"].eq(team_row["League"])
+            & outfield["Nation"].eq(team_row["Nation"])
         ].copy()
         if not tmp.empty:
             tmp["Unit"] = tmp.get("Role bucket", "OUT")
@@ -395,6 +388,8 @@ def render_cluster_composition(selected_team: str, selected_season: str) -> None
         tmp = gk[
             gk["Season"].astype(str).eq(str(selected_season))
             & gk["Team"].astype(str).eq(str(selected_team))
+            & gk["League"].eq(team_row["League"])
+            & gk["Nation"].eq(team_row["Nation"])
         ].copy()
         if not tmp.empty:
             tmp["Role bucket"] = "GK"
@@ -434,82 +429,37 @@ def render_cluster_composition(selected_team: str, selected_season: str) -> None
 render_cluster_composition(selected_team, season)
 
 # Scatter
-st.markdown('<div class="team-section-title">Expected vs Effective / Scatter Lab</div>', unsafe_allow_html=True)
+st.markdown('<div class="team-section-title">Confronto tra squadre</div>', unsafe_allow_html=True)
 variables = [v for v in scatter_variable_options() if v in team_df.columns]
 s1, s2, s3 = st.columns([1, 1, 1])
 with s1:
-    x_var = st.selectbox("X variable", variables, index=variables.index("Expected Performance") if "Expected Performance" in variables else 0, format_func=display_label)
+    x_var = st.selectbox("Asse X", variables, index=variables.index("Expected Performance") if "Expected Performance" in variables else 0, format_func=display_label)
 with s2:
-    y_var = st.selectbox("Y variable", variables, index=variables.index("Effective Performance") if "Effective Performance" in variables else min(1, len(variables)-1), format_func=display_label)
+    y_var = st.selectbox("Asse Y", variables, index=variables.index("Effective Performance") if "Effective Performance" in variables else min(1, len(variables)-1), format_func=display_label)
 with s3:
-    highlight = st.selectbox("Highlight team", ["None", *team_df["Team"].sort_values().tolist()], index=0)
+    extra = st.multiselect("Altre squadre in evidenza", [t for t in team_df.Team if t != selected_team])
 
-plot_df = team_df.dropna(subset=[x_var, y_var]).copy()
-plot_df["hover_text"] = (
-    plot_df["Team"].astype(str)
-    + "<br>GF total: "
-    + plot_df["Goals total"].round(0).astype("Int64").astype(str)
-    + "<br>GA total: "
-    + plot_df["Goals against total"].round(0).astype("Int64").astype(str)
-    + "<br>GD total: "
-    + plot_df["Goal difference total"].round(0).astype("Int64").astype(str)
-    + "<br>xG total: "
-    + plot_df["xG total"].round(1).astype(str)
-    + "<br>xGA total: "
-    + plot_df["xGA total"].round(1).astype(str)
-    + f"<br>{x_var}: "
-    + plot_df[x_var].round(2).astype(str)
-    + f"<br>{y_var}: "
-    + plot_df[y_var].round(2).astype(str)
-)
-
-base_df = plot_df.copy()
-selected_df = pd.DataFrame()
-if highlight != "None":
-    selected_df = plot_df[plot_df["Team"].eq(highlight)].copy()
-    base_df = plot_df[~plot_df["Team"].eq(highlight)].copy()
-
-fig = go.Figure()
-fig.add_trace(
-    go.Scatter(
-        x=base_df[x_var],
-        y=base_df[y_var],
-        mode="markers",
-        text=base_df["hover_text"],
-        hovertemplate="%{text}<extra></extra>",
-        marker=dict(
-            size=28,
-            color="rgba(16,22,43,0.84)",
-            line=dict(color="#2185B2", width=2.2),
-            opacity=0.9,
-        ),
-        name="Teams",
-    )
-)
-if not selected_df.empty:
-    fig.add_trace(
-        go.Scatter(
-            x=selected_df[x_var],
-            y=selected_df[y_var],
-            mode="markers+text",
-            text=selected_df["Team"],
-            textposition="top center",
-            customdata=selected_df["hover_text"],
-            hovertemplate="%{customdata}<extra></extra>",
-            marker=dict(size=36, color="#2185B2", line=dict(color="#070A18", width=3.2), opacity=1),
-            textfont=dict(color="#303030", size=13),
-            name="Selected",
-        )
-    )
-fig.update_layout(
-    template="plotly_dark",
-    height=620,
-    paper_bgcolor="rgba(0,0,0,0)",
-    plot_bgcolor="rgba(10,16,36,0.45)",
-    font=dict(color="#303030"),
-    legend=dict(font=dict(color="#303030")),
-    margin=dict(l=30, r=30, t=40, b=40),
-    xaxis=dict(title=display_label(x_var), gridcolor="rgba(255,255,255,0.10)", zerolinecolor="rgba(255,255,255,0.12)"),
-    yaxis=dict(title=display_label(y_var), gridcolor="rgba(255,255,255,0.10)", zerolinecolor="rgba(255,255,255,0.12)"),
-)
-st.plotly_chart(light_plotly_figure(fig), use_container_width=True)
+plot_df = team_df.dropna(subset=[x_var, y_var])
+if plot_df.empty:
+    st.info("Nessuna squadra con entrambe le metriche disponibili.")
+else:
+    fig = go.Figure()
+    highlighted = plot_df.Team.isin([selected_team, *extra])
+    for active, subset in ((False, plot_df[~highlighted]), (True, plot_df[highlighted])):
+        fig.add_scatter(x=subset[x_var], y=subset[y_var], text=subset.Team,
+                        mode="markers+text" if active else "markers", textposition="top center",
+                        marker=dict(size=14 if active else 9, color="#2185B2" if active else "#B9C9D3",
+                                    line=dict(width=1, color="white")),
+                        hovertemplate="%{text}<br>" + display_label(x_var) + " %{x:.2f}<br>" +
+                                      display_label(y_var) + " %{y:.2f}<extra></extra>")
+    line = dict(color="#8197A6", width=1, dash="dot")
+    fig.add_vline(x=plot_df[x_var].mean(), line=line)
+    fig.add_hline(y=plot_df[y_var].mean(), line=line)
+    for x, y, label in [(0,1,"X sotto · Y sopra"), (1,1,"Entrambi sopra"),
+                        (0,0,"Entrambi sotto"), (1,0,"X sopra · Y sotto")]:
+        fig.add_annotation(x=x, y=y, xref="paper", yref="paper", text=label, showarrow=False,
+                           font=dict(size=11), bgcolor="rgba(255,255,255,.8)")
+    fig.update_layout(height=490, showlegend=False, margin=dict(l=20,r=20,t=20,b=40),
+                      xaxis_title=display_label(x_var), yaxis_title=display_label(y_var))
+    st.caption("Le linee tratteggiate indicano le medie delle squadre con entrambe le metriche disponibili.")
+    st.plotly_chart(light_plotly_figure(fig), use_container_width=True)
