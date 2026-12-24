@@ -19,6 +19,7 @@ from src.gk_scoring import (
     build_gk_reference_df,
     format_metric_value as format_gk_metric_value,
     metric_value_and_percentile as gk_metric_value_and_percentile,
+    metric_series as gk_metric_series,
     overall as gk_overall,
     radar_axis_score as gk_radar_axis_score,
 )
@@ -27,6 +28,7 @@ from src.scoring import (
     all_group_scores,
     build_reference_df,
     format_metric_value,
+    metric_series,
     metric_value_and_percentile,
     radar_axis_score,
     role_overall,
@@ -361,6 +363,60 @@ with dl_right:
         use_container_width=True,
     )
 
+
+st.markdown("### Confronto grafico")
+metric_specs = {}
+for group_name, group in GROUPS.items():
+    for metric in group.get("metrics", []):
+        key = metric.get("derived") or metric.get("column")
+        if key:
+            label = metric.get("label", key)
+            metric_specs.setdefault(f"{label} · {key}", metric)
+
+view = st.radio("Distribuzioni", ["Metriche singole", "Famiglie"], horizontal=True)
+if view == "Famiglie":
+    options = list(GROUPS)
+else:
+    family = st.selectbox("Famiglia", ["Tutte", *GROUPS])
+    options = [name for name, spec in metric_specs.items()
+               if family == "Tutte" or spec in GROUPS[family].get("metrics", [])]
+chosen = st.multiselect("Dimensioni da confrontare", options, default=options[:3], max_selections=5)
+scale = st.radio("Scala", ["Z-score", "Percentile"], horizontal=True)
+series_fn = gk_metric_series if IS_GK else metric_series
+points = []
+for name in chosen:
+    pair = []
+    for player, ref, scores in [(selected_player, sel_ref, sel_scores),
+                                (comparison_player, cmp_ref, cmp_scores)]:
+        if view == "Famiglie":
+            value = scores.get(name, float("nan"))
+            pair.append(value if scale == "Percentile" else float("nan"))
+            continue
+        spec = metric_specs[name]
+        ref_values = series_fn(ref, spec, mode).dropna()
+        value, pct = _metric_vp(player, ref, spec, mode)
+        sign = 1 if spec.get("higher_is_better", True) else -1
+        sd = ref_values.std(ddof=0)
+        pair.append(pct if scale == "Percentile" else
+                    sign * (value - ref_values.mean()) / sd if sd > 1e-12 else float("nan"))
+    points.append(pair)
+if chosen:
+    if view == "Famiglie" and scale == "Z-score":
+        st.caption("Per le famiglie seleziona Percentile.")
+    else:
+        fig = go.Figure()
+        for i, player in enumerate([selected_player, comparison_player]):
+            fig.add_scatter(x=chosen, y=[pair[i] for pair in points], mode="lines+markers",
+                            name=str(player["Player"]), line=dict(color=["#2185B2", "#495E6B"][i]),
+                            marker=dict(size=10))
+        fig.update_layout(height=390, margin=dict(l=25,r=20,t=20,b=60), yaxis_title=scale)
+        if scale == "Percentile":
+            fig.update_yaxes(range=[0, 100])
+        st.plotly_chart(light_plotly_figure(fig), use_container_width=True)
+        st.dataframe(pd.DataFrame(points, index=chosen,
+                     columns=[str(selected_player["Player"]), str(comparison_player["Player"])]).round(2))
+        st.caption("Ogni giocatore è valutato rispetto al proprio gruppo di riferimento. "
+                   "Lo Z-score delle metriche negative è orientato verso i valori favorevoli.")
 
 st.markdown("### Metric families")
 panel_cols = st.columns(2)

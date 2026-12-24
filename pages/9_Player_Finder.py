@@ -650,10 +650,15 @@ with st.sidebar:
         .drop_duplicates()
         .sort_values("style_cluster_id")
     )
-    cluster_ids = role_clusters["style_cluster_id"].astype(str).tolist() if not role_clusters.empty else []
+    cluster_labels = {}
+    for _, row in role_clusters.iterrows():
+        name = str(row["style_cluster_name"]).strip()
+        if name and name.lower() != "nan":
+            cluster_labels.setdefault(name, []).append(str(row["style_cluster_id"]))
     manual_clusters: list[str] = []
     if cluster_mode == "Manual clusters":
-        manual_clusters = st.multiselect("Clusters", cluster_ids, default=[])
+        selected_names = st.multiselect("Profili di stile", sorted(cluster_labels), default=[])
+        manual_clusters = [cid for name in selected_names for cid in cluster_labels[name]]
     elif cluster_mode == "Same as anchor" and anchor_row is None:
         st.caption("Seleziona un anchor player per usare il suo cluster.")
 
