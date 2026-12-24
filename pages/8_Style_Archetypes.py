@@ -71,8 +71,8 @@ def apply_cluster_labels(profile_df: pd.DataFrame, labels_df: pd.DataFrame) -> p
 
 
 ID = "style_cluster_id"
-ROLES = {"CB": "Difensori centrali", "FB": "Terzini", "MF": "Centrocampisti",
-         "AM": "Trequartisti", "W": "Ali", "FW": "Attaccanti", "GK": "Portieri"}
+ROLES = {"GK": "Portiere", "CB": "Difensore centrale", "FB": "Terzino", "MF": "Centrocampista",
+         "AM": "Trequartista", "W": "Ala", "FW": "Attaccante"}
 
 
 def differences(metrics, selected, names):

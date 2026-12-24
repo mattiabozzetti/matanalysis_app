@@ -7,6 +7,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from src.role_utils import COMPARISON_ROLE_LABELS
 from src.data_loader import player_index, available_leagues, available_seasons, load_players_enriched
 from src.gk_data_loader import available_gk_leagues, available_gk_seasons, load_gk_enriched
 from src.gk_metric_catalog import (
@@ -45,7 +46,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-player_type = st.selectbox("Comparison type", ["Outfield players", "Goalkeepers"], index=0)
+player_type = st.selectbox("Comparison type", ["Outfield players", "Goalkeepers"], index=0, key="comparison_type")
 
 IS_GK = player_type == "Goalkeepers"
 if IS_GK:
@@ -139,12 +140,18 @@ with st.sidebar:
     st.markdown("### Gruppo di riferimento")
     if IS_GK:
         compare_role = "GK"
-        st.caption("Ruolo di confronto · Portiere")
+        st.selectbox("Ruolo di confronto", ["GK"], format_func=COMPARISON_ROLE_LABELS.get)
     else:
-        role_keys = list(ROLE_BUCKETS)
+        role_keys = ["GK", *ROLE_BUCKETS]
         default_role = selected_player.get("Role bucket", "AM")
         compare_role = st.selectbox("Ruolo di confronto", role_keys,
-                                    index=role_keys.index(default_role) if default_role in role_keys else 0)
+                                    index=role_keys.index(default_role) if default_role in role_keys else 1,
+                                    format_func=COMPARISON_ROLE_LABELS.get)
+        if compare_role == "GK":
+            def open_goalkeepers():
+                st.session_state["comparison_type"] = "Goalkeepers"
+            st.button("Apri il confronto portieri", on_click=open_goalkeepers)
+            st.stop()
 
     mode = st.selectbox("Valori delle metriche", ["Raw", "Possession-adjusted"], index=1,
                         format_func=lambda m: "Grezzi" if m == "Raw" else "Corretti per possesso")

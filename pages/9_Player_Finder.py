@@ -6,6 +6,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from src.role_utils import COMPARISON_ROLE_LABELS
 from src.finder_distribution import inspect, threshold_input, standardize
 from src.team_context import filter_context
 import streamlit as st
@@ -601,7 +602,7 @@ with st.sidebar:
 
     role_options = [r for r in ["CB", "FB", "MF", "AM", "W", "FW"] if r in ROLE_BUCKETS]
     default_role = preset["role"] if preset.get("role") in role_options else "CB"
-    role = st.selectbox("Target role", role_options, index=role_options.index(default_role))
+    role = st.selectbox("Ruolo", role_options, index=role_options.index(default_role), format_func=COMPARISON_ROLE_LABELS.get)
 
     scope = st.selectbox("Candidate scope", ["All leagues", "Big Five", "Single competition", "Custom competitions"], index=1)
     comps = all_competitions(season_df)

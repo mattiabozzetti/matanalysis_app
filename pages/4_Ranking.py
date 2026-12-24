@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from src.role_utils import COMPARISON_ROLE_LABELS
 from src.competition_utils import is_big_five_mask
 from src.data_loader import player_index, available_leagues, available_seasons, load_players_enriched
 from src.export_utils import render_export_png_button
@@ -96,7 +97,7 @@ with st.sidebar:
         leagues = available_gk_leagues(data) if is_gk else available_leagues(data)
         league = st.selectbox("Campionato", leagues)
     role = "GK" if is_gk else st.selectbox("Ruolo", ["All positions", *ROLE_BUCKETS],
-                                          format_func=lambda r: "Tutti i ruoli" if r == "All positions" else r)
+                                          format_func=lambda r: "Tutti i ruoli" if r == "All positions" else COMPARISON_ROLE_LABELS[r])
     minutes = st.number_input("Minuti minimi", 0, 6000, 900, step=100)
     mode = st.selectbox("Valori delle metriche", ["Possession-adjusted", "Raw"],
                         format_func=lambda m: "Grezzi" if m == "Raw" else "Corretti per possesso")

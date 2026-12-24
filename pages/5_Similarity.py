@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from src.role_utils import COMPARISON_ROLE_LABELS
 from src.competition_utils import filter_big_five
 from src.data_loader import player_index, available_leagues, available_seasons, load_players_enriched
 from src.export_utils import render_export_png_button
@@ -114,9 +115,14 @@ with st.sidebar:
 
     st.markdown("---")
     default_role = selected_player.get("Role bucket", "AM")
-    role_keys = list(ROLE_BUCKETS.keys())
+    role_keys = ["GK", *ROLE_BUCKETS]
     default_role_index = role_keys.index(default_role) if default_role in role_keys else 0
-    compare_role = st.selectbox("Compare as role", role_keys, index=default_role_index)
+    compare_role = st.selectbox("Ruolo di confronto", role_keys, index=default_role_index, format_func=COMPARISON_ROLE_LABELS.get)
+
+    if compare_role == "GK":
+        if st.button("Apri la scheda portiere"):
+            st.switch_page("pages/3_Goalkeeper_Card.py")
+        st.stop()
 
     profile = st.selectbox("Similarity profile", ["Balanced", "Playing Style", "Performance"], index=0)
     mode = st.selectbox("Metric value", ["Raw", "Possession-adjusted"], index=1)

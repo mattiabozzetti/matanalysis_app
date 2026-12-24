@@ -26,6 +26,16 @@ ROLE_LABELS: dict[str, str] = {
     "FW": "FORWARD",
 }
 
+COMPARISON_ROLE_LABELS = {
+    "GK": "Portiere",
+    "CB": "Difensore centrale",
+    "FB": "Terzino",
+    "MF": "Centrocampista",
+    "AM": "Trequartista",
+    "W": "Ala",
+    "FW": "Attaccante",
+}
+
 POSITION_TO_BUCKET: dict[str, str] = {
     position: bucket
     for bucket, positions in ROLE_BUCKETS.items()
