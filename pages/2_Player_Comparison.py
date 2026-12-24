@@ -135,51 +135,53 @@ comparison_player = _player_selector("cmp", "COMPARISON PLAYER")
 st.markdown('<div style="height:10px;border-bottom:1px solid rgba(33,133,178,0.14);margin:0.7rem 0 0.9rem 0;"></div>', unsafe_allow_html=True)
 selected_player = _player_selector("sel", "SELECTED PLAYER", default_league=_fmt_text(comparison_player.get("League")))
 
-context_cols = st.columns([1.1, 1.0, 1.1, 1.15, 1.15])
+with st.sidebar:
+    st.markdown("### Gruppo di riferimento")
+    context_cols = st.columns([1.1, 1.0, 1.1, 1.15, 1.15])
 
-if IS_GK:
-    compare_role = "GK"
-    with context_cols[0]:
-        st.markdown('<div class="control-label">Compare as role</div><div class="minute-stepper-value">GK only</div>', unsafe_allow_html=True)
-else:
-    role_keys = list(ROLE_BUCKETS.keys())
-    default_role = selected_player.get("Role bucket", "AM")
-    default_role_index = role_keys.index(default_role) if default_role in role_keys else 0
-    with context_cols[0]:
-        compare_role = st.selectbox("Compare as role", role_keys, index=default_role_index)
-
-with context_cols[1]:
-    mode = st.selectbox("Metric value", ["Raw", "Possession-adjusted"], index=1)
-with context_cols[2]:
-    reference_scope = st.selectbox("Reference scope", ["Player league", "Big Five", "All leagues", "Custom leagues"], index=0)
-
-custom_leagues: list[str] = []
-with context_cols[3]:
-    if reference_scope == "Custom leagues":
-        all_leagues = _available_leagues(df)
-        custom_leagues = st.multiselect(
-            "Custom leagues",
-            all_leagues,
-            default=[l for l in big_five if l in all_leagues],
-        )
+    if IS_GK:
+        compare_role = "GK"
+        with context_cols[0]:
+            st.markdown('<div class="control-label">Compare as role</div><div class="minute-stepper-value">GK only</div>', unsafe_allow_html=True)
     else:
-        st.markdown('<div class="control-label">Custom leagues</div><div class="minute-stepper-value">—</div>', unsafe_allow_html=True)
+        role_keys = list(ROLE_BUCKETS.keys())
+        default_role = selected_player.get("Role bucket", "AM")
+        default_role_index = role_keys.index(default_role) if default_role in role_keys else 0
+        with context_cols[0]:
+            compare_role = st.selectbox("Compare as role", role_keys, index=default_role_index)
 
-with context_cols[4]:
-    st.markdown('<div class="control-label">Min ref minutes</div>', unsafe_allow_html=True)
-    session_key = "gk_comp_min_minutes_ref" if IS_GK else "comparison_min_minutes_ref"
-    if session_key not in st.session_state:
-        st.session_state[session_key] = 900
-    b1, bv, b2 = st.columns([0.8, 1.2, 0.8])
-    with b1:
-        if st.button("−", key=f"{session_key}_minus", use_container_width=True):
-            st.session_state[session_key] = max(0, int(st.session_state[session_key]) - 100)
-    with b2:
-        if st.button("+", key=f"{session_key}_plus", use_container_width=True):
-            st.session_state[session_key] = min(2500, int(st.session_state[session_key]) + 100)
-    min_minutes = int(st.session_state[session_key])
-    with bv:
-        st.markdown(f'<div class="minute-stepper-value">{min_minutes}</div>', unsafe_allow_html=True)
+    with context_cols[1]:
+        mode = st.selectbox("Metric value", ["Raw", "Possession-adjusted"], index=1)
+    with context_cols[2]:
+        reference_scope = st.selectbox("Reference scope", ["Player league", "Big Five", "All leagues", "Custom leagues"], index=0)
+
+    custom_leagues: list[str] = []
+    with context_cols[3]:
+        if reference_scope == "Custom leagues":
+            all_leagues = _available_leagues(df)
+            custom_leagues = st.multiselect(
+                "Custom leagues",
+                all_leagues,
+                default=[l for l in big_five if l in all_leagues],
+            )
+        else:
+            st.markdown('<div class="control-label">Custom leagues</div><div class="minute-stepper-value">—</div>', unsafe_allow_html=True)
+
+    with context_cols[4]:
+        st.markdown('<div class="control-label">Min ref minutes</div>', unsafe_allow_html=True)
+        session_key = "gk_comp_min_minutes_ref" if IS_GK else "comparison_min_minutes_ref"
+        if session_key not in st.session_state:
+            st.session_state[session_key] = 900
+        b1, bv, b2 = st.columns([0.8, 1.2, 0.8])
+        with b1:
+            if st.button("−", key=f"{session_key}_minus", use_container_width=True):
+                st.session_state[session_key] = max(0, int(st.session_state[session_key]) - 100)
+        with b2:
+            if st.button("+", key=f"{session_key}_plus", use_container_width=True):
+                st.session_state[session_key] = min(2500, int(st.session_state[session_key]) + 100)
+        min_minutes = int(st.session_state[session_key])
+        with bv:
+            st.markdown(f'<div class="minute-stepper-value">{min_minutes}</div>', unsafe_allow_html=True)
 
 
 def _build_ref(player_row: pd.Series) -> pd.DataFrame:
@@ -381,7 +383,14 @@ else:
     options = [name for name, spec in metric_specs.items()
                if family == "Tutte" or spec in GROUPS[family].get("metrics", [])]
 chosen = st.multiselect("Dimensioni da confrontare", options, default=options[:3], max_selections=5)
-scale = st.radio("Scala", ["Z-score", "Percentile"], horizontal=True)
+with st.sidebar:
+    st.markdown("### Distribuzioni")
+    scale = st.radio("Scala", ["Z-score", "Percentile"])
+    if scale == "Z-score":
+        interval = st.slider("Intervallo Z-score", -5.0, 5.0, (-3.0, 3.0), step=0.25)
+    else:
+        interval = st.slider("Intervallo percentile", 0, 100, (0, 100))
+
 series_fn = gk_metric_series if IS_GK else metric_series
 points = []
 for name in chosen:
@@ -448,7 +457,9 @@ if chosen:
                     values = values.rank(method="max", pct=True) * 100
                     if not spec.get("higher_is_better", True):
                         values = 100-values
-            values = values.dropna().sort_values()
+            values = values.dropna()
+            avg = values.mean()
+            values = values[values.between(interval[0], interval[1])].sort_values()
             if values.empty:
                 continue
             width = .1 if scale == "Z-score" else 2.5
@@ -460,7 +471,6 @@ if chosen:
                             marker=dict(size=5, color="#8197A6" if same_reference else colors[i], opacity=.38),
                             text=ref.loc[values.index, "Player"], showlegend=False,
                             hovertemplate="%{text}<br>%{y:.2f}<extra></extra>")
-            avg = values.mean()
             fig.add_shape(type="line", x0=j-.43, x1=j+.43, y0=avg, y1=avg,
                           line=dict(color="#758994" if same_reference else colors[i], dash="dot"))
             fig.add_annotation(x=j-.43, y=avg, text=f"Media {avg:.1f}", showarrow=False,
@@ -471,17 +481,10 @@ if chosen:
                         line=dict(color=colors[i], width=1.5), marker=dict(size=14, line=dict(color="white", width=2)))
     fig.update_layout(height=395, margin=dict(l=40,r=20,t=20,b=65), yaxis_title=scale)
     fig.update_xaxes(tickmode="array", tickvals=list(range(len(chosen))), ticktext=chosen, showgrid=False)
+    fig.update_yaxes(range=list(interval))
     if scale == "Percentile":
-        fig.update_yaxes(range=[-6,106], tickvals=list(range(0,101,20)))
+        fig.update_yaxes(tickvals=list(range(0,101,20)))
     st.plotly_chart(light_plotly_figure(fig), use_container_width=True)
-    st.caption("I punti rappresentano il campione. Le linee puntinate indicano le medie. "
-               "Se i campioni differiscono, i punti seguono il colore del rispettivo giocatore.")
-    first_label = f"A · {selected_player['Player']} · {selected_player.get('Team', '')}"
-    second_label = f"B · {comparison_player['Player']} · {comparison_player.get('Team', '')}"
-    st.dataframe(pd.DataFrame(points, index=chosen,
-                 columns=[first_label, second_label]).round(2))
-    st.caption("Ogni giocatore è valutato rispetto al proprio gruppo di riferimento. "
-               "Lo Z-score delle metriche negative è orientato verso i valori favorevoli.")
 
 st.markdown("### Metric families")
 panel_cols = st.columns(2)
