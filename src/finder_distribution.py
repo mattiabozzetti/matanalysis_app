@@ -1,6 +1,7 @@
 """Finder thresholds and graphics use the same unfiltered reference population."""
 import numpy as np
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 from .ranking_distribution import distribution_figure
@@ -13,6 +14,36 @@ def standardize(values):
     return (values - values.mean()) / sd
 
 
+def metric_histogram(slot, axis, included, start, end, bounds, key, unit):
+    """Send only bin counts to the browser, even for large reference pools."""
+    bins = min(40, max(8, int(np.sqrt(len(axis)))))
+    counts, edges = np.histogram(axis, bins=bins, range=(start, end))
+    hits, _ = np.histogram(axis[included], bins=edges)
+    centers = (edges[:-1] + edges[1:]) / 2
+    hover = [[f"{a:.4g} – {b:.4g}", int(n), int(h)]
+             for a, b, n, h in zip(edges, edges[1:], counts, hits)]
+    fig = go.Figure()
+    for heights, color in [(hits, "#2185B2"), (counts-hits, "#D5E0E7")]:
+        fig.add_bar(x=centers, y=heights, marker_color=color, customdata=hover,
+                    hovertemplate="%{customdata[0]}<br>Campione · %{customdata[1]}<br>Inclusi · %{customdata[2]}<extra></extra>")
+    for x in bounds:
+        fig.add_vline(x=x, line_color="#2185B2", line_width=1)
+    median = float(axis.median())
+    fig.add_vline(x=median, line_color="#495E6B", line_dash="dot", line_width=1)
+    fig.add_annotation(x=median, y=1, yref="paper", yanchor="bottom", showarrow=False,
+                       xanchor="left" if median < (start+end)/2 else "right",
+                       text=f"Mediana {median:.3g}", font=dict(size=11))
+    fig.update_layout(height=155, margin=dict(l=12, r=12, t=25, b=24), showlegend=False,
+                      barmode="stack", bargap=.12, template="plotly_white",
+                      font=dict(family="Roboto, Arial, sans-serif", size=11, color="#303030"),
+                      hoverlabel=dict(bgcolor="white", font_color="#303030"))
+    fig.update_xaxes(range=[start, end], nticks=5, fixedrange=True, showgrid=False,
+                     zeroline=False, title=None, ticksuffix="°" if unit == "Percentile" else "")
+    fig.update_yaxes(visible=False, fixedrange=True, rangemode="tozero")
+    slot.plotly_chart(fig, key=f"hist_{key}", theme=None, use_container_width=True,
+                      config={"displayModeBar": False, "scrollZoom": False})
+
+
 def threshold_input(reference, candidates, metric, default, direction, key):
     values = pd.to_numeric(reference[metric], errors="coerce").replace([np.inf, -np.inf], np.nan).dropna()
     if values.empty:
@@ -20,7 +51,9 @@ def threshold_input(reference, candidates, metric, default, direction, key):
         return None
     low, high = float(values.min()), float(values.max())
     if low == high:
-        st.caption(f"Valore unico nel campione · {low:g}")
+        pad = max(abs(low)*.05, .01)
+        metric_histogram(st, values, values.notna(), low-pad, high+pad, (), key, "Valore")
+        st.caption(f"Valore unico nel campione · {low:g} su {len(values)} giocatori")
         return low, high
 
     unit = st.radio(f"Scala · {metric}", ["Valore", "Z-score", "Percentile"],
@@ -56,16 +89,7 @@ def threshold_input(reference, candidates, metric, default, direction, key):
     lo, hi = raw(left), raw(right)
     # Use the same inclusive bounds for the bars, counts and shortlist.
     included = values.between(lo, hi)
-    counts, edges = np.histogram(axis, bins=48, range=(start,end))
-    hits, _ = np.histogram(axis[included], bins=edges)
-    bars = []
-    for i, (n, hit) in enumerate(zip(counts, hits)):
-        for count, color in [(n, "#dce5eb"), (hit, "#2185b2")]:
-            if count:
-                height = max(2, 72*count/counts.max())
-                bars.append(f'<rect x="{i*10+1}" y="{74-height}" width="8" height="{height}" fill="{color}"/>')
-    chart.html('<svg width="100%" height="76" viewBox="0 0 480 76" preserveAspectRatio="none" '
-                   'role="img" aria-label="Distribuzione del campione">' + ''.join(bars) + '</svg>')
+    metric_histogram(chart, axis, included, start, end, (left, right), key, unit)
     passing = int(included.reindex(candidates.index, fill_value=False).sum())
     st.caption(f"Valori da {lo:.4g} a {hi:.4g} · mediana {values.median():.4g} · "
                f"{passing} su {len(candidates)} candidati · {included.mean():.0%} del campione valido")
