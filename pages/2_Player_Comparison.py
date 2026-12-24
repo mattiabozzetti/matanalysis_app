@@ -413,8 +413,10 @@ if chosen:
         if scale == "Percentile":
             fig.update_yaxes(range=[0, 100])
         st.plotly_chart(light_plotly_figure(fig), use_container_width=True)
+        first_label = f"A · {selected_player['Player']} · {selected_player.get('Team', '')}"
+        second_label = f"B · {comparison_player['Player']} · {comparison_player.get('Team', '')}"
         st.dataframe(pd.DataFrame(points, index=chosen,
-                     columns=[str(selected_player["Player"]), str(comparison_player["Player"])]).round(2))
+                     columns=[first_label, second_label]).round(2))
         st.caption("Ogni giocatore è valutato rispetto al proprio gruppo di riferimento. "
                    "Lo Z-score delle metriche negative è orientato verso i valori favorevoli.")
 
