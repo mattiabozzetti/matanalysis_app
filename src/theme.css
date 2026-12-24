@@ -106,3 +106,13 @@
     color:var(--ink);font:400 14px var(--report-font);cursor:pointer;
 }
 .report-export button:hover,.stButton button:hover,.stDownloadButton button:hover {background:var(--wash)}
+
+/* Sidebar controls use the available width on narrow screens. */
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+    gap: .75rem;
+}
+[data-testid="stSidebar"] :is([data-testid="stSelectbox"], [data-testid="stMultiSelect"],
+[data-testid="stNumberInput"], [data-testid="stSlider"], [data-testid="stRadio"]) {
+    min-width: 0;
+    width: 100%;
+}

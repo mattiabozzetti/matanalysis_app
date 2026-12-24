@@ -137,51 +137,27 @@ selected_player = _player_selector("sel", "SELECTED PLAYER", default_league=_fmt
 
 with st.sidebar:
     st.markdown("### Gruppo di riferimento")
-    context_cols = st.columns([1.1, 1.0, 1.1, 1.15, 1.15])
-
     if IS_GK:
         compare_role = "GK"
-        with context_cols[0]:
-            st.markdown('<div class="control-label">Compare as role</div><div class="minute-stepper-value">GK only</div>', unsafe_allow_html=True)
+        st.caption("Ruolo di confronto · Portiere")
     else:
-        role_keys = list(ROLE_BUCKETS.keys())
+        role_keys = list(ROLE_BUCKETS)
         default_role = selected_player.get("Role bucket", "AM")
-        default_role_index = role_keys.index(default_role) if default_role in role_keys else 0
-        with context_cols[0]:
-            compare_role = st.selectbox("Compare as role", role_keys, index=default_role_index)
+        compare_role = st.selectbox("Ruolo di confronto", role_keys,
+                                    index=role_keys.index(default_role) if default_role in role_keys else 0)
 
-    with context_cols[1]:
-        mode = st.selectbox("Metric value", ["Raw", "Possession-adjusted"], index=1)
-    with context_cols[2]:
-        reference_scope = st.selectbox("Reference scope", ["Player league", "Big Five", "All leagues", "Custom leagues"], index=0)
-
+    mode = st.selectbox("Valori delle metriche", ["Raw", "Possession-adjusted"], index=1,
+                        format_func=lambda m: "Grezzi" if m == "Raw" else "Corretti per possesso")
+    scope_labels = {"Player league": "Campionato del giocatore", "Big Five": "Big Five",
+                    "All leagues": "Tutti i campionati", "Custom leagues": "Campionati personalizzati"}
+    reference_scope = st.selectbox("Campione di riferimento", list(scope_labels), format_func=scope_labels.get)
     custom_leagues: list[str] = []
-    with context_cols[3]:
-        if reference_scope == "Custom leagues":
-            all_leagues = _available_leagues(df)
-            custom_leagues = st.multiselect(
-                "Custom leagues",
-                all_leagues,
-                default=[l for l in big_five if l in all_leagues],
-            )
-        else:
-            st.markdown('<div class="control-label">Custom leagues</div><div class="minute-stepper-value">—</div>', unsafe_allow_html=True)
-
-    with context_cols[4]:
-        st.markdown('<div class="control-label">Min ref minutes</div>', unsafe_allow_html=True)
-        session_key = "gk_comp_min_minutes_ref" if IS_GK else "comparison_min_minutes_ref"
-        if session_key not in st.session_state:
-            st.session_state[session_key] = 900
-        b1, bv, b2 = st.columns([0.8, 1.2, 0.8])
-        with b1:
-            if st.button("−", key=f"{session_key}_minus", use_container_width=True):
-                st.session_state[session_key] = max(0, int(st.session_state[session_key]) - 100)
-        with b2:
-            if st.button("+", key=f"{session_key}_plus", use_container_width=True):
-                st.session_state[session_key] = min(2500, int(st.session_state[session_key]) + 100)
-        min_minutes = int(st.session_state[session_key])
-        with bv:
-            st.markdown(f'<div class="minute-stepper-value">{min_minutes}</div>', unsafe_allow_html=True)
+    if reference_scope == "Custom leagues":
+        all_leagues = _available_leagues(df)
+        custom_leagues = st.multiselect("Campionati", all_leagues,
+                                       default=[l for l in big_five if l in all_leagues])
+    min_minutes = st.number_input("Minuti minimi nel campione", min_value=0, max_value=2500,
+                                  value=900, step=100, key=f"comparison_minutes_{IS_GK}")
 
 
 def _build_ref(player_row: pd.Series) -> pd.DataFrame:
