@@ -7,7 +7,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from src.role_utils import COMPARISON_ROLE_LABELS
-from src.finder_distribution import inspect, threshold_input, standardize
+from src.finder_distribution import inspect, threshold_input, standardize, range_label
 from src.team_context import filter_context
 import streamlit as st
 
@@ -393,18 +393,6 @@ def default_threshold(reference: pd.DataFrame, spec: MetricSpec, strictness: str
     return float(values.quantile(base_q))
 
 
-def pass_criterion(value: Any, threshold: float, direction: str) -> bool:
-    if pd.isna(value):
-        return False
-    try:
-        value = float(value)
-    except Exception:
-        return False
-    if direction == "max":
-        return value <= threshold
-    return value >= threshold
-
-
 def metric_percentile(reference: pd.DataFrame, values: pd.Series, metric_name: str, direction: str) -> pd.Series:
     ref = pd.to_numeric(reference.get(metric_name), errors="coerce").dropna()
     values = pd.to_numeric(values, errors="coerce")
@@ -506,14 +494,11 @@ def render_cards(df: pd.DataFrame, criteria: list[MetricSpec], active_family_nam
             for criterion in criteria[: 6 - len(chips)]:
                 metric_name = criterion["metric"]
                 value = row.get(metric_name, np.nan)
-                threshold = criterion["threshold"]
-                direction = criterion["direction"]
-                passed = pass_criterion(value, threshold, direction)
-                sign = "≥" if direction == "min" else "≤"
+                passed = row[f"pass__{metric_name}"]
                 chips.append(
                     f'<div class="finder-chip {"finder-chip-pass" if passed else "finder-chip-fail"}">'
                     f'<span>{html.escape(metric_name)}</span>'
-                    f'<strong>{fmt_num(value)} {sign} {fmt_num(threshold)}</strong>'
+                    f'<strong>{fmt_num(value)} · {range_label(criterion)}</strong>'
                     f'</div>'
                 )
 
@@ -720,7 +705,7 @@ st.markdown(
 
 all_family_names = list(FAMILY_LIBRARY.keys())
 active_family_names = st.multiselect(
-    "Metric families",
+    "Famiglie di metriche",
     all_family_names,
     default=default_family_names,
     help="Scegli famiglie ampie. Ogni famiglia contiene più metriche raw, modificabili sotto.",
@@ -732,99 +717,68 @@ active_criteria: list[MetricSpec] = []
 family_weights: dict[str, float] = {}
 family_metrics: dict[str, list[MetricSpec]] = {}
 
-with st.expander("Famiglie, pesi e soglie", expanded=False):
-    st.caption("≥ minimo · ≤ massimo. Percentili e Z-score delle soglie seguono il valore grezzo. Z = 0 indica la media, +1 una deviazione standard sopra la media.")
-    for family_name in active_family_names:
-        family = FAMILY_LIBRARY[family_name]
-        specs = available_metric_specs(reference_pool, family["metrics"])
-        if not specs:
-            continue
+weight_summary = st.empty()
+st.caption("Apri una famiglia per regolarne il peso. Trascina gli estremi sotto le barre per scegliere i valori ammessi. "
+           "L’azzurro indica la parte selezionata del campione di riferimento.")
 
-        default_weight = float(preset_families.get(family_name, 1 / len(active_family_names))) if isinstance(preset_families, dict) else 1 / len(active_family_names)
-        st.markdown(
-            f"""
-<div class="finder-family-card">
-  <div class="finder-family-title"><span>{html.escape(family_name)}</span><span class="finder-family-score">weight</span></div>
-  <div class="finder-family-desc">{html.escape(family["description"])}</div>
-</div>
-""",
-            unsafe_allow_html=True,
-        )
-        c_weight, c_metrics = st.columns([0.28, 0.72])
-        with c_weight:
-            family_weights[family_name] = st.number_input(
-                f"{family_name} weight",
-                min_value=0.0,
-                max_value=1.0,
-                value=float(round(default_weight, 2)),
-                step=0.05,
-                key=f"weight_{family_name}",
-            )
-        with c_metrics:
-            metric_labels = [s["metric"] for s in specs]
-            selected_metrics = st.multiselect(
-                f"{family_name} metrics",
-                metric_labels,
-                default=metric_labels,
-                key=f"metrics_{family_name}",
-            )
 
-        selected_specs = [s for s in specs if s["metric"] in selected_metrics]
-        family_metrics[family_name] = []
+def edit_metric(spec, family_name):
+    name = spec["metric"]
+    key = f"{family_name}_{name}"
+    if name in shared:
+        st.caption(f"{name} · intervallo condiviso con {shared[name]['family']}")
+        family_metrics[family_name].append(shared[name])
+        return
+    if not st.checkbox(name, value=True, key=f"active_{key}"):
+        return
+    direction = st.selectbox(f"Valori preferiti · {name}", ["min", "max"],
+                             index=int(spec["direction"] == "max"),
+                             format_func=lambda d: "Più alti" if d == "min" else "Più bassi",
+                             key=f"dir_{key}")
+    default = default_threshold(reference_pool, dict(spec, direction=direction), strictness)
+    bounds = threshold_input(reference_pool, candidate_pool, name, default, direction, key)
+    if bounds is None:
+        return
+    criterion = dict(spec, bounds=bounds, family=family_name, direction=direction)
+    active_criteria.append(criterion)
+    shared[name] = criterion
+    family_metrics[family_name].append(criterion)
 
-        for spec in selected_specs:
-            metric_name = spec["metric"]
-            direction = spec["direction"]
-            raw_default = default_threshold(reference_pool, spec, strictness)
-            if metric_name in shared:
-                st.caption(f"{metric_name} · criterio condiviso con {shared[metric_name]['family']}")
-                family_metrics[family_name].append(shared[metric_name])
-                continue
-            c0, c1, c2, c3 = st.columns([.37,.13,.37,.13])
-            c0.markdown(f"**{metric_name}**")
-            direction = c1.selectbox(f"Verso · {metric_name}", ["min","max"], index=int(direction=="max"),
-                                     format_func=lambda d: "≥" if d=="min" else "≤",
-                                     key=f"dir_{family_name}_{metric_name}", label_visibility="collapsed")
-            with c2:
-                threshold = threshold_input(reference_pool, metric_name, raw_default, f"thr_{family_name}_{metric_name}")
-            if c3.checkbox("Attivo", value=True, key=f"active_{family_name}_{metric_name}"):
-                if threshold is None:
-                    st.warning(f"{metric_name} · scegli una scala valida o disattiva il criterio.")
-                    st.stop()
-                criterion = dict(spec, threshold=threshold, family=family_name, direction=direction)
-                active_criteria.append(criterion)
-                shared[metric_name] = criterion
-                family_metrics[family_name].append(criterion)
 
-with st.expander("Add custom metrics", expanded=False):
+for family_name in active_family_names:
+    family = FAMILY_LIBRARY[family_name]
+    specs = available_metric_specs(reference_pool, family["metrics"])
+    if not specs:
+        continue
+    family_metrics[family_name] = []
+    with st.expander(family_name):
+        st.caption(family["description"])
+        default_weight = preset_families.get(family_name, 1 / len(active_family_names))
+        family_weights[family_name] = st.slider("Peso relativo", 0, 100, round(default_weight * 100),
+                                               key=f"weight_{preset_name}_{family_name}")
+        metric_labels = list(dict.fromkeys(s["metric"] for s in specs))
+        selected_metrics = st.multiselect("Metriche", metric_labels, default=metric_labels,
+                                          key=f"metrics_{family_name}")
+        columns = st.columns(2)
+        for i, name in enumerate(selected_metrics):
+            with columns[i % 2]:
+                edit_metric(next(s for s in specs if s["metric"] == name), family_name)
+
+with st.expander("Metriche aggiuntive"):
     numeric_cols = [
         c for c in reference_pool.columns
         if c not in {"Season", "Player", "Team", "Position", "Role bucket", "League", "Nation"}
         and pd.to_numeric(reference_pool[c], errors="coerce").notna().sum() > 0
     ]
     custom_metric_names = st.multiselect("Metriche aggiuntive", sorted(numeric_cols), default=[], key="finder_custom_metrics")
-    for cm in custom_metric_names:
-        if cm in shared:
-            st.caption(f"{cm} è già attiva in {shared[cm]['family']}.")
-            continue
-        c0, c1, c2 = st.columns([0.40, 0.20, 0.40])
-        with c0:
-            direction = st.selectbox(f"{cm} direction", ["min", "max"], index=0, key=f"custom_dir_{cm}")
-        with c1:
-            q = st.slider(f"{cm} q", min_value=0.10, max_value=0.90, value=0.60, step=0.05, key=f"custom_q_{cm}")
-        spec = metric(cm, direction, q)
-        thr = default_threshold(reference_pool, spec, strictness)
-        with c2:
-            threshold = threshold_input(reference_pool, cm, thr, f"custom_thr_{cm}")
-            if threshold is None:
-                st.stop()
-        spec["threshold"] = float(threshold)
-        spec["family"] = "Custom"
-        active_criteria.append(spec)
-        family_metrics.setdefault("Custom", []).append(spec)
-    if family_metrics.get("Custom"):
-        family_weights["Custom"] = st.number_input("Peso metriche aggiuntive", 0., 1., .2, step=.05)
+    if custom_metric_names:
+        family_metrics["Custom"] = []
+        family_weights["Custom"] = st.slider("Peso relativo", 0, 100, 20, key="custom_weight")
         active_family_names = [*active_family_names, "Custom"]
+        columns = st.columns(2)
+        for i, cm in enumerate(custom_metric_names):
+            with columns[i % 2]:
+                edit_metric(metric(cm), "Custom")
 
 active_family_names = [f for f in active_family_names if family_metrics.get(f)]
 family_weights = {f: family_weights[f] for f in active_family_names}
@@ -843,11 +797,17 @@ else:
 # Scoring
 # -------------------------------------------------------------------------
 
+weight_summary.caption("Pesi effettivi · " + " · ".join(
+    f"{'Metriche aggiuntive' if f == 'Custom' else f} {w:.1%}" for f, w in family_weights.items()
+))
+if total_w == 0:
+    st.caption("Con tutti i pesi a zero, le famiglie attive hanno lo stesso peso.")
+
 scored = candidate_pool.copy()
 
 for spec in active_criteria:
     metric_name = spec["metric"]
-    scored[f"pass__{metric_name}"] = scored[metric_name].apply(lambda v, s=spec: pass_criterion(v, s["threshold"], s["direction"]))
+    scored[f"pass__{metric_name}"] = pd.to_numeric(scored[metric_name], errors="coerce").between(*spec["bounds"]).fillna(False)
     scored[f"pct__{metric_name}"] = metric_percentile(reference_pool, scored[metric_name], metric_name, spec["direction"])
 
 for family_name in active_family_names:

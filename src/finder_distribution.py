@@ -13,25 +13,68 @@ def standardize(values):
     return (values - values.mean()) / sd
 
 
-def threshold_input(reference, metric, default, key):
-    values = pd.to_numeric(reference[metric], errors="coerce").dropna()
-    unit = st.selectbox(f"Scala · {metric}", ["Valore", "Z-score", "Percentile"],
-                        key="scale_" + key, label_visibility="collapsed")
-    options = dict(label_visibility="collapsed", key=f"{key}_{unit}")
-    if unit == "Z-score":
-        sd = values.std(ddof=0)
-        if pd.isna(sd) or sd <= 1e-12:
-            st.caption("Nessuna variabilità. Seleziona un’altra scala.")
-            return None
-        z = st.number_input(f"SD · {metric}", value=round(float((default-values.mean())/sd), 2),
-                            step=.1, **options)
-        return float(values.mean() + z * sd)
+def threshold_input(reference, candidates, metric, default, direction, key):
+    values = pd.to_numeric(reference[metric], errors="coerce").replace([np.inf, -np.inf], np.nan).dropna()
+    if values.empty:
+        st.caption("Nessun dato disponibile.")
+        return None
+    low, high = float(values.min()), float(values.max())
+    if low == high:
+        st.caption(f"Valore unico nel campione · {low:g}")
+        return low, high
+
+    unit = st.radio(f"Scala · {metric}", ["Valore", "Z-score", "Percentile"],
+                    horizontal=True, key="scale_" + key, label_visibility="collapsed")
+    mean, sd = float(values.mean()), float(values.std(ddof=0))
     if unit == "Percentile":
-        q = st.number_input(f"Percentile · {metric}", 0., 100., float(round(values.le(default).mean()*100)),
-                            step=1., **options)
-        return float(values.quantile(q/100))
-    return st.number_input(f"Soglia · {metric}", value=float(round(default, 3)),
-                           step=.01 if abs(default) < 3 else .1, format="%.3f", **options)
+        axis = (values.rank(method="average") - 1) * 100 / (len(values)-1)
+        start, end = 0., 100.
+        cut = float(np.interp(default, np.sort(values), np.linspace(0, 100, len(values))))
+    elif unit == "Z-score":
+        axis = (values-mean)/sd
+        start, end = float(axis.min()), float(axis.max())
+        cut = (default-mean)/sd
+    else:
+        axis, start, end, cut = values, low, high, default
+    cut = float(np.clip(cut, start, end))
+    initial = (cut, end) if direction == "min" else (start, cut)
+    chart = st.empty()
+    step = (end-start)/500 if unit != "Percentile" else 1.
+    decimals = max(1, min(6, int(np.ceil(-np.log10(step)))))
+    left, right = st.slider(f"Intervallo · {metric}", start, end, initial, step=step,
+                            format=f"%.{decimals}f", label_visibility="collapsed",
+                            key=f"{key}_{unit}_{start}_{end}_{cut}_{direction}")
+    def raw(x):
+        if x <= start:
+            return low
+        if x >= end:
+            return high
+        if unit == "Percentile":
+            return float(values.quantile(x/100))
+        return float(np.clip(x*sd+mean, low, high)) if unit == "Z-score" else x
+
+    lo, hi = raw(left), raw(right)
+    # Use the same inclusive bounds for the bars, counts and shortlist.
+    included = values.between(lo, hi)
+    counts, edges = np.histogram(axis, bins=48, range=(start,end))
+    hits, _ = np.histogram(axis[included], bins=edges)
+    bars = []
+    for i, (n, hit) in enumerate(zip(counts, hits)):
+        for count, color in [(n, "#dce5eb"), (hit, "#2185b2")]:
+            if count:
+                height = max(2, 72*count/counts.max())
+                bars.append(f'<rect x="{i*10+1}" y="{74-height}" width="8" height="{height}" fill="{color}"/>')
+    chart.html('<svg width="100%" height="76" viewBox="0 0 480 76" preserveAspectRatio="none" '
+                   'role="img" aria-label="Distribuzione del campione">' + ''.join(bars) + '</svg>')
+    passing = int(included.reindex(candidates.index, fill_value=False).sum())
+    st.caption(f"Valori da {lo:.4g} a {hi:.4g} · mediana {values.median():.4g} · "
+               f"{passing} su {len(candidates)} candidati · {included.mean():.0%} del campione valido")
+    return lo, hi
+
+
+def range_label(spec):
+    lo, hi = spec["bounds"]
+    return f"{lo:.4g} – {hi:.4g}"
 
 
 def inspect(reference, scored, specs, families, numeric, anchor):
@@ -82,12 +125,14 @@ def inspect(reference, scored, specs, families, numeric, anchor):
     for m in raw:
         if m not in by_name or view == "Famiglie":
             continue
-        limit = by_name[m]["threshold"]
         v = raw[m].dropna()
-        if standardized and v.std(ddof=0) > 1e-12:
-            thresholds[m] = (limit-v.mean())/v.std(ddof=0) * (-1 if m in reverse else 1)
-        elif not standardized and len(v):
-            thresholds[m] = v.le(limit).mean()*100
+        limits = []
+        for limit in by_name[m]["bounds"]:
+            if standardized and v.std(ddof=0) > 1e-12:
+                limits.append((limit-v.mean())/v.std(ddof=0) * (-1 if m in reverse else 1))
+            elif not standardized and len(v):
+                limits.append(v.le(limit).mean()*100)
+        thresholds[m] = limits
     st.caption(f"{len(reference)} giocatori di riferimento · punti grigi per i giocatori, linea grigia per la media, tratteggio azzurro per le soglie. La posizione segue il verso del grafico.")
     for start in range(0, len(raw.columns), 5):
         block = values.iloc[:, start:start+5].dropna(axis=1, how="all")
@@ -101,6 +146,5 @@ def inspect(reference, scored, specs, families, numeric, anchor):
                             "Posizione": values.rank(ascending=False, method="min").loc[selected],
                             "N": raw.count()})
     if view != "Famiglie":
-        summary["Soglia grezza"] = [("≥ " if by_name[m]["direction"] == "min" else "≤ ") +
-                                   f"{by_name[m]['threshold']:.3f}" if m in by_name else "—" for m in raw]
+        summary["Intervallo"] = [range_label(by_name[m]) if m in by_name else "—" for m in raw]
     st.dataframe(summary.round(3), use_container_width=True)

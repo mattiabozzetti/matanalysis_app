@@ -64,8 +64,10 @@ def distribution_figure(scores, players, selected, *, standardized=False, thresh
                       line=dict(color="#758994", width=1, dash="dot"))
         fig.add_annotation(x=i-.43, y=avg, text=f"Media {avg:{number_format}}", showarrow=False,
                            xanchor="left", yanchor="bottom", bgcolor="white", font=dict(size=11))
-        if thresholds and name in thresholds and np.isfinite(thresholds[name]):
-            fig.add_shape(type="line", x0=i-.4, x1=i+.4, y0=thresholds[name], y1=thresholds[name],
+        for limit in np.atleast_1d((thresholds or {}).get(name, [])):
+            if not np.isfinite(limit):
+                continue
+            fig.add_shape(type="line", x0=i-.4, x1=i+.4, y0=limit, y1=limit,
                           line=dict(color="#2185B2", width=2, dash="dash"))
         value = column.loc[selected]
         if pd.notna(value):
