@@ -390,7 +390,20 @@ for name in chosen:
                                 (comparison_player, cmp_ref, cmp_scores)]:
         if view == "Famiglie":
             value = scores.get(name, float("nan"))
-            pair.append(value if scale == "Percentile" else float("nan"))
+            if scale == "Z-score":
+                fn = gk_metric_series if IS_GK else metric_series
+                parts = []
+                for spec in GROUPS[name].get("metrics", []):
+                    if IS_GK and not spec.get("score_include", True):
+                        continue
+                    v = fn(ref, spec, mode)
+                    if v.count() >= 3:
+                        r = v.rank(method="max", pct=True) * 100
+                        parts.append(r if spec.get("higher_is_better", True) else 100-r)
+                dist = pd.concat(parts, axis=1).mean(axis=1) if parts else pd.Series(dtype=float)
+                sd = dist.std(ddof=0)
+                value = (value-dist.mean())/sd if sd > 1e-12 else float("nan")
+            pair.append(value)
             continue
         spec = metric_specs[name]
         ref_values = series_fn(ref, spec, mode).dropna()
@@ -401,24 +414,74 @@ for name in chosen:
                     sign * (value - ref_values.mean()) / sd if sd > 1e-12 else float("nan"))
     points.append(pair)
 if chosen:
-    if view == "Famiglie" and scale == "Z-score":
-        st.caption("Per le famiglie seleziona Percentile.")
-    else:
-        fig = go.Figure()
-        for i, player in enumerate([selected_player, comparison_player]):
-            fig.add_scatter(x=chosen, y=[pair[i] for pair in points], mode="lines+markers",
-                            name=str(player["Player"]), line=dict(color=["#2185B2", "#495E6B"][i]),
-                            marker=dict(size=10))
-        fig.update_layout(height=390, margin=dict(l=25,r=20,t=20,b=60), yaxis_title=scale)
-        if scale == "Percentile":
-            fig.update_yaxes(range=[0, 100])
-        st.plotly_chart(light_plotly_figure(fig), use_container_width=True)
-        first_label = f"A · {selected_player['Player']} · {selected_player.get('Team', '')}"
-        second_label = f"B · {comparison_player['Player']} · {comparison_player.get('Team', '')}"
-        st.dataframe(pd.DataFrame(points, index=chosen,
-                     columns=[first_label, second_label]).round(2))
-        st.caption("Ogni giocatore è valutato rispetto al proprio gruppo di riferimento. "
-                   "Lo Z-score delle metriche negative è orientato verso i valori favorevoli.")
+fig = go.Figure()
+colors = ["#2185B2", "#495E6B"]
+refs = [sel_ref, cmp_ref]
+same_reference = sel_ref.equals(cmp_ref)
+for j, name in enumerate(chosen):
+    for i, ref in enumerate(refs):
+        if i == 1 and same_reference:
+            continue
+        if view == "Famiglie":
+            fn = gk_metric_series if IS_GK else metric_series
+            parts = []
+            for spec in GROUPS[name].get("metrics", []):
+                if IS_GK and not spec.get("score_include", True):
+                    continue
+                v = fn(ref, spec, mode)
+                if v.count() >= 3:
+                    r = v.rank(method="max", pct=True) * 100
+                    parts.append(r if spec.get("higher_is_better", True) else 100-r)
+            values = pd.concat(parts, axis=1).mean(axis=1) if parts else pd.Series(dtype=float)
+            if scale == "Z-score":
+                sd = values.std(ddof=0)
+                values = (values-values.mean())/sd if sd > 1e-12 else values * np.nan
+        else:
+            spec = metric_specs[name]
+            values = series_fn(ref, spec, mode)
+            if scale == "Z-score":
+                sd = values.std(ddof=0)
+                values = (values-values.mean()) / sd if sd > 1e-12 else values * np.nan
+                if not spec.get("higher_is_better", True):
+                    values = -values
+            else:
+                values = values.rank(method="max", pct=True) * 100
+                if not spec.get("higher_is_better", True):
+                    values = 100-values
+        values = values.dropna().sort_values()
+        if values.empty:
+            continue
+        width = .1 if scale == "Z-score" else 2.5
+        buckets = (values / width).round()
+        groups = values.groupby(buckets)
+        counts = groups.transform("size")
+        offsets = (groups.cumcount()-(counts-1)/2) * min(.038, .56/counts.max())
+        fig.add_scatter(x=j+offsets, y=values, mode="markers",
+                        marker=dict(size=5, color="#8197A6" if same_reference else colors[i], opacity=.38),
+                        text=ref.loc[values.index, "Player"], showlegend=False,
+                        hovertemplate="%{text}<br>%{y:.2f}<extra></extra>")
+        avg = values.mean()
+        fig.add_shape(type="line", x0=j-.43, x1=j+.43, y0=avg, y1=avg,
+                      line=dict(color="#758994" if same_reference else colors[i], dash="dot"))
+        fig.add_annotation(x=j-.43, y=avg, text=f"Media {avg:.1f}", showarrow=False,
+                           xanchor="left", yanchor="bottom", bgcolor="white", font=dict(size=11))
+for i, player in enumerate([selected_player, comparison_player]):
+    fig.add_scatter(x=list(range(len(chosen))), y=[pair[i] for pair in points], mode="lines+markers",
+                    name=f"{'A' if i == 0 else 'B'} · {player['Player']}",
+                    line=dict(color=colors[i], width=1.5), marker=dict(size=14, line=dict(color="white", width=2)))
+fig.update_layout(height=395, margin=dict(l=40,r=20,t=20,b=65), yaxis_title=scale)
+fig.update_xaxes(tickmode="array", tickvals=list(range(len(chosen))), ticktext=chosen, showgrid=False)
+if scale == "Percentile":
+    fig.update_yaxes(range=[-6,106], tickvals=list(range(0,101,20)))
+st.plotly_chart(light_plotly_figure(fig), use_container_width=True)
+st.caption("I punti rappresentano il campione. Le linee puntinate indicano le medie. "
+           "Se i campioni differiscono, i punti seguono il colore del rispettivo giocatore.")
+first_label = f"A · {selected_player['Player']} · {selected_player.get('Team', '')}"
+second_label = f"B · {comparison_player['Player']} · {comparison_player.get('Team', '')}"
+st.dataframe(pd.DataFrame(points, index=chosen,
+             columns=[first_label, second_label]).round(2))
+st.caption("Ogni giocatore è valutato rispetto al proprio gruppo di riferimento. "
+           "Lo Z-score delle metriche negative è orientato verso i valori favorevoli.")
 
 st.markdown("### Metric families")
 panel_cols = st.columns(2)
