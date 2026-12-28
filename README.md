@@ -119,3 +119,11 @@ Il vecchio export giocatori attribuito al 2024-2025 era del 2025-2026.
 Gli export corretti consentono di collegare tutte le righe individuali alle
 squadre della medesima stagione. Il ricalcolo dei cluster può modificare anche
 le assegnazioni di giocatori delle altre competizioni.
+
+### Superettan 2025 e 2026
+
+Per aggiornare i dati Wyscout eseguire `python scripts/import_superettan.py ~/Downloads` con i CSV `Superettan_2025.csv`, `Superettan_2026.csv` e gli export estesi `Search results-2.xlsx` (2025) e `Search results.xlsx` (2026). Lo script aggiorna i dataset principali e rigenera i cluster a K fisso con riallineamento delle etichette per sovrapposizione storica.
+
+Soglie di assegnazione: 600 minuti per i giocatori di movimento e 900 per i portieri. Per la Superettan, i centroidi sono stimati sulle altre competizioni e la distanza usa solo le dimensioni disponibili, normalizzata per la radice della quota osservata. La confidenza viene ponderata per questa quota. I passaggi corti includono i medi per i giocatori di movimento e i passaggi in trequarti approssimano quelli in avanti verso il terzo offensivo. Per i portieri la classificazione è indicativa, basata su tiri in porta affrontati, xG concessi, passaggi, lanci lunghi e relativa quota.
+
+La squadra è quella del periodo selezionato. Gol fatti e subiti, possesso e PPDA provengono dai CSV. I totali individuali sono sommati per club, i volumi per 90 sono moltiplicati per minuti/90 prima della somma e le percentuali sono ponderate per tentativi. I valori squadra per gara usano le partite della classifica. Le statistiche aggregate sono stime perché alcuni volumi mancano e l'export non ripartisce le prestazioni dei trasferiti tra club. Le metriche prive di un equivalente rimangono vuote.

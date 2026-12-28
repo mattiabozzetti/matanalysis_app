@@ -17,6 +17,7 @@ from sklearn.preprocessing import RobustScaler
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from src.cluster_assignment import assign_clusters
 
 from src.gk_style_clustering_config import DEFAULT_GK_K, GK_STYLE_CLUSTER_METRICS  # noqa: E402
 
@@ -201,10 +202,13 @@ def _cluster_gk(
     upper_q: float,
 ) -> dict[str, Any]:
     x_raw = gk_df[metrics].apply(pd.to_numeric, errors="coerce")
-    x_winsor = _winsorize(x_raw, lower_q, upper_q)
-
+    reference = gk_df["League"].ne("Superettan")
+    train = x_raw.loc[reference]
+    lo, hi = train.quantile(lower_q), train.quantile(upper_q)
+    x_winsor = x_raw.clip(lo.where(lo < hi), hi.where(lo < hi), axis=1)
     preprocessor = _build_preprocessor()
-    x_scaled = preprocessor.fit_transform(x_winsor)
+    preprocessor.fit(x_winsor.loc[reference])
+    x_scaled = preprocessor.transform(x_winsor)
 
     model = MiniBatchKMeans(
         n_clusters=k,
@@ -213,17 +217,13 @@ def _cluster_gk(
         batch_size=2048,
         reassignment_ratio=0.01,
     )
-    raw_labels = model.fit_predict(x_scaled)
+    raw_labels, distances, coverage = assign_clusters(model, x_scaled, x_raw, gk_df["League"])
 
     counts = pd.Series(raw_labels).value_counts().sort_values(ascending=False)
     ordered_labels = counts.index.tolist()
     label_map = {old_label: f"GK_C{i+1:02d}" for i, old_label in enumerate(ordered_labels)}
     cluster_ids = pd.Series(raw_labels, index=gk_df.index).map(label_map)
 
-    centroid_lookup = {label_map[i]: model.cluster_centers_[i] for i in range(k)}
-    distances = []
-    for row, cluster_id in zip(x_scaled, cluster_ids):
-        distances.append(float(np.linalg.norm(row - centroid_lookup[cluster_id])))
     distance_s = pd.Series(distances, index=gk_df.index)
 
     confidence = pd.Series(index=gk_df.index, dtype=float)
@@ -240,7 +240,7 @@ def _cluster_gk(
     return {
         "cluster_ids": cluster_ids,
         "distance": distance_s,
-        "confidence": confidence,
+        "confidence": confidence * coverage,
         "coords": coords,
     }
 
@@ -366,7 +366,7 @@ def main() -> None:
     out_gk["style_cluster_y"] = np.nan
     out_gk["style_cluster_min_minutes"] = args.min_minutes
 
-    coverage = _metric_coverage(eligible, GK_STYLE_CLUSTER_METRICS)
+    coverage = _metric_coverage(eligible.loc[eligible.League.ne("Superettan")], GK_STYLE_CLUSTER_METRICS)
     metrics = (
         coverage.loc[coverage["exists"] & (coverage["coverage"] >= args.min_metric_coverage), "metric"]
         .astype(str)

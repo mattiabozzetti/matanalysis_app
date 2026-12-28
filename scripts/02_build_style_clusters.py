@@ -17,6 +17,7 @@ from sklearn.preprocessing import RobustScaler
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from src.cluster_assignment import assign_clusters
 
 from src.role_utils import add_role_bucket  # noqa: E402
 from src.style_clustering_config import DEFAULT_K_BY_ROLE, STYLE_CLUSTER_METRICS  # noqa: E402
@@ -202,10 +203,13 @@ def _cluster_role(
     upper_q: float,
 ) -> dict[str, Any]:
     x_raw = role_df[metrics].apply(pd.to_numeric, errors="coerce")
-    x_winsor = _winsorize(x_raw, lower_q, upper_q)
-
+    reference = role_df["League"].ne("Superettan")
+    train = x_raw.loc[reference]
+    lo, hi = train.quantile(lower_q), train.quantile(upper_q)
+    x_winsor = x_raw.clip(lo.where(lo < hi), hi.where(lo < hi), axis=1)
     preprocessor = _build_preprocessor()
-    x_scaled = preprocessor.fit_transform(x_winsor)
+    preprocessor.fit(x_winsor.loc[reference])
+    x_scaled = preprocessor.transform(x_winsor)
 
     model = MiniBatchKMeans(
         n_clusters=k,
@@ -214,17 +218,13 @@ def _cluster_role(
         batch_size=4096,
         reassignment_ratio=0.01,
     )
-    raw_labels = model.fit_predict(x_scaled)
+    raw_labels, distances, coverage = assign_clusters(model, x_scaled, x_raw, role_df["League"])
 
     counts = pd.Series(raw_labels).value_counts().sort_values(ascending=False)
     ordered_labels = counts.index.tolist()
     label_map = {old_label: f"{role}_C{i+1:02d}" for i, old_label in enumerate(ordered_labels)}
     cluster_ids = pd.Series(raw_labels, index=role_df.index).map(label_map)
 
-    centroid_lookup = {label_map[i]: model.cluster_centers_[i] for i in range(k)}
-    distances = []
-    for row, cluster_id in zip(x_scaled, cluster_ids):
-        distances.append(float(np.linalg.norm(row - centroid_lookup[cluster_id])))
     distance_s = pd.Series(distances, index=role_df.index)
 
     confidence = pd.Series(index=role_df.index, dtype=float)
@@ -241,7 +241,7 @@ def _cluster_role(
     return {
         "cluster_ids": cluster_ids,
         "distance": distance_s,
-        "confidence": confidence,
+        "confidence": confidence * coverage,
         "coords": coords,
     }
 
@@ -385,7 +385,7 @@ def main() -> None:
             }]))
             continue
 
-        coverage = _metric_coverage(role_df, configured_metrics)
+        coverage = _metric_coverage(role_df.loc[role_df.League.ne("Superettan")], configured_metrics)
         coverage["role_bucket"] = role
         all_coverage.append(coverage)
 

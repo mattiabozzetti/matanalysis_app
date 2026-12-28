@@ -43,6 +43,45 @@ def replace_snapshot(old,new):
     keep=~pd.MultiIndex.from_frame(old[KEYS]).isin(tags)
     return pd.concat([old.loc[keep],new],ignore_index=True)
 
+def rebuild_clusters(stage, originals):
+    for kind,script,prefix in [('players','02_build_style_clusters.py','style'),('gk','03_build_gk_style_clusters.py','gk_style')]:
+        # Scripts expect output paths under ROOT when recording their configuration.
+        localstage=ROOT/'data'/stage.name
+        localstage.mkdir(exist_ok=True)
+        try:
+            env=dict(os.environ,PYTHONDONTWRITEBYTECODE="1",OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1')
+            subprocess.run([sys.executable,str(ROOT/'scripts'/script),'--input',str(stage/f'{kind}_enriched.csv.gz'),'--output-dir',str(localstage),'--fixed-k'],check=True,env=env)
+            new=pd.read_csv(localstage/f'{kind}_enriched_with_clusters.csv.gz',low_memory=False)
+            old=originals[kind]
+            # Match rebuilt cluster IDs by maximum overlap on retained historical rows.
+            identity=KEYS+['Team','Player','Minutes played']
+            a=old.dropna(subset=['style_cluster_id']).drop_duplicates(identity,keep=False)
+            b=new.dropna(subset=['style_cluster_id']).drop_duplicates(identity,keep=False)
+            overlap=a[identity+['style_cluster_id']].merge(b[identity+['style_cluster_id']],on=identity,suffixes=('_old','_new'),validate='one_to_one')
+            mapping={};matches=[]
+            for role in new.style_cluster_role.dropna().unique():
+                o=overlap[overlap.style_cluster_id_new.str.startswith(role+'_')]
+                table=pd.crosstab(o.style_cluster_id_new,o.style_cluster_id_old)
+                rows,cols=linear_sum_assignment(-table.to_numpy())
+                for r,c in zip(rows,cols):
+                    mapping[table.index[r]]=table.columns[c]
+                    matches.append({'new_id':table.index[r],'preserved_id':table.columns[c],'overlap_share':float(table.iloc[r,c]/table.iloc[r].sum())})
+            assert set(mapping)==set(new.style_cluster_id.dropna())
+            labels=pd.read_csv(OUT/f'{prefix}_cluster_labels.csv').set_index('style_cluster_id')
+            new.style_cluster_id=new.style_cluster_id.map(mapping)
+            for dest,source in [('style_cluster_name','style_cluster_name'),('style_cluster_short_label','style_cluster_short_label'),('style_cluster_description','description')]:new[dest]=new.style_cluster_id.map(labels[source])
+            assert new.loc[new.style_cluster_id.notna(),'style_cluster_name'].notna().all()
+            new.to_csv(stage/f'{kind}_enriched_with_clusters.csv.gz',index=False,compression={'method':'gzip','compresslevel':3})
+            for f in localstage.glob('*.csv'):
+                d=pd.read_csv(f)
+                if 'style_cluster_id' in d:d.style_cluster_id=d.style_cluster_id.map(mapping)
+                if 'style_cluster_name' in d:d.style_cluster_name=d.style_cluster_id.map(labels.style_cluster_name)
+                d.to_csv(stage/f.name,index=False)
+            cfg=json.loads((localstage/f'{prefix}_cluster_config.json').read_text());cfg['input']=f'data/processed/{kind}_enriched.csv.gz';cfg['outputs']={k:'data/processed/'+Path(v).name for k,v in cfg['outputs'].items()};cfg['label_alignment']=matches
+            (stage/f'{prefix}_cluster_config.json').write_text(json.dumps(cfg,indent=2))
+            print('Label alignment:',matches,flush=True)
+        finally:shutil.rmtree(localstage)
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--romania-zip',type=Path)
@@ -99,43 +138,7 @@ def main():
         print(kind,'imported',len(new),'combined',len(combined),flush=True)
     teamold=pd.read_csv(OUT/'team_league_base.csv.gz',low_memory=False)
     replace_snapshot(teamold,teams).to_csv(stage/'team_league_base.csv.gz',index=False,compression='gzip')
-    for kind,script,prefix in [('players','02_build_style_clusters.py','style'),('gk','03_build_gk_style_clusters.py','gk_style')]:
-        # Scripts expect output paths under ROOT when recording their configuration.
-        localstage=ROOT/'data'/stage.name
-        localstage.mkdir(exist_ok=True)
-        try:
-            env=dict(os.environ,OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1')
-            subprocess.run([sys.executable,str(ROOT/'scripts'/script),'--input',str(stage/f'{kind}_enriched.csv.gz'),'--output-dir',str(localstage),'--fixed-k'],check=True,env=env)
-            new=pd.read_csv(localstage/f'{kind}_enriched_with_clusters.csv.gz',low_memory=False)
-            old=originals[kind]
-            # Match rebuilt cluster IDs by maximum overlap on retained historical rows.
-            identity=KEYS+['Team','Player','Minutes played']
-            a=old.dropna(subset=['style_cluster_id']).drop_duplicates(identity,keep=False)
-            b=new.dropna(subset=['style_cluster_id']).drop_duplicates(identity,keep=False)
-            overlap=a[identity+['style_cluster_id']].merge(b[identity+['style_cluster_id']],on=identity,suffixes=('_old','_new'),validate='one_to_one')
-            mapping={};matches=[]
-            for role in new.style_cluster_role.dropna().unique():
-                o=overlap[overlap.style_cluster_id_new.str.startswith(role+'_')]
-                table=pd.crosstab(o.style_cluster_id_new,o.style_cluster_id_old)
-                rows,cols=linear_sum_assignment(-table.to_numpy())
-                for r,c in zip(rows,cols):
-                    mapping[table.index[r]]=table.columns[c]
-                    matches.append({'new_id':table.index[r],'preserved_id':table.columns[c],'overlap_share':float(table.iloc[r,c]/table.iloc[r].sum())})
-            assert set(mapping)==set(new.style_cluster_id.dropna())
-            labels=pd.read_csv(OUT/f'{prefix}_cluster_labels.csv').set_index('style_cluster_id')
-            new.style_cluster_id=new.style_cluster_id.map(mapping)
-            for dest,source in [('style_cluster_name','style_cluster_name'),('style_cluster_short_label','style_cluster_short_label'),('style_cluster_description','description')]:new[dest]=new.style_cluster_id.map(labels[source])
-            assert new.loc[new.style_cluster_id.notna(),'style_cluster_name'].notna().all()
-            new.to_csv(stage/f'{kind}_enriched_with_clusters.csv.gz',index=False,compression='gzip')
-            for f in localstage.glob('*.csv'):
-                d=pd.read_csv(f)
-                if 'style_cluster_id' in d:d.style_cluster_id=d.style_cluster_id.map(mapping)
-                if 'style_cluster_name' in d:d.style_cluster_name=d.style_cluster_id.map(labels.style_cluster_name)
-                d.to_csv(stage/f.name,index=False)
-            cfg=json.loads((localstage/f'{prefix}_cluster_config.json').read_text());cfg['input']=f'data/processed/{kind}_enriched.csv.gz';cfg['outputs']={k:'data/processed/'+Path(v).name for k,v in cfg['outputs'].items()};cfg['label_alignment']=matches
-            (stage/f'{prefix}_cluster_config.json').write_text(json.dumps(cfg,indent=2))
-            print('Label alignment:',matches,flush=True)
-        finally:shutil.rmtree(localstage)
+    rebuild_clusters(stage, originals)
     manifest_name='romania_corrected_import_manifest.json' if args.romania_zip else 'december22_import_manifest.json'
     (stage/manifest_name).write_text(json.dumps(manifest,indent=2))
     for f in stage.iterdir():shutil.copy2(f,OUT/f.name)

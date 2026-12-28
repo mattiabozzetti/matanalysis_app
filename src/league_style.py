@@ -153,6 +153,7 @@ def enrich_team_features(df: pd.DataFrame) -> pd.DataFrame:
 
 
 METRIC_SPECS: dict[str, dict[str, Any]] = {
+    "PPDA": {"column": "PPDA", "fmt": "0.00", "adjustment": "none", "higher_is_better": False},
     "Ball possession %": {"column": "Ball possession, %", "fmt": "%", "adjustment": "none", "higher_is_better": True},
     "Passes": {"column": "Passes", "fmt": "0.0", "adjustment": "on_ball", "higher_is_better": True},
     "Pass accuracy %": {"column": "Passes accurate, %", "fmt": "%", "adjustment": "none", "higher_is_better": True},

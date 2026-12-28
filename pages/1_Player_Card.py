@@ -114,6 +114,8 @@ with st.sidebar:
     mode = {"Grezzi": "Raw", "Corretti per possesso": "Possession-adjusted"}[mode_label]
 
 player_league = str(player.get("League")) if pd.notna(player.get("League")) else None
+if player_league == "Superettan":
+    st.caption("Wyscout · I passaggi corti includono i medi. I passaggi in trequarti approssimano quelli in avanti verso il terzo offensivo. Il cluster usa solo le metriche disponibili da 600 minuti.")
 reference_df = build_reference_df(
     df,
     season=str(season),

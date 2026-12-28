@@ -101,6 +101,8 @@ with st.sidebar:
     mode = st.selectbox("Metric value", ["Raw", "Possession-adjusted"], index=0)
 
 player_league = str(player.get("League")) if pd.notna(player.get("League")) else None
+if player_league == "Superettan":
+    st.caption("Wyscout · Cluster indicativo da 900 minuti. Solo 5 metriche disponibili per lo stile: tiri in porta affrontati, xG concessi, passaggi, lanci lunghi e loro quota.")
 reference_df = build_gk_reference_df(
     df,
     season=str(player.get("Season")),
