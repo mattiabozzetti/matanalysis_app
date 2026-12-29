@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 from src import league_views as views
 import streamlit as st
+from src.season_filters import league_filter
 
 from src.export_utils import render_export_png_button
 from src.league_style import (
@@ -43,7 +44,7 @@ df = load_team_league_base()
 with st.sidebar:
     st.markdown("### Filtri")
     seasons = available_seasons(df)
-    season = st.selectbox("Stagione", seasons, index=0)
+    season = st.selectbox("Stagione", seasons, key="lab_season")
     editions = [season]
     year = season[:4]
     if "-" in season and year in seasons and st.checkbox(f"Includi i campionati su anno solare {year}"):
@@ -178,11 +179,12 @@ def render_ranking_panel(index_name: str, table: pd.DataFrame):
 
 # Hero
 options = sorted(league.Competition)
-left, right = st.columns(2)
-selected_competition = left.selectbox("Campionato", options,
-    index=next((i for i, name in enumerate(options) if name.startswith("Serie A · Italy")), 0))
-other_name = right.selectbox("Confronta con", [n for n in options if n != selected_competition],
-                             index=None, placeholder="Scegli un altro campionato")
+with st.sidebar:
+    selected_competition = league_filter("Campionato", options, key="lab_league",
+        index=next((i for i, name in enumerate(options) if name.startswith("Serie A · Italy")), 0))
+st.subheader(selected_competition)
+other_name = st.selectbox("Confronta con", [n for n in options if n != selected_competition],
+                          index=None, placeholder="Scegli un altro campionato")
 names = [selected_competition] + ([other_name] if other_name else [])
 indices = reference.index[reference.Competition.eq(selected_competition)]
 selected = indices[0]

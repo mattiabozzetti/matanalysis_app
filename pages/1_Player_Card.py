@@ -5,10 +5,11 @@ import math
 import numpy as np
 import pandas as pd
 import streamlit as st
+from src.season_filters import league_filter, season_filter
 
 from src.role_utils import COMPARISON_ROLE_LABELS
 from src.team_context import player_context
-from src.data_loader import player_index, available_leagues, available_seasons, load_players_enriched
+from src.data_loader import player_index, available_leagues, load_players_enriched
 from src.metric_catalog import BIG_FIVE_LEAGUES, CARD_GROUPS, RADAR_AXES, ROLE_BUCKETS
 from src.scoring import (
     all_group_scores,
@@ -34,33 +35,12 @@ scope_labels = {"Player league": "Campionato del giocatore", "Big Five": "Big Fi
                 "All leagues": "Tutti i campionati", "Custom leagues": "Campionati personalizzati"}
 
 index_df = player_index()
-seasons = available_seasons(index_df)
 all_leagues = "Tutti i campionati"
-league_options = [all_leagues, *available_leagues(index_df)]
-editions = index_df.groupby("League")["Season"].unique().to_dict()
-
-
-def sync_card_filters(changed):
-    state = st.session_state
-    league = state.card_league
-    if league == all_leagues or state.card_season in editions[league]:
-        return
-    if changed == "league":
-        state.card_season = max(editions[league])
-        state.card_filter_note = f"Per {league} ho selezionato la stagione più recente disponibile, {state.card_season}."
-    else:
-        state.card_league = all_leagues
-        state.card_filter_note = f"{league} non è disponibile nel {state.card_season}. Sono visibili tutti i campionati della stagione."
-
 
 with st.sidebar:
     st.markdown("### Filtri")
-    season = st.selectbox("Stagione", seasons, key="card_season",
-                          on_change=sync_card_filters, args=("season",))
-    player_league_filter = st.selectbox("Campionato", league_options, key="card_league",
-                                        on_change=sync_card_filters, args=("league",))
-    if note := st.session_state.pop("card_filter_note", None):
-        st.caption(note)
+    season, edition = season_filter(index_df, "card_season")
+    player_league_filter = league_filter("Campionato", [all_leagues, *available_leagues(edition)], key="card_league")
     df = load_players_enriched(str(season))
     season_df = df[["Player", "Team", "League", "Nation", "Position"]]
     pool = season_df.copy()

@@ -6,10 +6,11 @@ import math
 import numpy as np
 import pandas as pd
 import streamlit as st
+from src.season_filters import league_filter, season_filter
 
 from src.role_utils import COMPARISON_ROLE_LABELS
 from src.competition_utils import filter_big_five
-from src.data_loader import player_index, available_leagues, available_seasons, load_players_enriched
+from src.data_loader import player_index, available_leagues, load_players_enriched
 from src.export_utils import render_export_png_button
 from src.metric_catalog import ROLE_BUCKETS
 from src.scoring import build_reference_df
@@ -86,12 +87,11 @@ def scope_pool(data: pd.DataFrame, season: str | list[str], scope: str, player_c
 
 with st.sidebar:
     st.markdown("### Similarity filters")
-    seasons = available_seasons(df)
-    season = st.selectbox("Season", seasons, index=0)
-
-    df = load_players_enriched(str(season))
+    index_df = df
+    season, edition = season_filter(index_df, "sim_season", label="Season")
+    player_league_filter = league_filter("Player league filter", ["All leagues", *available_leagues(edition)], key="sim_league")
+    df = load_players_enriched(season)
     season_df = df[["Player", "Team", "League", "Nation", "Position"]]
-    player_league_filter = st.selectbox("Player league filter", ["All leagues", *available_leagues(season_df)])
     player_pool = season_df.copy()
     if player_league_filter != "All leagues":
         player_pool = player_pool[player_pool["League"].astype(str).eq(player_league_filter)]
@@ -132,20 +132,21 @@ with st.sidebar:
         index=0,
         help="Robust distance: conteggi compressi con log1p, scalati per IQR e confrontati con distanza Manhattan pesata per asse. Lo z-score resta nel Player Finder per soglie in deviazioni standard.",
     )
-    comparison_seasons = st.multiselect(
-        "Candidate seasons",
-        seasons,
-        default=[str(season)],
-        help="Seleziona più stagioni per confrontare campionati su anno solare e stagioni europee. Per esempio, includi 2026 e 2026-2027.",
-    )
+    comparison_seasons = st.multiselect("Candidate seasons", sorted(index_df.Season.unique(), reverse=True),
+        default=[season], help="Puoi combinare stagioni europee e campionati su anno solare.")
     if not comparison_seasons:
-        comparison_seasons = [str(season)]
-
+        st.info("Seleziona almeno una stagione per il confronto.")
+        st.stop()
     reference_scope = st.selectbox(
-        "Candidate scope",
-        ["Player competition", "Big Five", "All leagues", "Custom competitions"],
-        index=1,
+        "Candidate scope", ["Player competition", "Big Five", "All leagues", "Custom competitions"], index=1,
     )
+    custom_labels = []
+    if reference_scope == "Custom competitions":
+        options = competition_options(index_df[index_df.Season.isin(comparison_seasons)])
+        custom_labels = st.multiselect("Custom competitions", options)
+        if not custom_labels:
+            st.info("Seleziona almeno un campionato.")
+            st.stop()
 
     def eligible_season(label):
         frame = df if label == season else load_players_enriched(label)
@@ -153,18 +154,12 @@ with st.sidebar:
 
     candidates = (eligible_season(comparison_seasons[0]) if len(comparison_seasons) == 1
                   else pd.concat([eligible_season(label) for label in comparison_seasons]))
-    season_comp_options = competition_options(season_df)
-    custom_labels: list[str] = []
-    if reference_scope == "Custom competitions":
-        options = competition_options(candidates)
-        custom_labels = st.multiselect("Custom competitions", options, default=options[:3])
-        if not custom_labels:
-            st.info("Seleziona almeno un campionato.")
-            st.stop()
-
     target_default_label = competition_label(selected_player)
+    target_season, target_edition = season_filter(index_df, f"fit_season_{season}", label="Target season", initial=season)
+    season_comp_options = competition_options(target_edition)
     target_index = season_comp_options.index(target_default_label) if target_default_label in season_comp_options else 0
-    target_competition = st.selectbox("Target league for Fit Index", season_comp_options, index=target_index)
+    target_competition = league_filter("Target league for Fit Index", season_comp_options, index=target_index,
+                                      key=f"fit_league_{season}_{target_default_label}")
 
     weighting_label = st.selectbox("League weighting", ["Off", "Light", "Medium", "Strong"], index=2)
     weighting_map = {"Off": 0.0, "Light": 0.75, "Medium": 1.25, "Strong": 1.85}
@@ -255,11 +250,11 @@ candidate_matrix = feature_matrix.loc[candidate_pool.index]
 
 # Target league profile and league weighting.
 target_league, target_nation = split_competition_label(target_competition)
-target_reference = df[
-    df["Season"].astype(str).eq(str(season))
-    & df["Role bucket"].astype(str).eq(compare_role)
-    & (pd.to_numeric(df["Minutes played"], errors="coerce").fillna(0) >= min_minutes)
-    & (pd.to_numeric(df["Age"], errors="coerce").between(min_age, max_age, inclusive="both"))
+target_data = df if target_season == season else load_players_enriched(target_season)
+target_reference = target_data[
+    target_data["Role bucket"].astype(str).eq(compare_role)
+    & (pd.to_numeric(target_data["Minutes played"], errors="coerce").fillna(0) >= min_minutes)
+    & (pd.to_numeric(target_data["Age"], errors="coerce").between(min_age, max_age, inclusive="both"))
 ].copy()
 target_reference_with_scope = target_reference.copy()
 target_matrix, _ = build_feature_matrix(target_reference_with_scope, reference_df, compare_role, profile, mode, scale)
@@ -312,7 +307,7 @@ st.markdown(
         <span class="sim-pill">Candidate scope: {html.escape(reference_scope)}</span>
         <span class="sim-pill">Mode: {html.escape(mode)}</span>
         <span class="sim-pill">League weighting: {html.escape(weighting_label)}</span>
-        <span class="sim-pill">Target: {html.escape(target_competition)}</span>
+        <span class="sim-pill">Target: {html.escape(target_competition)} · {html.escape(target_season)}</span>
         <span class="sim-pill">Age: {min_age}-{max_age}</span>
         <span class="sim-pill">Features: {len(feature_names)}</span>
       </div>

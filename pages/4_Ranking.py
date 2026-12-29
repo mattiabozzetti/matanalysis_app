@@ -6,12 +6,13 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import streamlit as st
+from src.season_filters import league_filter, season_filter
 
 from src.role_utils import COMPARISON_ROLE_LABELS
 from src.competition_utils import is_big_five_mask
-from src.data_loader import player_index, available_leagues, available_seasons, load_players_enriched
+from src.data_loader import player_index, available_leagues, load_players_enriched
 from src.export_utils import render_export_png_button
-from src.gk_data_loader import available_gk_leagues, available_gk_seasons, load_gk_enriched
+from src.gk_data_loader import available_gk_leagues, load_gk_enriched
 from src.gk_metric_catalog import GK_CARD_GROUPS
 from src.gk_scoring import (
     format_metric_value as format_gk_metric_value,
@@ -88,14 +89,13 @@ with st.sidebar:
     st.markdown("### Campione")
     is_gk = st.selectbox("Giocatori", ["Movimento", "Portieri"]) == "Portieri"
     source = load_gk_enriched() if is_gk else player_index()
-    seasons = available_gk_seasons(source) if is_gk else available_seasons(source)
-    season = st.selectbox("Stagione", seasons)
-    data = source.loc[source.Season.astype(str).eq(str(season))] if is_gk else load_players_enriched(str(season))
+    season, edition = season_filter(source, "rank_season")
     scope = st.selectbox("Campionati", ["Big Five", "Tutti", "Singolo campionato"])
     league = None
     if scope == "Singolo campionato":
-        leagues = available_gk_leagues(data) if is_gk else available_leagues(data)
-        league = st.selectbox("Campionato", leagues)
+        leagues = available_gk_leagues(edition) if is_gk else available_leagues(edition)
+        league = league_filter("Campionato", leagues, key="rank_league")
+    data = edition if is_gk else load_players_enriched(season)
     role = "GK" if is_gk else st.selectbox("Ruolo", ["All positions", *ROLE_BUCKETS],
                                           format_func=lambda r: "Tutti i ruoli" if r == "All positions" else COMPARISON_ROLE_LABELS[r])
     minutes = st.number_input("Minuti minimi", 0, 6000, 900, step=100)

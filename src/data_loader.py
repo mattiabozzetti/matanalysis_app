@@ -22,18 +22,28 @@ def _source():
     return PLAYERS_CLUSTERED if PLAYERS_CLUSTERED.exists() else PLAYERS_PROCESSED
 
 
-@st.cache_resource(show_spinner=False)
 def player_index() -> pd.DataFrame:
+    source = _source()
+    return _player_index(source.stat().st_mtime_ns if source.exists() else None)
+
+
+@st.cache_resource(max_entries=1, show_spinner=False)
+def _player_index(modified_ns: int | None) -> pd.DataFrame:
     """Shared read-only identification fields for cross-season navigation."""
-    fields = ["Season", "League", "Team", "Player", "Position"]
+    fields = ["Season", "League", "Nation", "Team", "Player", "Position"]
     if not _source().exists():
         return load_players_enriched()[fields]
     index = pd.read_csv(_source(), usecols=fields, dtype={"Season": str})
     return index.loc[index["Position"].ne("GK")]
 
 
-@st.cache_resource(max_entries=2, show_spinner="Carico i dati della stagione…")
 def load_players_enriched(season: str | None = None) -> pd.DataFrame:
+    source = _source()
+    return _load_players_enriched(season, source.stat().st_mtime_ns if source.exists() else None)
+
+
+@st.cache_resource(max_entries=2, show_spinner="Carico i dati della stagione…")
+def _load_players_enriched(season: str | None, modified_ns: int | None) -> pd.DataFrame:
     """Shared read-only data. Keep CSV row IDs stable across seasons."""
     source = _source()
     if source.exists():

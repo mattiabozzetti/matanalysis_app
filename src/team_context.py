@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from .league_style import TEAM_LEAGUE_BASE
 from .ranking_distribution import distribution_figure, profile_scores
 from .team_scouting import build_team_profiles, load_team_scouting_base
 
@@ -17,8 +18,12 @@ DIMENSIONS = {**STYLE, "Expected Performance": "Rendimento atteso",
               "Effective Performance": "Rendimento effettivo"}
 
 
-@st.cache_data(max_entries=3, show_spinner=False)
 def contexts(season, mode="Raw"):
+    return _contexts(season, mode, TEAM_LEAGUE_BASE.stat().st_mtime_ns)
+
+
+@st.cache_data(max_entries=3, show_spinner=False)
+def _contexts(season, mode, modified_ns):
     base = load_team_scouting_base()
     data = build_team_profiles(base, season=season, competition=None, mode=mode)
     cols = KEY + ["Competition", *DIMENSIONS]

@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from src.season_filters import league_filter, season_filter
 
 from src.team_context import contexts, similarity, profile_chart, comparison, destination
 from src.cluster_data import cluster_players
@@ -16,8 +17,6 @@ from src.team_scouting import (
     BASE_METRICS,
     CARD_GROUPS,
     STYLE_INDEX_COMPONENTS,
-    available_competitions,
-    available_seasons,
     build_team_profiles,
     format_metric_value,
     load_team_scouting_base,
@@ -48,11 +47,9 @@ df = load_team_scouting_base()
 
 with st.sidebar:
     st.markdown("### Filtri")
-    seasons = available_seasons(df)
-    season = st.selectbox("Stagione", seasons, index=0)
-
-    competitions = available_competitions(df, season)
-    competition = st.selectbox("Campionato", competitions, index=0)
+    season, edition = season_filter(df, "team_season")
+    competitions = sorted(edition.Competition.dropna().unique())
+    competition = league_filter("Campionato", competitions, key="team_league")
 
     mode = st.selectbox("Valori delle metriche", ["Raw", "Possession-adjusted"], index=0, format_func=lambda m: "Grezzi" if m == "Raw" else "Corretti per possesso")
 

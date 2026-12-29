@@ -10,9 +10,10 @@ from src.role_utils import COMPARISON_ROLE_LABELS
 from src.finder_distribution import inspect, threshold_input, standardize, range_label
 from src.team_context import filter_context
 import streamlit as st
+from src.season_filters import league_filter, season_filter
 
 from src.competition_utils import filter_big_five
-from src.data_loader import player_index, available_seasons, load_players_enriched
+from src.data_loader import player_index, load_players_enriched
 from src.metric_catalog import ROLE_BUCKETS
 from src.ui import inject_css, pct_color
 
@@ -577,9 +578,19 @@ st.markdown(
 
 with st.sidebar:
     st.markdown("### Finder setup")
-    seasons = available_seasons(df)
-    season = st.selectbox("Season", seasons, index=0)
-    df = load_players_enriched(str(season))
+    season, edition = season_filter(df, "finder_season", label="Season")
+    scope = st.selectbox("Candidate scope", ["All leagues", "Big Five", "Single competition", "Custom competitions"], index=1)
+    comps = all_competitions(edition)
+    selected_comp = None
+    custom_comps = []
+    if scope == "Single competition":
+        selected_comp = league_filter("Competition", comps, key="finder_league")
+    elif scope == "Custom competitions":
+        custom_comps = st.multiselect("Custom competitions", comps)
+        if not custom_comps:
+            st.info("Seleziona almeno un campionato.")
+            st.stop()
+    df = load_players_enriched(season)
     season_df = df
 
     preset_name = st.selectbox("Profile template", list(PRESETS.keys()), index=0)
@@ -588,15 +599,6 @@ with st.sidebar:
     role_options = [r for r in ["CB", "FB", "MF", "AM", "W", "FW"] if r in ROLE_BUCKETS]
     default_role = preset["role"] if preset.get("role") in role_options else "CB"
     role = st.selectbox("Ruolo", role_options, index=role_options.index(default_role), format_func=COMPARISON_ROLE_LABELS.get)
-
-    scope = st.selectbox("Candidate scope", ["All leagues", "Big Five", "Single competition", "Custom competitions"], index=1)
-    comps = all_competitions(season_df)
-    selected_comp = None
-    custom_comps: list[str] = []
-    if scope == "Single competition":
-        selected_comp = st.selectbox("Competition", comps)
-    elif scope == "Custom competitions":
-        custom_comps = st.multiselect("Custom competitions", comps, default=[])
 
     min_minutes = st.number_input("Minimum minutes", min_value=0, max_value=4000, value=900, step=100)
     age_cols = st.columns(2)

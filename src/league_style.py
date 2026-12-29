@@ -85,8 +85,13 @@ def _safe_div(num: pd.Series, den: pd.Series) -> pd.Series:
     return np.where(den.abs() > 1e-9, num / den, np.nan)
 
 
-@st.cache_data(show_spinner="Carico League Style Lab...")
 def load_team_league_base() -> pd.DataFrame:
+    source = TEAM_LEAGUE_BASE
+    return _load_team_league_base(source.stat().st_mtime_ns if source.exists() else None)
+
+
+@st.cache_data(max_entries=1, show_spinner="Carico League Style Lab...")
+def _load_team_league_base(modified_ns: int | None) -> pd.DataFrame:
     if not TEAM_LEAGUE_BASE.exists():
         raise FileNotFoundError(
             "Missing data/processed/team_league_base.csv.gz. "

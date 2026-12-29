@@ -313,8 +313,13 @@ def _ensure_total_goal_xg_columns(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-@st.cache_resource(show_spinner=False)
 def load_team_scouting_base() -> pd.DataFrame:
+    source = Path(__file__).resolve().parents[1] / "data/processed/team_league_base.csv.gz"
+    return _load_team_scouting_base(source.stat().st_mtime_ns if source.exists() else None)
+
+
+@st.cache_resource(max_entries=1, show_spinner=False)
+def _load_team_scouting_base(modified_ns: int | None) -> pd.DataFrame:
     # Direct read avoids stale cache from src.league_style.load_team_league_base().
     root = Path(__file__).resolve().parents[1]
     team_path = root / "data" / "processed" / "team_league_base.csv.gz"

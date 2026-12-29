@@ -6,10 +6,11 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from src.season_filters import league_filter, season_filter
 
 from src.role_utils import COMPARISON_ROLE_LABELS
-from src.data_loader import player_index, available_leagues, available_seasons, load_players_enriched
-from src.gk_data_loader import available_gk_leagues, available_gk_seasons, load_gk_enriched
+from src.data_loader import player_index, available_leagues, load_players_enriched
+from src.gk_data_loader import available_gk_leagues, load_gk_enriched
 from src.gk_metric_catalog import (
     BIG_FIVE_LEAGUES as GK_BIG_FIVE_LEAGUES,
     GK_CARD_GROUPS,
@@ -78,10 +79,6 @@ def _fmt_intish(value, suffix="") -> str:
         return f"{value}{suffix}"
 
 
-def _available_seasons(data: pd.DataFrame) -> list[str]:
-    return available_gk_seasons(data) if IS_GK else available_seasons(data)
-
-
 def _available_leagues(data: pd.DataFrame) -> list[str]:
     return available_gk_leagues(data) if IS_GK else available_leagues(data)
 
@@ -97,18 +94,13 @@ def _player_pool(data: pd.DataFrame, season: str, league: str, team: str) -> pd.
 
 def _player_selector(prefix: str, title: str, default_league: str | None = None) -> pd.Series:
     st.markdown(f'<div class="comparison-controls-title">{title}</div>', unsafe_allow_html=True)
-    seasons = _available_seasons(df)
     c1, c2, c3, c4 = st.columns([1.0, 1.35, 1.35, 1.55])
     with c1:
-        season = st.selectbox("Season", seasons, index=0, key=f"{prefix}_season", label_visibility="collapsed")
-
-    season_df = df[df["Season"].astype(str).eq(str(season))].copy()
-    leagues = ["All leagues", *_available_leagues(season_df)]
-    league_index = 0
-    if default_league and default_league in leagues:
-        league_index = leagues.index(default_league)
+        season, edition = season_filter(df, f"{prefix}_season", label="Season", collapsed=True)
+    leagues = ["All leagues", *_available_leagues(edition)]
     with c2:
-        league = st.selectbox("League", leagues, index=league_index, key=f"{prefix}_league", label_visibility="collapsed")
+        league = league_filter("League", leagues, index=leagues.index(default_league) if default_league in leagues else 0,
+                              key=f"{prefix}_league", label_visibility="collapsed")
 
     pool_for_teams = _player_pool(df, season, league, "All teams")
     teams = ["All teams", *sorted(pool_for_teams["Team"].dropna().astype(str).unique().tolist())]
@@ -160,7 +152,7 @@ with st.sidebar:
     reference_scope = st.selectbox("Campione di riferimento", list(scope_labels), format_func=scope_labels.get)
     custom_leagues: list[str] = []
     if reference_scope == "Custom leagues":
-        all_leagues = _available_leagues(df)
+        all_leagues = _available_leagues(df[df.Season.isin([selected_player.Season, comparison_player.Season])])
         custom_leagues = st.multiselect("Campionati", all_leagues,
                                        default=[l for l in big_five if l in all_leagues])
     min_minutes = st.number_input("Minuti minimi nel campione", min_value=0, max_value=2500,

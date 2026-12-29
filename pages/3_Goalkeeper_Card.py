@@ -5,8 +5,9 @@ import math
 import numpy as np
 import pandas as pd
 import streamlit as st
+from src.season_filters import league_filter, season_filter
 
-from src.gk_data_loader import available_gk_leagues, available_gk_seasons, load_gk_enriched
+from src.gk_data_loader import available_gk_leagues, load_gk_enriched
 from src.gk_metric_catalog import BIG_FIVE_LEAGUES, GK_CARD_GROUPS, GK_RADAR_AXES
 from src.gk_scoring import (
     all_group_scores,
@@ -39,14 +40,11 @@ df = load_gk_enriched()
 
 with st.sidebar:
     st.markdown("### GK Filters")
-    seasons = available_gk_seasons(df)
-    season = st.selectbox("Season", seasons, index=0)
-
-    season_df = df[df["Season"].astype(str).eq(str(season))].copy()
-    league_filter = st.selectbox("GK league filter", ["All leagues", *available_gk_leagues(season_df)])
+    season, season_df = season_filter(df, "gk_season", label="Season")
+    gk_league_filter = league_filter("GK league filter", ["All leagues", *available_gk_leagues(season_df)], key="gk_league")
     pool = season_df.copy()
-    if league_filter != "All leagues":
-        pool = pool[pool["League"].astype(str).eq(league_filter)]
+    if gk_league_filter != "All leagues":
+        pool = pool[pool["League"].astype(str).eq(gk_league_filter)]
 
     teams = ["All teams", *sorted(pool["Team"].dropna().astype(str).unique().tolist())]
     selected_team = st.selectbox("Team filter", teams)
