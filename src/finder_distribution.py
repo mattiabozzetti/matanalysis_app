@@ -5,6 +5,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from .ranking_distribution import distribution_figure
+from .finder_visual_component import draw, violin
 
 
 def standardize(values):
@@ -44,7 +45,7 @@ def metric_histogram(slot, axis, included, start, end, bounds, key, unit):
                       config={"displayModeBar": False, "scrollZoom": False})
 
 
-def threshold_input(reference, candidates, metric, default, direction, key):
+def threshold_input(reference, candidates, metric, default, direction, key, chart_type="Istogramma"):
     values = pd.to_numeric(reference[metric], errors="coerce").replace([np.inf, -np.inf], np.nan).dropna()
     if values.empty:
         st.caption("Nessun dato disponibile.")
@@ -89,7 +90,12 @@ def threshold_input(reference, candidates, metric, default, direction, key):
     lo, hi = raw(left), raw(right)
     # Use the same inclusive bounds for the bars, counts and shortlist.
     included = values.between(lo, hi)
-    metric_histogram(chart, axis, included, start, end, (left, right), key, unit)
+    if chart_type == "Violino":
+        labels = reference.Player.astype(str) + " · " + reference.Team.astype(str)
+        draw(chart, violin(axis, labels, included, start, end, (left, right),
+                           suffix="°" if unit == "Percentile" else ""), f"violin_{key}")
+    else:
+        metric_histogram(chart, axis, included, start, end, (left, right), key, unit)
     passing = int(included.reindex(candidates.index, fill_value=False).sum())
     st.caption(f"Valori da {lo:.4g} a {hi:.4g} · mediana {values.median():.4g} · "
                f"{passing} su {len(candidates)} candidati · {included.mean():.0%} del campione valido")

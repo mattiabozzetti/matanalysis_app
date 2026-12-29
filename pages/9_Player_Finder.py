@@ -7,7 +7,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from src.role_utils import COMPARISON_ROLE_LABELS
-from src.finder_visual_component import render as render_visual_finder
+from src.finder_visual_component import score_overview
 from src.finder_distribution import inspect, threshold_input, standardize, range_label
 from src.team_context import filter_context
 import streamlit as st
@@ -483,7 +483,7 @@ def render_cards(df: pd.DataFrame, criteria: list[MetricSpec], active_family_nam
             f"{match}/{total} criteria ({match_ratio:.0%})"
         )
         chips = []
-        for family in active_family_names[:6]:
+        for family in active_family_names:
             val = row.get(f"{family} score", np.nan)
             chips.append(
                 f'<div class="finder-chip">'
@@ -564,11 +564,7 @@ def profile_warnings(row: pd.Series, role: str) -> str:
 
 df = player_index()
 
-visual_mode = st.radio("Vista del Finder", ["Ricerca visuale", "Finder classico"],
-                       horizontal=True, label_visibility="collapsed") == "Ricerca visuale"
-
-if not visual_mode:
-    st.markdown(
+st.markdown(
     """
 <div class="finder-hero">
   <div class="finder-kicker">Profile-based scouting filter</div>
@@ -578,8 +574,8 @@ if not visual_mode:
   </div>
 </div>
 """,
-        unsafe_allow_html=True,
-    )
+    unsafe_allow_html=True,
+)
 
 with st.sidebar:
     st.markdown("### Finder setup")
@@ -598,7 +594,7 @@ with st.sidebar:
     df = load_players_enriched(season)
     season_df = df
 
-    preset_name = "Role-based broad fit" if visual_mode else st.selectbox("Profile template", list(PRESETS.keys()), index=0)
+    preset_name = st.selectbox("Profile template", list(PRESETS.keys()), index=0)
     preset = PRESETS[preset_name]
 
     role_options = [r for r in ["CB", "FB", "MF", "AM", "W", "FW"] if r in ROLE_BUCKETS]
@@ -613,18 +609,18 @@ with st.sidebar:
         max_age = st.number_input("Max age", min_value=14, max_value=45, value=32, step=1, key="finder_max_age")
 
     st.markdown("---")
-    st.markdown("### Cluster" if visual_mode else "### Anchor / cluster")
+    st.markdown("### Anchor / cluster")
     role_base_for_anchor = season_df[season_df["Role bucket"].astype(str).eq(role)].copy()
     anchor_pool = apply_scope(role_base_for_anchor, scope, selected_comp, custom_comps)
     anchor_pool = anchor_pool[pd.to_numeric(anchor_pool.get("Minutes played"), errors="coerce").fillna(0) >= int(min_minutes)]
     anchor_options = ["No anchor"]
-    if not visual_mode and not anchor_pool.empty:
+    if not anchor_pool.empty:
         anchor_pool = anchor_pool.sort_values(["League", "Team", "Player"], na_position="last")
         anchor_options += [
             f"{r.Player} · {r.Team} · {r.League} · {r.Position}"
             for r in anchor_pool[["Player", "Team", "League", "Position"]].itertuples(index=False)
         ]
-    anchor_choice = "No anchor" if visual_mode else st.selectbox("Start from player", anchor_options, index=0)
+    anchor_choice = st.selectbox("Start from player", anchor_options, index=0)
     anchor_row = None
     if anchor_choice != "No anchor":
         anchor_name, anchor_team, anchor_league, *_ = anchor_choice.split(" · ")
@@ -636,8 +632,7 @@ with st.sidebar:
         if not match.empty:
             anchor_row = match.iloc[0]
 
-    cluster_modes = ["All clusters", "Manual clusters"] if visual_mode else ["All clusters", "Same as anchor", "Manual clusters"]
-    cluster_mode = st.selectbox("Cluster filter", cluster_modes, index=0)
+    cluster_mode = st.selectbox("Cluster filter", ["All clusters", "Same as anchor", "Manual clusters"], index=0)
     role_clusters = (
         role_base_for_anchor[["style_cluster_id", "style_cluster_name"]]
         .dropna()
@@ -657,9 +652,8 @@ with st.sidebar:
         st.caption("Seleziona un anchor player per usare il suo cluster.")
 
     st.markdown("---")
-    if not visual_mode:
-        strictness = st.selectbox("Threshold mode", ["Balanced", "Strict", "Exploratory"], index=0)
-        anchor_weight = st.slider("Anchor similarity weight", min_value=0, max_value=60, value=20 if anchor_row is not None else 0, step=5) / 100
+    strictness = st.selectbox("Threshold mode", ["Balanced", "Strict", "Exploratory"], index=0)
+    anchor_weight = st.slider("Anchor similarity weight", min_value=0, max_value=60, value=20 if anchor_row is not None else 0, step=5) / 100
 
 
 # -------------------------------------------------------------------------
@@ -689,10 +683,6 @@ if reference_pool.empty or candidate_pool.empty:
 # -------------------------------------------------------------------------
 # Family selection and thresholds
 # -------------------------------------------------------------------------
-
-if visual_mode:
-    render_visual_finder(candidate_pool, FAMILY_LIBRARY, season, COMPARISON_ROLE_LABELS[role])
-    st.stop()
 
 preset_families = preset.get("families")
 if preset_families is None:
@@ -731,7 +721,8 @@ family_weights: dict[str, float] = {}
 family_metrics: dict[str, list[MetricSpec]] = {}
 
 weight_summary = st.empty()
-st.caption("Apri una famiglia per regolarne il peso. Trascina gli estremi sotto le barre per scegliere i valori ammessi. "
+chart_type = st.radio("Distribuzione delle metriche", ["Violino", "Istogramma"], horizontal=True)
+st.caption("Apri una famiglia per regolarne il peso. Trascina gli estremi sotto il grafico per scegliere i valori ammessi. "
            "L’azzurro indica la parte selezionata del campione di riferimento.")
 
 
@@ -749,7 +740,7 @@ def edit_metric(spec, family_name):
                              format_func=lambda d: "Più alti" if d == "min" else "Più bassi",
                              key=f"dir_{key}")
     default = default_threshold(reference_pool, dict(spec, direction=direction), strictness)
-    bounds = threshold_input(reference_pool, candidate_pool, name, default, direction, key)
+    bounds = threshold_input(reference_pool, candidate_pool, name, default, direction, key, chart_type)
     if bounds is None:
         return
     criterion = dict(spec, bounds=bounds, family=family_name, direction=direction)
@@ -881,6 +872,7 @@ scored = scored.sort_values(["criteria_matched", "Finder Score", "Minutes played
 # Distribution inspector
 # -------------------------------------------------------------------------
 
+score_overview(scored, active_family_names, family_weights, active_criteria)
 inspect(reference_pool, scored, active_criteria, family_metrics, numeric_cols, anchor_row)
 if st.checkbox("Mostra solo i candidati che rispettano tutte le soglie"):
     scored = scored.loc[scored.match_ratio.eq(1)]
