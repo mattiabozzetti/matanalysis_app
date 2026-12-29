@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<main>
+<header><div><div id="context" class="eyebrow"></div><h1>Player Finder</h1></div><button id="export" title="Esporta i risultati in CSV">↓ CSV</button></header>
+<nav><button id="manual">Crea filtri</button><button id="auto">Automatico</button></nav>
+<p id="intro"></p>
+<div class="search"><input type="search" autocomplete="off" id="query" aria-label="Cerca giocatore o squadra"><div id="suggest"></div></div>
+<div id="pins"></div>
+<section id="builder">
+<div id="pairs"></div>
+<div class="row"><strong class="eyebrow" id="summary"></strong><button class="link" id="clear">Azzera filtri</button></div>
+<div id="steps"></div>
+<button id="add">＋ Aggiungi filtro</button>
+</section>
+<section id="automatic" hidden></section>
+<section id="results"></section>
+<div id="tip" hidden></div>
+<dialog id="profile"><button id="close" aria-label="Chiudi">×</button><div id="bio"></div></dialog>
+</main>
+<script src="finder.js"></script>
+</body></html>
