@@ -101,6 +101,11 @@ with st.sidebar:
     mode = st.selectbox("Metric value", ["Raw", "Possession-adjusted"], index=0)
 
 player_league = str(player.get("League")) if pd.notna(player.get("League")) else None
+if season == "2023-2024":
+    if player_league == "Ligue 1":
+        st.caption("Campione parziale · 14 squadre, massimo 391 minuti per giocatore. Nessun profilo raggiunge la soglia per i cluster.")
+    elif player_league == "Ligue 2":
+        st.caption("Campione parziale · L’export copre al massimo 15 presenze per giocatore.")
 if player_league == "Superettan":
     st.caption("Wyscout · Cluster indicativo da 900 minuti. Solo 5 metriche disponibili per lo stile: tiri in porta affrontati, xG concessi, passaggi, lanci lunghi e loro quota.")
 reference_df = build_gk_reference_df(

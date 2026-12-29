@@ -57,6 +57,11 @@ with st.sidebar:
     mode = st.selectbox("Valori delle metriche", ["Raw", "Possession-adjusted"], index=0, format_func=lambda m: "Grezzi" if m == "Raw" else "Corretti per possesso")
 
 selected_rows = df[df["Season"].astype(str).eq(str(season)) & df["Competition"].eq(competition)]
+if season == "2023-2024":
+    if competition == "Ligue 1 · France":
+        st.caption("Campione parziale · 14 squadre, massimo 391 minuti per giocatore. Nessun profilo raggiunge la soglia per i cluster.")
+    elif competition == "Ligue 2 · France":
+        st.caption("Campione parziale · L’export copre al massimo 15 presenze per giocatore.")
 if competition == "Superettan · Sweden":
     st.caption("Wyscout · Gol e possesso dalla classifica. Le altre statistiche sono aggregate per squadra del periodo. I trasferimenti possono alterare i totali e alcuni giocatori non hanno dati tecnici per 90 minuti.")
 if "Passes" in selected_rows and selected_rows["Passes"].isna().any():

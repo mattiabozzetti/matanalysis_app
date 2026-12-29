@@ -64,27 +64,27 @@
     {
       "new_id": "GK_C01",
       "preserved_id": "GK_C02",
-      "overlap_share": 1.0
+      "overlap_share": 0.5256609642301711
     },
     {
       "new_id": "GK_C02",
-      "preserved_id": "GK_C01",
-      "overlap_share": 1.0
+      "preserved_id": "GK_C03",
+      "overlap_share": 0.46059544658493873
     },
     {
       "new_id": "GK_C03",
-      "preserved_id": "GK_C03",
-      "overlap_share": 1.0
+      "preserved_id": "GK_C01",
+      "overlap_share": 0.5830258302583026
     },
     {
       "new_id": "GK_C04",
-      "preserved_id": "GK_C05",
-      "overlap_share": 1.0
+      "preserved_id": "GK_C04",
+      "overlap_share": 0.7950310559006211
     },
     {
       "new_id": "GK_C05",
-      "preserved_id": "GK_C04",
-      "overlap_share": 1.0
+      "preserved_id": "GK_C05",
+      "overlap_share": 0.8952380952380953
     }
   ]
 }

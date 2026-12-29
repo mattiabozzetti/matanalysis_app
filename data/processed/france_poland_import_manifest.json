@@ -1,0 +1,112 @@
+[
+  {
+    "file": "Ekstraklasa 24-25/29.12.2026 - Poland. PKO BP Ekstraklasa - Player statistics-2.xlsx",
+    "kind": "players",
+    "season": "2024-2025",
+    "rows": 502,
+    "clustered": 313,
+    "max_minutes": 3275
+  },
+  {
+    "file": "Ekstraklasa 24-25/29.12.2026 - Poland. PKO BP Ekstraklasa - Player statistics.xlsx",
+    "kind": "gk",
+    "season": "2024-2025",
+    "rows": 33,
+    "clustered": 23,
+    "max_minutes": 3373
+  },
+  {
+    "file": "Ekstraklasa 24-25/29.12.2026 - Poland. PKO BP Ekstraklasa - Team statistics.xlsx",
+    "kind": "teams",
+    "season": "2024-2025",
+    "rows": 18
+  },
+  {
+    "file": "Ekstraklasa 25-26/29.12.2026 - Poland. PKO BP Ekstraklasa - Player statistics-2.xlsx",
+    "kind": "gk",
+    "season": "2025-2026",
+    "rows": 38,
+    "clustered": 23,
+    "max_minutes": 3315
+  },
+  {
+    "file": "Ekstraklasa 25-26/29.12.2026 - Poland. PKO BP Ekstraklasa - Player statistics.xlsx",
+    "kind": "players",
+    "season": "2025-2026",
+    "rows": 502,
+    "clustered": 324,
+    "max_minutes": 3274
+  },
+  {
+    "file": "Ekstraklasa 25-26/29.12.2026 - Poland. PKO BP Ekstraklasa - Team statistics.xlsx",
+    "kind": "teams",
+    "season": "2025-2026",
+    "rows": 18
+  },
+  {
+    "file": "Ligue 1 23-24/29.12.2026 - France. Ligue 1 - Player statistics-2.xlsx",
+    "kind": "gk",
+    "season": "2023-2024",
+    "rows": 15,
+    "clustered": 0,
+    "max_minutes": 391
+  },
+  {
+    "file": "Ligue 1 23-24/29.12.2026 - France. Ligue 1 - Player statistics.xlsx",
+    "kind": "players",
+    "season": "2023-2024",
+    "rows": 219,
+    "clustered": 0,
+    "max_minutes": 391
+  },
+  {
+    "file": "Ligue 1 23-24/29.12.2026 - France. Ligue 1 - Team statistics.xlsx",
+    "kind": "teams",
+    "season": "2023-2024",
+    "rows": 14
+  },
+  {
+    "file": "Ligue 2 23-24/29.12.2026 - France. Ligue 2 - Player statistics-2.xlsx",
+    "kind": "players",
+    "season": "2023-2024",
+    "rows": 447,
+    "clustered": 236,
+    "max_minutes": 1472
+  },
+  {
+    "file": "Ligue 2 23-24/29.12.2026 - France. Ligue 2 - Player statistics.xlsx",
+    "kind": "gk",
+    "season": "2023-2024",
+    "rows": 33,
+    "clustered": 18,
+    "max_minutes": 1488
+  },
+  {
+    "file": "Ligue 2 23-24/29.12.2026 - France. Ligue 2 - Team statistics.xlsx",
+    "kind": "teams",
+    "season": "2023-2024",
+    "rows": 20
+  },
+  {
+    "file": "Ligue 2 24-25/29.12.2026 - France. Ligue 2 - Player statistics-2.xlsx",
+    "kind": "gk",
+    "season": "2024-2025",
+    "rows": 39,
+    "clustered": 25,
+    "max_minutes": 3429
+  },
+  {
+    "file": "Ligue 2 24-25/29.12.2026 - France. Ligue 2 - Player statistics.xlsx",
+    "kind": "players",
+    "season": "2024-2025",
+    "rows": 488,
+    "clustered": 318,
+    "max_minutes": 3341
+  },
+  {
+    "file": "Ligue 2 24-25/29.12.2026 - France. Ligue 2 - Team statistics.xlsx",
+    "kind": "teams",
+    "season": "2024-2025",
+    "rows": 18
+  }
+]

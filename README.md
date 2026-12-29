@@ -127,3 +127,9 @@ Per aggiornare i dati Wyscout eseguire `python scripts/import_superettan.py ~/Do
 Soglie di assegnazione: 600 minuti per i giocatori di movimento e 900 per i portieri. Per la Superettan, i centroidi sono stimati sulle altre competizioni e la distanza usa solo le dimensioni disponibili, normalizzata per la radice della quota osservata. La confidenza viene ponderata per questa quota. I passaggi corti includono i medi per i giocatori di movimento e i passaggi in trequarti approssimano quelli in avanti verso il terzo offensivo. Per i portieri la classificazione è indicativa, basata su tiri in porta affrontati, xG concessi, passaggi, lanci lunghi e relativa quota.
 
 La squadra è quella del periodo selezionato. Gol fatti e subiti, possesso e PPDA provengono dai CSV. I totali individuali sono sommati per club, i volumi per 90 sono moltiplicati per minuti/90 prima della somma e le percentuali sono ponderate per tentativi. I valori squadra per gara usano le partite della classifica. Le statistiche aggregate sono stime perché alcuni volumi mancano e l'export non ripartisce le prestazioni dei trasferiti tra club. Le metriche prive di un equivalente rimangono vuote.
+
+### Francia e Polonia · stagioni storiche
+
+Eseguire `python3 scripts/import_france_poland.py ~/Downloads` con i cinque ZIP elencati in `ARCHIVES`. La stagione deriva dal nome dell’archivio. Lo script sostituisce le sole edizioni interessate, verifica gli abbinamenti con le squadre e rigenera i cluster globali con riallineamento delle etichette. I conteggi sono in `data/processed/france_poland_import_manifest.json`.
+
+Gli export francesi 2023-2024 sono parziali. In Ligue 1 nessun giocatore supera 391 minuti. In Ligue 2 il massimo è 15 presenze individuali. Gli xA non sono disponibili nei cinque archivi. I totali di xG, gol individuali e tiri sono stimati dai valori per 90 minuti e dal minutaggio effettivo.

@@ -82,37 +82,21 @@ def rebuild_clusters(stage, originals):
             print('Label alignment:',matches,flush=True)
         finally:shutil.rmtree(localstage)
 
-def main():
-    parser=argparse.ArgumentParser()
-    parser.add_argument('--romania-zip',type=Path)
-    args=parser.parse_args()
-    stage=Path(tempfile.mkdtemp(prefix='matanalysis-dec22-'))
-    print('Stage:',stage,flush=True)
+def import_exports(paths, stage, resolve, raw_root, derive=None):
     frames={'players':[],'gk':[],'teams':[]};manifest=[]
-    paths=sorted((ROOT/'data/raw').glob('22.12.2026*.xlsx'))
-    if args.romania_zip:
-        paths=[]
-        with zipfile.ZipFile(args.romania_zip) as archive:
-            for name in archive.namelist():
-                parts=Path(name).parts
-                if len(parts)!=2 or parts[0] not in {'Romania 23-24','Romania 24-25','Romania 25-26'} or not name.endswith('.xlsx'):
-                    continue
-                target=ROOT/'data/raw/romania_corrected'/parts[0]/parts[1]
-                target.parent.mkdir(parents=True,exist_ok=True)
-                target.write_bytes(archive.read(name))
-                paths.append(target)
-        if len(paths)!=9:raise ValueError('Expected exactly nine Romanian export files')
     for path in paths:
         df=clean(pd.read_excel(path));kind='teams' if 'Player' not in df else 'gk' if 'Shots faced' in df else 'players'
         if kind=='teams':df=df[df.Team.notna() & ~df.Team.astype(str).str.startswith('Average per team')].copy()
         else:df=df[df.Player.notna()].copy()
-        for k,v in zip(KEYS,season_for(path)):df[k]=v
+        for k,v in zip(KEYS,resolve(path)):df[k]=v
         if kind=='players':df=df[df.Position.ne('GK')].copy()
-        frames[kind].append(df);manifest.append({'file':str(path.relative_to(ROOT/'data/raw')),'kind':kind,'season':df.Season.iloc[0],'rows':len(df)})
+        frames[kind].append(df);manifest.append({'file':str(path.relative_to(raw_root)),'kind':kind,'season':df.Season.iloc[0],'rows':len(df)})
     fresh={k:pd.concat(v,ignore_index=True) for k,v in frames.items()}
     teams=fresh['teams'];assert not teams.duplicated(KEYS+['Team']).any()
     teams['Competition']=teams.League+' · '+teams.Nation
     context=teams[KEYS+['Team','Ball possession, %']]
+    if derive:
+        teams=derive(teams,fresh)
     originals={}
     for kind in ('players','gk'):
         new=fresh[kind].merge(context,on=KEYS+['Team'],how='left',validate='many_to_one')
@@ -134,11 +118,33 @@ def main():
         old=pd.read_csv(OUT/f'{kind}_enriched_with_clusters.csv.gz',low_memory=False)
         originals[kind]=old
         combined=replace_snapshot(old.drop(columns=[c for c in old if c.startswith('style_cluster_')]),new)
-        combined.to_csv(stage/f'{kind}_enriched.csv.gz',index=False,compression='gzip')
+        combined.to_csv(stage/f'{kind}_enriched.csv.gz',index=False,compression={'method':'gzip','compresslevel':3})
         print(kind,'imported',len(new),'combined',len(combined),flush=True)
     teamold=pd.read_csv(OUT/'team_league_base.csv.gz',low_memory=False)
     replace_snapshot(teamold,teams).to_csv(stage/'team_league_base.csv.gz',index=False,compression='gzip')
     rebuild_clusters(stage, originals)
+    return manifest
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--romania-zip',type=Path)
+    args=parser.parse_args()
+    stage=Path(tempfile.mkdtemp(prefix='matanalysis-dec22-'))
+    print('Stage:',stage,flush=True)
+    paths=sorted((ROOT/'data/raw').glob('22.12.2026*.xlsx'))
+    if args.romania_zip:
+        paths=[]
+        with zipfile.ZipFile(args.romania_zip) as archive:
+            for name in archive.namelist():
+                parts=Path(name).parts
+                if len(parts)!=2 or parts[0] not in {'Romania 23-24','Romania 24-25','Romania 25-26'} or not name.endswith('.xlsx'):
+                    continue
+                target=ROOT/'data/raw/romania_corrected'/parts[0]/parts[1]
+                target.parent.mkdir(parents=True,exist_ok=True)
+                target.write_bytes(archive.read(name))
+                paths.append(target)
+        if len(paths)!=9:raise ValueError('Expected exactly nine Romanian export files')
+    manifest=import_exports(paths,stage,season_for,ROOT/'data/raw')
     manifest_name='romania_corrected_import_manifest.json' if args.romania_zip else 'december22_import_manifest.json'
     (stage/manifest_name).write_text(json.dumps(manifest,indent=2))
     for f in stage.iterdir():shutil.copy2(f,OUT/f.name)
