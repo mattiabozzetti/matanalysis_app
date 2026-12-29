@@ -33,18 +33,38 @@ with download:
 scope_labels = {"Player league": "Campionato del giocatore", "Big Five": "Big Five",
                 "All leagues": "Tutti i campionati", "Custom leagues": "Campionati personalizzati"}
 
-df = player_index()
+index_df = player_index()
+seasons = available_seasons(index_df)
+all_leagues = "Tutti i campionati"
+league_options = [all_leagues, *available_leagues(index_df)]
+editions = index_df.groupby("League")["Season"].unique().to_dict()
+
+
+def sync_card_filters(changed):
+    state = st.session_state
+    league = state.card_league
+    if league == all_leagues or state.card_season in editions[league]:
+        return
+    if changed == "league":
+        state.card_season = max(editions[league])
+        state.card_filter_note = f"Per {league} ho selezionato la stagione più recente disponibile, {state.card_season}."
+    else:
+        state.card_league = all_leagues
+        state.card_filter_note = f"{league} non è disponibile nel {state.card_season}. Sono visibili tutti i campionati della stagione."
+
 
 with st.sidebar:
     st.markdown("### Filtri")
-    seasons = available_seasons(df)
-    season = st.selectbox("Stagione", seasons, index=0)
-
+    season = st.selectbox("Stagione", seasons, key="card_season",
+                          on_change=sync_card_filters, args=("season",))
+    player_league_filter = st.selectbox("Campionato", league_options, key="card_league",
+                                        on_change=sync_card_filters, args=("league",))
+    if note := st.session_state.pop("card_filter_note", None):
+        st.caption(note)
     df = load_players_enriched(str(season))
     season_df = df[["Player", "Team", "League", "Nation", "Position"]]
-    player_league_filter = st.selectbox("Campionato", ["Tutti i campionati", *available_leagues(season_df)])
     pool = season_df.copy()
-    if player_league_filter != "Tutti i campionati":
+    if player_league_filter != all_leagues:
         pool = pool[pool["League"].astype(str).eq(player_league_filter)]
 
     teams = ["Tutte le squadre", *sorted(pool["Team"].dropna().astype(str).unique().tolist())]
